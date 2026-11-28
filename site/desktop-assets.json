@@ -132,12 +132,12 @@
     },
     {
       "path": "brand-catalog.json",
-      "bytes": 7771349,
-      "sha256": "44bb659f5f2059569678446904f3755bccbf1b96784e37ae4238e5f1b45c0b43",
+      "bytes": 7771551,
+      "sha256": "eda1b3780c44c5025f852873cdc1effb36cb355f4c8f1e7e0d9feb47695d02ac",
       "kind": "data",
-      "sourceTime": "2026-11-28T18:58:10Z",
-      "decodedBytes": 7771349,
-      "decodedSha256": "44bb659f5f2059569678446904f3755bccbf1b96784e37ae4238e5f1b45c0b43"
+      "sourceTime": "2026-11-28T22:03:02Z",
+      "decodedBytes": 7771551,
+      "decodedSha256": "eda1b3780c44c5025f852873cdc1effb36cb355f4c8f1e7e0d9feb47695d02ac"
     },
     {
       "path": "brand-data.js",
@@ -216,12 +216,12 @@
     },
     {
       "path": "brand-search-index.json",
-      "bytes": 3730864,
-      "sha256": "cc034dc75dc5ab81798732491e124cf8a799646b0533ea18d83318f07078d2ff",
+      "bytes": 3731003,
+      "sha256": "e09f112347501b412a8f9418a38eca82857aae29496474b2e28f8d1650757c30",
       "kind": "data",
-      "sourceTime": "2026-11-28T18:58:10Z",
-      "decodedBytes": 3730864,
-      "decodedSha256": "cc034dc75dc5ab81798732491e124cf8a799646b0533ea18d83318f07078d2ff"
+      "sourceTime": "2026-11-28T22:03:02Z",
+      "decodedBytes": 3731003,
+      "decodedSha256": "e09f112347501b412a8f9418a38eca82857aae29496474b2e28f8d1650757c30"
     },
     {
       "path": "bridge-models.js",
