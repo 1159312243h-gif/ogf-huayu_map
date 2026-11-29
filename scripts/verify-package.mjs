@@ -1591,6 +1591,8 @@ assert.equal(featureDownloadTest.status, 0, `物体选择与下载回归失败�
 const downloadCenterTest = await runCheck([path.join(root, "scripts", "test-download-center.mjs")]);
 assert.equal(downloadCenterTest.status, 0, `表格、图片与通用下载清单回归失败：${downloadCenterTest.stderr || downloadCenterTest.stdout}`);
 const administrativeCatalogTest = await runCheck([path.join(root, "scripts", "test-admin-catalog.mjs")]);
+const administrativeQueryTest = await runCheck([path.join(root, "scripts", "test-administrative-query.mjs")]);
+assert.equal(administrativeQueryTest.status, 0, "行政区下级查询和完整性检查失败");
 assert.equal(administrativeCatalogTest.status, 0, `华夏完整清单、预制加载及源时间回归失败：${administrativeCatalogTest.stderr}`);
 const transitAtlasOptionsTest = await runCheck([path.join(root, "scripts", "test-transit-atlas-options.mjs")]);
 assert.equal(transitAtlasOptionsTest.status, 0, `线路图底图、建设状态及下载回归失败：${transitAtlasOptionsTest.stderr}`);

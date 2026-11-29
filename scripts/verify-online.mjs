@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import "../site/admin-query.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const release = JSON.parse(await fs.readFile(path.join(root, "release.json"), "utf8"));
@@ -27,6 +28,12 @@ async function verify() {
   assert.equal(appResponse.status, 200, "生产 app.js 未返回 200");
   assert.ok(app.includes(`HUAYU_LIVE_BUILDING_MIN_ZOOM = ${release.expectedBuildingMinZoom}`),
     "生产 app.js 的建筑缩放门槛不一致");
+
+  const administrativeResponse = await fetch(`${baseUrl}/api/administrative?id=307796&mode=levels`, {
+    signal: AbortSignal.timeout(50000), cache:"no-store",
+  });
+  assert.equal(administrativeResponse.status,200,"生产下级行政区查询未成功");
+  const administrative = globalThis.HuayuAdministrativeQueries.validate(await administrativeResponse.json(),{id:307796,mode:"levels"});
 
   const authResponse = await fetch(`${baseUrl}/api/auth/login?verify=${encodeURIComponent(cacheKey)}`, {
     method: "POST",
@@ -113,6 +120,8 @@ async function verify() {
     status: "passed",
     url: baseUrl,
     release: release.releaseVersion,
+    administrativeRelations: administrative.elements.filter(e=>e.type==="relation").length,
+    administrativeSourceTime: administrative.osm3s.timestamp_osm_base,
     personalAuth: "PBKDF2/D1",
     sharedFeatureInfo: "D1/public-read",
     sharedDatasets: "D1/public-read-and-analysis",

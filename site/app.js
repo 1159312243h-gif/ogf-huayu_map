@@ -18761,16 +18761,17 @@
     const boundaryId = boundary.osmId;
     elements.boundaryLevelsButton.disabled = true;
     setStatus(elements.boundaryLevelStatus, "正在读取下级行政层级…");
+    let promise;
     try {
       if (event?.type === "click") administrativeLevelCache.delete(boundaryId);
-      let promise = administrativeLevelCache.get(boundaryId);
+      promise = administrativeLevelCache.get(boundaryId);
       if (!promise) {
-        const query = `[out:json][timeout:35];rel(${boundaryId})->.root;.root out tags center;.root map_to_area->.scope;rel(area.scope)["boundary"="administrative"]["admin_level"];out tags center;`;
-        promise = fetchJson(`${OVERPASS_URL}?data=${encodeURIComponent(query)}`, 45000);
+        promise = window.HuayuAdministrativeQueries.load({id:boundaryId, mode:"levels"});
         administrativeLevelCache.set(boundaryId, promise);
       }
       const payload = await promise;
-      if (selectedAdministrativeBoundary?.osmId !== boundaryId) return;
+      if (selectedAdministrativeBoundary !== boundary) return;
+      if (boundary.levelSourceTime && Date.parse(payload.osm3s.timestamp_osm_base) < Date.parse(boundary.levelSourceTime)) throw Error("ADMIN_INCOMPLETE");
       const relations = Array.isArray(payload?.elements) ? payload.elements.filter((item) => item.type === "relation") : [];
       const root = relations.find((item) => Number(item.id) === boundaryId);
       const rootLevel = Number(root?.tags?.admin_level);
@@ -18789,6 +18790,7 @@
       boundary.levelCatalog = [...groups.entries()]
         .map(([level, items]) => ({ level, count: items.length }))
         .sort((a, b) => a.level - b.level);
+      boundary.levelSourceTime = payload.osm3s.timestamp_osm_base;
       renderAdministrativeLevelOptions(boundary.levelCatalog);
       updateAdministrativeBoundaryControls();
       renderAdministrativeExportSelections();
@@ -18799,12 +18801,12 @@
       const total = boundary.levelCatalog.reduce((sum, item) => sum + item.count, 0);
       setStatus(elements.boundaryLevelStatus, `找到 ${boundary.levelCatalog.length} 个下级层级、共 ${total} 个行政区关系。请勾选后加载。`);
     } catch (error) {
-      administrativeLevelCache.delete(boundaryId);
-      if (selectedAdministrativeBoundary?.osmId === boundaryId) {
-        setStatus(elements.boundaryLevelStatus, humanizeError(error, "下级行政层级读取失败，请稍后重试。"), true);
+      if (administrativeLevelCache.get(boundaryId) === promise) administrativeLevelCache.delete(boundaryId);
+      if (selectedAdministrativeBoundary === boundary) {
+        setStatus(elements.boundaryLevelStatus, window.HuayuAdministrativeQueries.message(error), true);
       }
     } finally {
-      if (selectedAdministrativeBoundary?.osmId === boundaryId) elements.boundaryLevelsButton.disabled = false;
+      if (selectedAdministrativeBoundary === boundary) elements.boundaryLevelsButton.disabled = false;
     }
   }
 
@@ -18839,20 +18841,21 @@
     const cacheKey = `${boundaryId}:${levels.join(",")}`;
     elements.boundaryLoadButton.disabled = true;
     setStatus(elements.boundaryLevelStatus, "正在加载所选层级的真实行政边界…");
+    let promise;
     try {
       if (event?.type === "click") administrativeDivisionCache.delete(cacheKey);
-      let promise = administrativeDivisionCache.get(cacheKey);
+      promise = administrativeDivisionCache.get(cacheKey);
       if (!promise) {
-        const pattern = `^(${levels.join("|")})$`;
-        const query = `[out:json][timeout:60];rel(${boundaryId})->.root;.root map_to_area->.scope;rel(area.scope)["boundary"="administrative"]["admin_level"~"${pattern}"]->.children;.children out geom;`;
-        promise = fetchAdministrativeExportPayload(query, 75000).then((payload) => {
+        promise = window.HuayuAdministrativeQueries.load({id:boundaryId, mode:"divisions",levels}).then((payload) => {
           const features = overpassAdministrativeFeatures(payload, boundaryId, levels);
+          features.sourceTime = payload.osm3s.timestamp_osm_base;
           return features;
         });
         administrativeDivisionCache.set(cacheKey, promise);
       }
       const features = await promise;
-      if (selectedAdministrativeBoundary?.osmId !== boundaryId) return;
+      if (selectedAdministrativeBoundary !== boundary) return;
+      if (boundary.divisionSourceTime && Date.parse(features.sourceTime) < Date.parse(boundary.divisionSourceTime)) throw Error("ADMIN_INCOMPLETE");
       if (event?.type === "click") for (const feature of [boundary.feature, ...features]) {
         const id = Number(feature.properties.osm_id);
         administrativeExportCenterCache.delete(id);
@@ -18865,6 +18868,7 @@
       placeSubdivisionHitLayer.clearLayers();
       if (!features.length) {
         boundary.divisions = [];
+        boundary.divisionSourceTime = features.sourceTime;
         boundary.selectedLevels = levels;
         syncMapLayers(currentView);
         setStatus(elements.boundaryLevelStatus, "所选层级没有可闭合绘制的边界；未使用边界框或直线代替。", true);
@@ -18879,6 +18883,7 @@
         features: administrativeDivisionInteractionOrder(features),
       });
       boundary.divisions = features;
+      boundary.divisionSourceTime = features.sourceTime;
       boundary.selectedLevels = levels;
       renderAdministrativeDivisionAreaTable(features);
       renderAdministrativeCenterMarkers();
@@ -18892,12 +18897,12 @@
       // Boundary geometry is usable immediately; centre metadata must never block its first paint.
       void supplementAdministrativeCenters(boundary, features, boundaryId, skipped);
     } catch (error) {
-      administrativeDivisionCache.delete(cacheKey);
-      if (selectedAdministrativeBoundary?.osmId === boundaryId) {
-        setStatus(elements.boundaryLevelStatus, humanizeError(error, "下级行政边界加载失败，请减少层级后重试。"), true);
+      if (administrativeDivisionCache.get(cacheKey) === promise) administrativeDivisionCache.delete(cacheKey);
+      if (selectedAdministrativeBoundary === boundary) {
+        setStatus(elements.boundaryLevelStatus, window.HuayuAdministrativeQueries.message(error), true);
       }
     } finally {
-      if (selectedAdministrativeBoundary?.osmId === boundaryId) elements.boundaryLoadButton.disabled = !selectedAdministrativeLevels().length;
+      if (selectedAdministrativeBoundary === boundary) elements.boundaryLoadButton.disabled = !selectedAdministrativeLevels().length;
     }
   }
 

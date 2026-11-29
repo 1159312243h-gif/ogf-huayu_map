@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <link rel="preload" as="script" href="./leaflet.js" fetchpriority="high" />
-    <link rel="preload" as="script" href="./app.js?v=9.0-building-range-v1" fetchpriority="high" />
+    <link rel="preload" as="script" href="./app.js?v=9.0-admin-query-v1" fetchpriority="high" />
     <script async src="./map-startup.js?v=9.0-web-startup-v1"></script>
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href="./app-icons/icon-192.png" />
@@ -1182,7 +1182,7 @@
               <details class="help-step"><summary>搜索地名或坐标</summary><div>
               <p>在顶部搜索框输入名称并搜索；同名地点按所在地区选择。行政区按自身名称和明确别名识别，不把附带的行政中心名当成省、市的名称；普通搜索可能同时返回相关上级区划，各自保留真实名称和范围。坐标按“纬度,经度”输入，例如 <code>14.634,152.958</code>。最近搜索可再次使用或清空；登录后搜索记录跟随账号同步，收藏地点还可按个人名称、标签查找。</p>
               <p>顶部搜索优先列出匹配的城市和行政区，地名结果陆续显示，无需等待其他查询。品牌建议只匹配品牌、运营者自身名称和明确别名，不把门店所在城市当作品牌名称；完整品牌页仍支持城市范围发现和分店筛选。选中地点后读取该要素完整范围，重复搜索最多复用五分钟。</p></div></details><details class="help-step"><summary>查看行政区和下级区划</summary><div>
-              <p>搜索并选中实际行政区后，可查看边界、添加到行政区组合。点击“查看下级行政层级”，勾选需要的层级再加载；已加载的下级行政区可点击进入，并可查看面积。导出区域、边界和底图的操作见“范围、下载与贴图”。</p>
+              <p>搜索并选中实际行政区后，可查看边界、添加到行政区组合。点击“查看下级行政层级”，勾选需要的层级再加载；已加载的下级行政区可点击进入，并可查看面积。层级与边界由本站只读接口读取OGF，连接暂时失败会有限重试，服务繁忙、查询超时、数据不完整或上游未生成行政范围会分别提示；失败保留已有结果，可再次点击重读。完整结果在本页最多复用五分钟，源数据时间不因缓存命中改变；不把连接失败当作没有下级区划。导出区域、边界和底图的操作见“范围、下载与贴图”。</p>
               </div></details><details class="help-step"><summary>距离、面积与角度</summary><div>
               <p>打开“测量”并选择测距或测面积，依次点击地图添加点。测距至少 2 点，面积至少 3 点；结果包含距离或面积、周长及点数。测距时还可查看末段方位角与最近夹角；正北为 0°，顺时针计角。“撤销”退回一步，“完成”结束本次绘制，“清除”重新开始。</p>
 
@@ -1527,6 +1527,7 @@
     <script defer src="./feature-data.js?v=7.1-transit-atlas-v2"></script>
     <script defer src="./download-center.js?v=8.0-data-download-v1"></script>
     <script defer src="./admin-catalog.js?v=8.0-load-performance-v1"></script>
+    <script defer src="./admin-query.js?v=9.0-admin-query-v1"></script>
     <script defer src="./place-search.js?v=1"></script>
     <script defer src="./transit-atlas-options.js?v=7.5-future-stations-v1"></script>
     <script defer src="./saved-places.js?v=7.1-account-help-v1"></script>
@@ -1536,7 +1537,7 @@
     <script defer src="./map-agent-providers.js?v=9.0-provider-compat-v2"></script>
     <script defer src="./map-agent-tools.js?v=9.0-simple-ui-v1"></script>
     <script defer src="./transit-station-data.js?v=references-13"></script>
-    <script defer src="./app.js?v=9.0-building-range-v1"></script>
+    <script defer src="./app.js?v=9.0-admin-query-v1"></script>
     <script defer src="./traffic-surfaces.js?v=9.0-render-performance-v1"></script>
     <script defer src="./traffic-protocol.js?v=8.0-traffic-auto-render-v5"></script>
     <script defer src="./traffic-camera.js?v=8.0-auto-structure-lanes-v1"></script>
