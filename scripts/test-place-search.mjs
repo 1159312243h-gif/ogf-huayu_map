@@ -61,9 +61,35 @@ assert.ok(requests.every(r=>r.options.includeBoundary===false&&r.options.include
 requests[0].resolve([city(1),shop]);await tick();assert.equal(done,false);
 assert.equal(updates[0][0].osm_id,1,"city appears before nearby commercial match without waiting for auxiliary providers");
 assert.ok(requests.some(r=>r.query==="津川市")&&requests.some(r=>r.query==="津川区")&&requests.some(r=>r.query==="津川县"));
+assert.equal(requests.some(r=>r.options.bounded===true),false,
+  "short Chinese administrative names prioritize suffix queries over a viewport station/POI request");
 requests.slice(1).forEach(r=>r.resolve(r.query==="津川市"?[city(3)]:[]));
 const results=await composed;assert.ok(results.some(r=>r.osm_id===1)&&results.some(r=>r.osm_id===3));
 assert.deepEqual(plain(ctx.fuzzyAdministrativeDisplayResults(results,"津川")).map(r=>r.osm_id).sort((a,b)=>a-b),[1,3],"distinct same-name administrative identities remain selectable");
+// Run the actual two-slot search client: a slow auxiliary query must not
+// prevent the city suffix from appearing while station results stay usable.
+const scheduledRequests=[],scheduledUpdates=[],scheduledAbort=new AbortController();
+const scheduledClient=create({concurrency:2,fetcher:(url,options)=>{
+ const wait=deferred();scheduledRequests.push({url:new URL(url),options,...wait});return wait.promise;
+}});
+const scheduled=context({placeSearchClient:scheduledClient});
+const scheduledSearch=scheduled.searchPlacesWithAdministrativeFuzzy("津川",30,{includeBoundary:false,
+ signal:scheduledAbort.signal,onResults:r=>scheduledUpdates.push(plain(r))});
+for(let i=0;i<4;i++)await tick();
+const ordinary=scheduledRequests.find(r=>r.url.searchParams.get("q")==="津川"&&!r.url.searchParams.has("featureType")&&!r.url.searchParams.has("bounded"));
+assert.ok(ordinary);ordinary.resolve(response([{...shop,name:"津川",class:"railway",type:"station"}]));
+for(let i=0;i<4;i++)await tick();
+const cityRequest=scheduledRequests.find(r=>r.url.searchParams.get("q")==="津川市");
+assert.ok(cityRequest,"city query starts despite an unfinished auxiliary request");
+cityRequest.resolve(response([city(307796)]));
+for(let i=0;i<4;i++)await tick();
+assert.equal(scheduledUpdates.at(-1)[0].osm_id,307796,"city is progressively ranked before the exact-name station");
+assert.ok(scheduledUpdates.at(-1).some(r=>r.osm_id===shop.osm_id),"station remains selectable");
+const scheduledCancelled=assert.rejects(scheduledSearch,{name:"AbortError"});scheduledAbort.abort();await scheduledCancelled;scheduledClient.clear();
+const transportRequests=[],transport=context();
+transport.searchPlaces=async(query,limit,options)=>{transportRequests.push({query,options});return [];};
+await transport.searchPlacesWithAdministrativeFuzzy("津川站",30,{includeBoundary:false});
+assert.ok(transportRequests.some(r=>r.options.bounded===true),"explicit station searches retain viewport matching");
 const province={...city(4,"金沙省"),namedetails:{name:"金沙省",_place_name:"高阳府",ref:"HX-S3"}};
 assert.equal(ctx.rankPlaceSearchResults([province,city(5,"高阳府")],"高阳府",8)[0].osm_id,5);
 assert.equal(ctx.fuzzyAdministrativeDisplayResults([province],"高阳府").length,0);

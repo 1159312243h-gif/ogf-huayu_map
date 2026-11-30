@@ -17255,7 +17255,12 @@
       await Promise.all([
         run("base",searchPlaces(query,limit,common)),
         canonicalQuery!==String(query||"").trim()?run("canonical",searchPlaces(canonicalQuery,limit,{...common,dedupe:false})):Promise.resolve(),
-        shouldSearchCurrentViewportByName(query)?run("viewport",searchPlaces(canonicalQuery,limit,{...common,bounded:true,viewbox:currentNominatimViewbox(),dedupe:false})):Promise.resolve(),
+        // Short Chinese place names can also match a nearby station or POI.
+        // Give the city/county suffix queries the two search slots first so
+        // the 16-second search epoch cannot expire before the administrative
+        // candidate arrives.
+        shouldSearchCurrentViewportByName(query) && !shouldExpandAdministrativeSearch(query)
+          ?run("viewport",searchPlaces(canonicalQuery,limit,{...common,bounded:true,viewbox:currentNominatimViewbox(),dedupe:false})):Promise.resolve(),
         shouldExpandAdministrativeSearch(query)?run("administrative",searchFuzzyAdministrativePlaces(query,{...common,
           onResults:values=>{groups.administrative=values;publish();},onError:error=>errors.push(error)})):Promise.resolve(),
       ]);

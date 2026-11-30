@@ -1,7 +1,8 @@
 华域地图 v9.0
-Release date: 2026-11-29
+Release date: 2026-11-30
 Cloudflare Pages project: ogf-atlas
-Build: 9.0-admin-query-v1
+Build: 9.0-search-admin-v1
+Search: short Chinese administrative names prioritize city/county suffix queries before viewport station/POI lookups; other candidates remain available.
 Changed: same-origin fixed administrative level/boundary reads, complete root/area/relation counts and source dates, bounded identical-query GET/POST recovery, honest errors and retained prior boundaries/selections. Existing map geometry, coastal area rules, models and refresh policies remain.
 Shared web/desktop/Android/iOS-home-screen program update; source fetch, candidate validation, upload and production deployment are checked separately.
 
