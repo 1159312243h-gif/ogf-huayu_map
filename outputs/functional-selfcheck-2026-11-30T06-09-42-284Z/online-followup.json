@@ -1,0 +1,111 @@
+{
+  "startedAt": "2026-11-30T06:27:08.372Z",
+  "scope": "Focused recovery checks; initial errors remain in original reports.",
+  "results": [
+    {
+      "name": "production-entry",
+      "status": "passed",
+      "build": "app.js?v=9.0-search-admin-v1",
+      "durationMs": 4158
+    },
+    {
+      "name": "production-program",
+      "status": "passed",
+      "bytes": 1891786,
+      "matchesLocal": true,
+      "durationMs": 17901
+    },
+    {
+      "name": "production-transit-metadata",
+      "status": "passed",
+      "generatedAt": "2026-11-30T03:50:55.797Z",
+      "regions": [
+        {
+          "id": "huaxia",
+          "routes": 1011
+        },
+        {
+          "id": "kadah",
+          "routes": 242
+        },
+        {
+          "id": "longchuan-ar925",
+          "routes": 161
+        }
+      ],
+      "durationMs": 17846
+    },
+    {
+      "name": "public-feature-info",
+      "status": "passed",
+      "http": 200,
+      "total": 0,
+      "items": 0,
+      "cacheControl": "no-store",
+      "durationMs": 516
+    },
+    {
+      "name": "guest-session-correct-contract",
+      "status": "passed",
+      "http": 401,
+      "user": null,
+      "interpretation": "Expected anonymous session response; initial checker expected 200 incorrectly.",
+      "durationMs": 2604
+    },
+    {
+      "name": "live-buildings",
+      "status": "passed",
+      "http": 200,
+      "elements": 587,
+      "sourceTime": "2026-11-30T06:11:35Z",
+      "policy": "live-2m",
+      "durationMs": 7050
+    },
+    {
+      "name": "live-structures",
+      "status": "passed",
+      "http": 200,
+      "elements": 200,
+      "sourceTime": "2026-11-30T06:11:35Z",
+      "policy": "live-2m",
+      "durationMs": 538
+    },
+    {
+      "name": "live-transit",
+      "status": "passed",
+      "http": 200,
+      "elements": 822,
+      "sourceTime": "2026-11-30T06:11:35Z",
+      "policy": "snapshot-3h",
+      "durationMs": 12972
+    },
+    {
+      "name": "administrative-levels",
+      "status": "passed",
+      "http": 200,
+      "relations": 127,
+      "sourceTime": "2026-11-30T06:11:35Z",
+      "durationMs": 957
+    },
+    {
+      "name": "production-station-access-metadata",
+      "status": "blocked",
+      "error": "TimeoutError: The operation was aborted due to timeout",
+      "durationMs": 55013
+    }
+  ],
+  "basemapRetry": {
+    "passed": 0,
+    "unverified": 0,
+    "source-lagging": 1,
+    "failed": 0
+  },
+  "export": {
+    "status": "passed",
+    "format": "SVG",
+    "bytes": 5994,
+    "stops": 8,
+    "evidence": "sample-bus-template.svg"
+  },
+  "completedAt": "2026-11-30T06:28:22.299Z"
+}

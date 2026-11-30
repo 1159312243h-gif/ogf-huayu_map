@@ -1,0 +1,532 @@
+Cross-platform cache passed: complete program offline, exact manifest hashes, ordinary expiry delivers latest data, source-age rollback, offline retention, no API/write caching and no private/model cache deletion.
+App checks passed: explicit installation, byte-exact Android/iOS streaming, cancellation/failure, cache isolation, native origin guards and real assistant status.
+App downloads passed: verified links, file sizes/signing, collapsed hashes, honest empty/failure states and complete-only rendering.
+Desktop localization passed: offline code startup, exact origin and API pass-through, complete version switching, checksum/partial failure retention, source dates, persistent public snapshots and path guards.
+Shared panel refresh passed: reopen fetches newer public data, API no-store, original draft retention, failure keeps complete list and hidden panels do not read.
+Web startup passed: actual nonblocking map initialization, initial retry, saved preference, stale selection rejection, independent slow/error status and no storage clearing.
+Native package index passed: exact file hashes/sizes, Android identity, repository scope, required platforms and no overwrite.
+Static delivery passed: ordinary assets bypass Worker; all current/future APIs and exact gzip terrain handling remain routed.
+面板与帮助检查通过：14主题、链接、必填控件、搜索／展开、返回草稿与焦点、Esc隔离和助手实际处理器。
+Timetables passed: minimal uploads, overnight/timezones/calendars, original times, acceleration/braking/curve/track caps, disconnected rejection, shared routed API, scoped authors, atomic index rollback, deletion cascade, access-aware navigation, missed services, unrelated lines and offline/partial fallback.
+Shipped app/assistant passed: real leg collapse, original source IDs, boarding prefix, selected timetable and exact tool handlers.
+{"status":"passed","checks":["first-claim-auto-approval-and-multiple-applicant-review","private-applications-public-managers-and-admin-inbox","scoped-profile-and-logo-maintenance-preserves-authors-and-version-conflicts","administrator-approval-revocation-brand-ban-unban-and-reapplication","concurrent-first-claim-serialized-in-one-transaction","failed-transaction-never-leaves-half-an-application-or-grant","concurrent-revocation-checked-at-write-and-uploader-cannot-bypass-ban","paginated-records-and-private-decision-history","idempotent-migration-account-cascade-and-unavailable-service-fallback"]}
+Local public logo preview passed: pinned anonymous GET routes, unchanged complete bytes/source times, shared cancellation, no forwarded account credentials or writes, and honest failure.
+Public logo window reuse passed: complete containment, unchanged bytes and source age, force refresh, directory invalidation and expiry.
+{"status":"passed","checks":["transient-connect-retry-and-complete-cache-with-original-source-time","bounded-offline-retry-stale-source-age-and-recovery-to-real-empty","rate-limit-bounded-retries-and-first-load-recovery","explicit-refresh-bypasses-fresh-cache-and-replaces-deleted-places","permanent-errors-count-duplicates-and-byte-limits-stay-fatal","shared-request-cancellation-isolated-between-users","last-user-cancels-upstream-and-late-query-cannot-fill-cache","large-registry-keeps-bounded-post-transport","edge-supported-manual-redirect-mode-and-permanent-upstream-redirect-rejection"]}
+Logo display passed: actual 22px geometry, street-level gate, immediate filter/pick restoration, unchanged full cache age, late-image guard, satellite preferences and shared rail geometry.
+All-logo readability passed: shared upload and built-in parity, transparent padding, original opaque/faint pixels and 32x22 bounds.
+Whole logo module passed: blocked/failed directory, bundled fallback, reload/new tab, viewport growth, original timestamps, independent images, zoom/night, deleted identities, expiry, corruption, quotas and cache bounds.
+{"status":"passed","checks":["four-authentic-assets","explicit-brand-and-branch-names-without-name-duplication","transit-network-and-relation-members","ambiguous-systems-keep-original","literal-queries-and-bounds","PNG-validation-and-public-image","author-admin-and-version-conflicts","override-delete-fallback","account-cascade","complete-only-cache","frontend-worker-parity"]}
+{"status":"passed","checks":["exact typed station and all registered bus relations","full ordered stops and explicit stop/platform pair","source timestamps and direct service override","consistent route-master inheritance and conflict refusal","literal station search and no proximity membership","incomplete/missing/retry/abort reject atomically","bus interchanges excluded and rail/air retained","explicit hospital/school hints","horizontal 16 stops in one row; long lines retained","all 12 structures display real service fields"]}
+Passed: departure/interval separation, recursive and nearest-parent service, exact scoped operator schedule, office-hours rejection, conflicts, cycle-safe loops and optional operator failure.
+Passed: explicit terminals preserved by station loading; master endpoints require complete unanimous directions.
+Passed: complete real road geometry, platform exclusion, original source time, cache/force, missing coordinates, dateline, corrupt count/geometry, cancel and failure preserve full geography.
+Passed: recorded JS01 multi-phase master does not invent a terminal; both route-master mode conventions accept only complete unanimous child endpoints.
+Passed: metro station identity, complete directions, current stop, real endpoints, per-line transfer colours, exact stop_area/display-source aliases and no proximity inference.
+Passed: recorded 南国大 real station gives all four full directions, preserves tagged destinations, pins current by source ID and deduplicates transfer directions into JS01/JS04 coloured symbols.
+Passed: bus stop_area and display aliases never merge opposite stops; rail compatibility does not relax exact bus membership.
+Passed: ordinary map station identification, instant exact-ID preview, no guessed or opposite stops, two-minute full cache, immutable source snapshots, unchanged route reuse, changed relation invalidation, force/expiry, original source age and cancelled/failure cache isolation.
+Passed: moving between stations cannot extend the two-minute source cache lifetime.
+Passed: live JS01 corrected both directions on connected tracks, all five interchanges with real colours, JS04 nine transfer stations, U-shaped topology, exact names/systems/radii, original members retained, honest disconnected fallback and incomplete enrichment cannot cache.
+Passed: current full JS01 master includes six phases/directions and east/west extensions; exact nested master traversal, no network or same-ref expansion, unserved phases neutral, source age/cache preserved, missing child and cycles rejected atomically.
+Passed: through-running evidence uses oriented original track endpoint nodes; incomplete track topology has no invented connector.
+{"status":"passed","templates":53,"checks":["all six display families","113 stops retained","safe labels and schema","reverse without source mutation","explicit demo and manual station","shared record chunk roundtrip","real current-guide adapter and transfer identity","UI controls and references","three-line same-station board with full orders","identity rejects opposite stops and transfer guesses","line direction dedupe and immutable collection"]}
+Passed: all 26 visible signs are clean; full-source metadata; closed, reversed, repeated-endpoint and single-stop loops; timetables independent from headways.
+Passed: no assumed ring origin in all 53 templates, explicit multi-route dividers, metadata retained, arbitrary rotations and reverse previews.
+Passed: tagged and missing ring terminals, open-route reversal, endpoint adapter and matching main/closure widths across all 53 templates.
+Passed: endpoints remain line attributes in every family; no first/last member fallback or preview rewrite; terminal arrival requires tagged destination.
+Passed: 21 interior screens, complete 113-station static exports, safe generated marquee/pulse, roundtrip-only closure, new shared schema and legacy family restrictions.
+Passed: stable missing-data simulation, source and topology preservation, real timetables/headways, midnight/overnight arrivals, all 53 exports clean with metadata provenance, all 26 station layouts and loaded-line picker.
+Passed: artwork omits generated simulation text, retains metadata and original values; wrapped routes keep one large number each, full stops and reverse order.
+Passed: 30 numbered reference mappings, stable 28 legacy IDs, new 25 real renderers, valid geographic coordinates and dateline, conditional timetable separation, source immutability and one number per route.
+Passed: single-row priority, balanced overflow, unknown current neutral, full 43 stops, carriage/exit/facility pictograms, safe manual parameters, separate animated pages and static exports.
+Passed: all 26 ring layouts balance both sides and preserve ordered full stops; folded open lines have consistent rounded joins; dedicated Wuxi route and arrival pages retain controls and real transfer colours.
+Passed: original map segment choices and handler are reused; unread or hidden direction IDs do not mutate selection.
+Passed: all rail layouts use separately coloured line-number symbols, in static and animated renders.
+Passed: every rail template shows multiple through intervals and colour keys in static/motion exports; exact real ranges, reverse/ring ranges, no mutation, strict validation, roundtrip-safe normalized controls and shared-template data isolation.
+Passed: actual main-guide handler delegates to the same continuous-track order and preserves original member list.
+Passed: real endpoint-only append/prepend/reverse and aliases; full composed lines, all rail static/motion exports, short-turn/skip states, next served station, ring wrap, strict invalid controls and immutable sources.
+Passed: every rail artwork omits instructional footer text/band, retains manual provenance, grey labels and opaque station masking.
+Passed: all 53 templates keep return/loop paths below complete station rows in open/ring, forward/reverse and animated outputs.
+Passed: running-direction arrows align above the first row for one-stop, normal and long lines; static, animated and reversed previews share placement.
+Provider compatibility passed: official DeepSeek auto tools, empty/long reasoning, four native protocols with two-round histories, text-only isolation, endpoint normalization, model lists, bounded errors and no credential disclosure.
+Actual agent client passed: official preset, model list, handoff and non-tool reasoning across turns, text-only no-map behavior, cancellation, credential-free preferences and account cleanup.
+{"status":"passed","tools":22,"checks":["menu coverage","frontend-worker parity","real ref selection","navigation draft","local file requirement","same feature and author","cancellation and account reset","unconfigured service","authentication and same origin","model tools and protected key","validated multi-step history","unknown tool rejection","provider failure and abort","user connection isolation","three native protocols and tool histories","test-only handshake","no stored or reflected keys","credential redirect protection"]}
+Passed: actual assistant dispatch for manual passenger parameters and cancellable real geography handler; invalid enums rejected.
+Passed: station assistant dispatch retains actual rail mode, station, direction count, scope, source time and cancellation.
+Passed: assistant delegates through-running intervals to actual preview handler and rejects unknown or excessive interval parameters.
+Passed: assistant hands full master identity to the same existing template selection handler.
+Passed: assistant validates actual through connections and nullable stopping patterns, delegates endpoint loading and cancels safely.
+{
+  "status": "passed",
+  "liveBasemapCache": "MISS/HIT/STALE/request-refresh",
+  "liveBasemapZooms": [
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "roadOverview": "z11-z12/3h/roads-and-connected-approaches",
+  "liveBasemapPolicies": {
+    "snapshot": "z13-z14/3h",
+    "detail": "z15/2m"
+  },
+  "terrainTileZoom": 9,
+  "terrainCache": "MISS/HIT/3h",
+  "buildingZooms": [
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "buildingCache": "2m",
+  "structureZooms": [
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "structureCache": "MISS/HIT/STALE/request-refresh/2m",
+  "transitTileZooms": {
+    "rail": 10,
+    "bus": 12
+  },
+  "transitCache": "MISS/HIT/STALE/request-refresh/3h"
+}
+Search passed: bounded cache, independent cancellation, deadlines, progressive cities first, same-name identities, exact full geometry, independent shared search and late-result protection.
+{"status":"passed","bytes":3729401,"brands":18215,"operators":8747,"sourceTime":"2026-11-25T09:11:18Z"}
+Brand names, explicit-tag priority, aliases, category exclusions, candidate counts, source filters, literal queries, live cache age, failure retention, cancellation, complete directories, delayed startup and city scopes passed.
+Brand search passed: name/alias-only matching, index parity, zero counts, pair rollback, lazy full-detail load and stale selection protection.
+{
+  "status": "passed",
+  "feature": "personal-data"
+}
+{"status":"passed","feature":"shared-feature-info","checks":["public-multi-author","typed-identity","author-admin-permissions","cross-origin-and-spoofing","optimistic-concurrency","literal-search","pagination","limits","disabled-expired-logout","account-deletion","legacy-idempotent-migrations","text-only-rendering","property-only-post","typed-property-search","author-property-isolation","legacy-edit-keeps-properties","atomic-property-conflicts-and-rollback","property-validation-and-deletion"]}
+{"status":"passed","checks":["CSV/JSON/GeoJSON normalization","full geometry and holes","zero/missing and units","complete inputs above former row/column/vertex/file limits","safe SVG","public read and original download","author/admin permissions","revision conflicts","atomic chunk rollback","no application quotas","account cascade"]}
+Overlay bounds passed: coordinate limits, reverse corners, draw/two-point/resize/translation, touch, invalid selection, rollback, original map interactions, image preview and cleanup.
+{
+  "status": "passed",
+  "feature": "saved-places",
+  "checks": [
+    "frontend-worker-parity",
+    "labels-and-legacy-favorites",
+    "unique-default",
+    "real-sqlite-auth-sessions",
+    "account-isolation",
+    "metadata-merge",
+    "capacity-preserves-default",
+    "edit-delete-logout",
+    "custom-labels-and-filters",
+    "custom-label-session-persistence",
+    "bounded-full-collection-sync"
+  ]
+}
+{"status":"passed","taggedPavilions":6,"ordinaryBuildings":5,"nameOnlyAndTransitPavilions":0}
+{"status":"passed","taggedPavilions":6,"ordinaryBuildings":5,"nameOnlyAndTransitPavilions":0}
+{"status":"passed","colouredBuildingCases":9,"preserved":"geometry, heights, ancient classification, relation colours and open pavilion parts"}
+{"status":"passed","sourceStops":3982,"displayStops":3595,"gaoyangGaoping":1,"jintieGaoping":1,"cachedViewportLookups":500,"lookupMs":3.3,"workerParity":true}
+Formal source anchor passed: nodes, areas, unrelated POIs, alias provenance and source order.
+{"status":"passed","liveStyleSerialization":0,"interchangePlatforms":120,"normalizations":11}
+Terrain regressions passed: geometry, cache, retry, pan, mesh coverage, water valleys and layer order.
+Indexed geometry passed: frozen legacy coordinates/order/holes, ambiguous and rounded joins, randomized pieces, frontend/backend parity and 180000-point completeness.
+Height field passed: all peaks, saddles, spots, exact mesh heights, continuous shared slopes, automatic new observations, parks and flatland exclusions.
+Perspective terrain passed: shared elevations/contours, clearings, DEM precision, one material, model bases, cache reuse and lifecycle.
+Terrain lookup cache passed: live DEM identity, exact parent fallback, immediate invalidation, task expiry and disposal.
+Terrain workers passed: published geometry without computation, exact parity, transferable buffers, persistent reuse, invalidation and no duplicate surfaces.
+Terrain context inventory test: 5 mapped features
+Terrain context geometry way: 4/4
+Terrain context geometry relation: 1/1
+Terrain context inventory test: 5 mapped features
+Terrain context geometry way: 4/4
+Terrain context geometry relation: 1/1
+Terrain context split test depth 1
+Terrain context split test depth 2
+Terrain context split test depth 3
+Terrain context split test depth 4
+Terrain context split test depth 5
+Terrain context split test depth 6
+Terrain context split test depth 7
+Terrain context split test depth 8
+Terrain context rate limit: retry in 90s
+Terrain context inventory test: 5 mapped features
+Terrain context geometry way: 4/4
+Terrain context geometry relation: 1/1
+Terrain context rate limit: retry in 30s
+Terrain context rate limit: retry in 60s
+Terrain context passed: complete geometries, resume, bounded 429 backoff, Retry-After and failed-response preservation.
+Terrain context split test depth 1
+Terrain context inventory test: 5 mapped features
+Terrain context geometry way: 4/4
+Terrain context geometry relation: 1/1
+Terrain context inventory test: 5 mapped features
+Terrain context transport timeout: retry in 10s
+Terrain context geometry way: 4/4
+Terrain context geometry relation: 1/1
+Terrain context split test depth 1
+Terrain context split test depth 2
+Terrain context split test depth 3
+Terrain context split test depth 4
+Terrain context split test depth 5
+Terrain context split test depth 6
+Terrain context split test depth 7
+Terrain context split test depth 8
+Terrain context transport passed: connect/body timeout recovery, fresh bounded attempts and no failed cache writes.
+Terrain context rate limit: retry in 90s
+Terrain context inventory test: 5 mapped features
+Terrain context geometry way: 4/4
+Terrain context geometry relation: 1/1
+Terrain context split test depth 1
+Terrain context inventory test: 5 mapped features
+Terrain context geometry way: 4/4
+Terrain context geometry relation: 1/1
+Terrain context split test depth 1
+Terrain context split test depth 2
+Terrain context split test depth 3
+Terrain context split test depth 4
+Terrain context split test depth 5
+Terrain context split test depth 6
+Terrain context split test depth 7
+Terrain context split test depth 8
+Terrain context split passed: complete quadrants, identity union, original geometries and finite failure depth.
+Large terrain inventory passed: 150000 items retain exact identity, order and typed deduplication without argument expansion.
+Terrain context incomplete JSON: retry same query in 10s
+Terrain context inventory test: 5 mapped features
+Terrain context geometry way: 4/4
+Terrain context geometry relation: 1/1
+Terrain context incomplete JSON: retry same query in 10s
+Terrain context incomplete JSON: retry same query in 20s
+Terrain context split test depth 1
+Terrain context incomplete JSON: retry same query in 10s
+Terrain context incomplete JSON: retry same query in 20s
+Terrain context split test depth 2
+Terrain context incomplete JSON: retry same query in 10s
+Terrain context incomplete JSON: retry same query in 20s
+Terrain context split test depth 3
+Terrain context incomplete JSON: retry same query in 10s
+Terrain context incomplete JSON: retry same query in 20s
+Terrain context split test depth 4
+Terrain context incomplete JSON: retry same query in 10s
+Terrain context incomplete JSON: retry same query in 20s
+Terrain context split test depth 5
+Terrain context incomplete JSON: retry same query in 10s
+Terrain context incomplete JSON: retry same query in 20s
+Terrain context split test depth 6
+Terrain context incomplete JSON: retry same query in 10s
+Terrain context incomplete JSON: retry same query in 20s
+Terrain context split test depth 7
+Terrain context incomplete JSON: retry same query in 10s
+Terrain context incomplete JSON: retry same query in 20s
+Terrain context split test depth 8
+Terrain context incomplete JSON: retry same query in 10s
+Terrain context incomplete JSON: retry same query in 20s
+Terrain context body recovery passed: same-query retry, original complete geometry, fresh responses and no incomplete cache publication.
+Terrain context incomplete JSON: retry same query in 10s
+Terrain context incomplete JSON: retry same query in 20s
+Terrain context split test depth 1
+Terrain context inventory test: 5 mapped features
+Terrain context geometry way: 4/4
+Terrain context geometry relation: 1/1
+Terrain context inventory test: 5 mapped features
+Terrain context incomplete JSON: retry same query in 10s
+Terrain context incomplete JSON: retry same query in 20s
+Terrain context geometry split way: 4 identities
+Terrain context incomplete JSON: retry same query in 10s
+Terrain context incomplete JSON: retry same query in 20s
+Terrain context geometry split way: 2 identities
+Terrain context incomplete JSON: retry same query in 10s
+Terrain context incomplete JSON: retry same query in 20s
+Terrain context geometry split way: 2 identities
+Terrain context geometry way: 4/4
+Terrain context geometry relation: 1/1
+Terrain context inventory test: 5 mapped features
+Terrain context geometry way: 4/4
+Terrain context geometry relation: 1/1
+Terrain response subdivision passed: every child inventory, full identity batches, unchanged geometry, bounded persistent failure and complete-only resume.
+Terrain context incomplete JSON: retry same query in 10s
+Terrain context incomplete JSON: retry same query in 20s
+Terrain context rate limit (upstream-http-429): retry in 90s
+Terrain context inventory test: 5 mapped features
+Terrain context geometry way: 4/4
+Terrain context geometry relation: 1/1
+Terrain context rate limit (upstream-http-429): retry in 90s
+Terrain context incomplete JSON: retry same query in 10s
+Terrain context rate limit (upstream-http-429): retry in 90s
+Terrain context incomplete JSON: retry same query in 20s
+Terrain context inventory test: 5 mapped features
+Terrain context geometry way: 4/4
+Terrain context geometry relation: 1/1
+Mixed terrain failures passed: truncated bodies followed by 429 recover without consuming each other retry budget; original three-attempt bounds remain.
+Terrain context split test depth 1
+Terrain context inventory test: 5 mapped features
+Terrain context geometry way: 4/4
+Terrain context geometry relation: 1/1
+Terrain context inventory test: 5 mapped features
+Terrain context geometry way: 4/4
+Terrain context geometry relation: 1/1
+Terrain context split test depth 1
+Count-first terrain inventories passed: dense parents never stream oversized bodies, all four children preserve complete geometry, resume skips counts and a failed child cannot cache the parent.
+Terrain density hint passed: an actual full 6485-element leaf is retained at the original depth bound; no further subdivision or truncation.
+Mountain landscapes passed: actual Meiling/peach clearings, shared slopes, park exclusion, intact water holes and local-coordinate geometry.
+Terrain refresh passed: new data and render assets switch together; validation failure restores the complete old snapshot.
+Terrain fetch huaxia-0-0 (1/31)
+Terrain rate limit huaxia-0-0-inventory: retry in 30s
+Terrain inventory huaxia-0-0: 6 elements, 2 geometries to fetch
+Terrain fetch huaxia-0-1 (2/31)
+Terrain inventory huaxia-0-1: 6 elements, 0 geometries to fetch
+Terrain fetch huaxia-0-2 (3/31)
+Terrain inventory huaxia-0-2: 6 elements, 0 geometries to fetch
+Terrain fetch huaxia-0-3 (4/31)
+Terrain inventory huaxia-0-3: 6 elements, 0 geometries to fetch
+Terrain fetch huaxia-0-4 (5/31)
+Terrain inventory huaxia-0-4: 6 elements, 0 geometries to fetch
+Terrain fetch huaxia-0-5 (6/31)
+Terrain inventory huaxia-0-5: 6 elements, 0 geometries to fetch
+Terrain fetch huaxia-0-6 (7/31)
+Terrain inventory huaxia-0-6: 6 elements, 0 geometries to fetch
+Terrain fetch huaxia-1-0 (8/31)
+Terrain inventory huaxia-1-0: 6 elements, 0 geometries to fetch
+Terrain fetch huaxia-1-1 (9/31)
+Terrain inventory huaxia-1-1: 6 elements, 0 geometries to fetch
+Terrain fetch huaxia-1-2 (10/31)
+Terrain inventory huaxia-1-2: 6 elements, 0 geometries to fetch
+Terrain fetch huaxia-1-3 (11/31)
+Terrain inventory huaxia-1-3: 6 elements, 0 geometries to fetch
+Terrain fetch huaxia-1-4 (12/31)
+Terrain inventory huaxia-1-4: 6 elements, 0 geometries to fetch
+Terrain fetch huaxia-1-5 (13/31)
+Terrain inventory huaxia-1-5: 6 elements, 0 geometries to fetch
+Terrain fetch huaxia-1-6 (14/31)
+Terrain inventory huaxia-1-6: 6 elements, 0 geometries to fetch
+Terrain fetch huaxia-2-0 (15/31)
+Terrain inventory huaxia-2-0: 6 elements, 0 geometries to fetch
+Terrain fetch huaxia-2-1 (16/31)
+Terrain inventory huaxia-2-1: 6 elements, 0 geometries to fetch
+Terrain fetch huaxia-2-2 (17/31)
+Terrain inventory huaxia-2-2: 6 elements, 0 geometries to fetch
+Terrain fetch huaxia-2-3 (18/31)
+Terrain inventory huaxia-2-3: 6 elements, 0 geometries to fetch
+Terrain fetch huaxia-2-4 (19/31)
+Terrain inventory huaxia-2-4: 6 elements, 0 geometries to fetch
+Terrain fetch huaxia-2-5 (20/31)
+Terrain inventory huaxia-2-5: 6 elements, 0 geometries to fetch
+Terrain fetch huaxia-2-6 (21/31)
+Terrain inventory huaxia-2-6: 6 elements, 0 geometries to fetch
+Terrain fetch huaxia-3-0 (22/31)
+Terrain inventory huaxia-3-0: 6 elements, 0 geometries to fetch
+Terrain fetch huaxia-3-1 (23/31)
+Terrain inventory huaxia-3-1: 6 elements, 0 geometries to fetch
+Terrain fetch huaxia-3-2 (24/31)
+Terrain inventory huaxia-3-2: 6 elements, 0 geometries to fetch
+Terrain fetch huaxia-3-3 (25/31)
+Terrain inventory huaxia-3-3: 6 elements, 0 geometries to fetch
+Terrain fetch huaxia-3-4 (26/31)
+Terrain inventory huaxia-3-4: 6 elements, 0 geometries to fetch
+Terrain fetch huaxia-3-5 (27/31)
+Terrain inventory huaxia-3-5: 6 elements, 0 geometries to fetch
+Terrain fetch huaxia-3-6 (28/31)
+Terrain inventory huaxia-3-6: 6 elements, 0 geometries to fetch
+Terrain fetch kadah-0-0 (29/31)
+Terrain inventory kadah-0-0: 6 elements, 0 geometries to fetch
+Terrain fetch kadah-0-1 (30/31)
+Terrain inventory kadah-0-1: 6 elements, 0 geometries to fetch
+Terrain fetch longchuan-ar925-0-0 (31/31)
+Terrain inventory longchuan-ar925-0-0: 6 elements, 0 geometries to fetch
+Terrain prepared material 0-0: 3 surfaces, 9990 vertices
+Terrain preload chunks: 1 files, 1058 bytes
+Terrain preload: 6 features, 1263 bytes
+Terrain fetch huaxia-0-0 (1/31)
+Terrain fetch huaxia-0-0 (1/31)
+Terrain split huaxia-0-0: runtime error: Query timed out
+Terrain split huaxia-0-0-0: runtime error: Query timed out
+Terrain split huaxia-0-0-0-0: runtime error: Query timed out
+Terrain split huaxia-0-0-0-0-0: runtime error: Query timed out
+Published terrain regressions passed: cold start, freshness, replacement, offline reuse and atomic generation.
+Neighbour hills passed: real edges, parks, plains, slivers, order, holes and no transitive growth.
+Administrative labels passed: designated anchors, priority, missing nodes, fallback and no duplicate city labels.
+Administrative boundaries passed: city/county hierarchy and upper-level borders retained at close scales.
+Administrative refresh passed: same-view expiry, source timestamps, complete replacement/deletion, incomplete-response retention, bounded recovery, background suspension and timer cleanup.
+Highlights passed: geographic geometry, native camera reuse, late selection, panel visibility, style reload, hit-testing, cleanup and retained SVG projection.
+Camera handoff passed: 90-degree controls and snapshots, bounded tilt and exact overhead recovery after fractional zoom.
+Horizon passed: camera clearance, unchanged ground/requested state, bounded coverage and native recovery.
+Huayu download recovery passed: bounded tile retries, complete model source, unchanged options, readable errors, cache reuse and cancellation cleanup.
+Administrative export passed: all formats, independent points/highlights, 800–8192 and custom image sizes, valid polygon selection, native tile detail, bounded requests, preserved holes, TIFF alpha and georeferencing.
+Coastline export passed: land/sea complements, islands and administrative holes, inland-water exclusion from sea, all-land/all-sea classification, real Worker selection and seed handshake, cancellation, immutable boundaries, bounded API and truthful source time.
+Feature downloads passed: real point/line/polygon geometry, holes, range intersection, picking rank, isolated OSM dependencies, original refs/tags, mixed SHP/GeoJSON/CSV, validation, atomic batches and stale request cancellation.
+Download center passed: CSV escaping, provenance, images, shared queue event and automatic semantic-table actions.
+Administrative catalog passed: 2018 complete relations, country/area/count checks, snapshot/cache reuse, original timestamps, failure retention and atomic replacement.
+Administrative queries passed: same-origin real handler, fixed root/area/count checks, exact geometry/source bytes, bounded retry/cancel, permanent rejection, current cache, retained boundaries and late-selection protection.
+Transit atlas options passed: original lifecycle tags, mixed existing/future segments, relation cycles, Mercator alignment, derived download metadata and bounded queries.
+Transit atlas station ownership passed: 346 published city-rail stations, dedicated/shared/ordinary cases, future services, source isolation and no generic reinjection.
+Freight atlas passed: Jinchuan South retains a real mainline membership without becoming a passenger routing station.
+Transit atlas source recovery passed: bounded retry, explicit unavailability, manual recovery, shared pending load and complete empty-city distinction.
+Transit atlas filtering passed: repeated switches reuse geometry, excluded modes cannot bridge outside fragments, source isolation and all prepared-data invalidation cases.
+Transit atlas search passed: real complete boundaries and holes, literal multilingual names, independent providers, fast results, retry, bounded positive cache, honest errors and stale response protection.
+Model occlusion regressions passed: ground order, solid depth, late updates, day/night/satellite and cleanup.
+Land overlap ordering passed: farm detail remains visible over education without changing sports or park priority.
+Model loading regressions passed: worker parity, 1024-tile disk LRU, byte budgets, expiry, resident round trips, safe replacement, storage fallback and gestures.
+Building ownership passed: native MVT batch splitting, exact vertices/holes/tags, complete windows, genuine crossing buildings, worker protocol, cancellation and fallback.
+{"status":"passed","gardenPlants":160,"components":435,"workerParity":true,"preserved":"paths, ponds, holes, roof heights and existing model caches"}
+Vegetation settings passed: defaults, persistence/denial, natural descriptors, nested density, mapped points, flowers, fallback, satellite and cleanup.
+Model candidates passed: confirmed catalogue, licensing, pending states, isolated persistence, denial, reset, accessible controls and unchanged rendering.
+Model import passed: GLB validation, no external resources, official loader, axis/parts, atomic storage failure, authorization, stable budgets and unchanged points.
+Bundled birch passed: real GLB, SHA-256, CC BY attribution, single complete tree, depth cutout, lazy local requests and failure fallback without IndexedDB.
+Foliage mipmaps passed: stable alpha coverage, nonempty coarse leaves, transparent gaps, linear alpha-weighted colors, unchanged source and one-time scoped preparation.
+Model batch passed: official gates, 9 verified files, single fence panel, light city-wall segment, attribution, preserved originals and unchanged defaults.
+{"status":"passed","taggedPavilions":6,"ordinaryBuildings":5,"nameOnlyAndTransitPavilions":0}
+Structure models passed: typed elements, exact footprints/holes, real bases, system ownership, whole-feature fallback, crossing walls, deterministic budgets and cleanup.
+{"status":"passed","taggedPavilions":6,"ordinaryBuildings":5,"nameOnlyAndTransitPavilions":0}
+Facility models passed: explicit tags, parking types/holes/islands/aisles, outdoor toilets/shops, complete building coverage, courtyard holes, roads/water, dimensions, deterministic budgets, worker parity, late containment updates, depth/terrain and cleanup.
+{"status":"passed","taggedPavilions":6,"ordinaryBuildings":5,"nameOnlyAndTransitPavilions":0}
+{"status":"passed","materials":8,"roofShapes":["gabled","hipped","pyramidal","skillion"],"wallColorContinuity":true,"fallbacks":["complex","holes","overhead","satellite","controller"]}
+{"status":"passed","taggedPavilions":6,"ordinaryBuildings":5,"nameOnlyAndTransitPavilions":0}
+{"status":"passed","shapes":19,"stats":[{"shape":"gabled","roof":4,"wall":2},{"shape":"gabled_height_moved","roof":4,"wall":10},{"shape":"skillion","roof":2,"wall":4},{"shape":"hipped","roof":6,"wall":0},{"shape":"side_hipped","roof":5,"wall":1},{"shape":"half-hipped","roof":10,"wall":4},{"shape":"side_half-hipped","roof":7,"wall":3},{"shape":"mansard","roof":18,"wall":0},{"shape":"gambrel","roof":8,"wall":12},{"shape":"hipped-and-gabled","roof":12,"wall":2},{"shape":"pyramidal","roof":4,"wall":0},{"shape":"crosspitched","roof":8,"wall":4},{"shape":"sawtooth","roof":6,"wall":12},{"shape":"butterfly","roof":4,"wall":8},{"shape":"cone","roof":32,"wall":0},{"shape":"round","roof":32,"wall":60},{"shape":"onion","roof":416,"wall":0},{"shape":"dome","roof":736,"wall":0}],"directions":"four signed compass directions","halfHippedDirectionEdits":14,"denseTriangles":119968}
+Sunlight passed: real local clock defaults, minute boundaries, midnight, sleep, manual freeze, return-now/reset/reload, legacy preferences, arbitrary calendar dates, hemispheres/polar night, neutral night, consistent directions, shadow time, stable writes and cleanup.
+{"status":"passed","taggedPavilions":6,"ordinaryBuildings":5,"nameOnlyAndTransitPavilions":0}
+Building shadows passed: metric direction/length, courtyards/concavity/multipart, elevated bottoms, canonical roof silhouette, single mask, stable reuse, complete ownership, stale jobs and resource cleanup.
+passed: bridge preference defaults off, persists explicit choices and resets safely
+passed: disabled bridge setting avoids modeling and regional bridge requests, including preview links
+passed: simulation roads retain real topology and supply bridges before basemap tiles without replacing newer live ways
+passed: traffic temporarily enables bridge rendering and lanes, preserves preferences and restores them on exit
+passed: worker starts from loaded code and exactly matches the main algorithm
+passed: 100 m selects slopes instead of excluding roads; ways still aggregate
+passed: same-layer short bridge has a smooth arch and exact joins
+passed: 350 m boundary, long bridges have an actual flat central deck
+passed: different-layer short connection is monotonic with no invented hump
+passed: short available approaches generate slopes without crossing ground junctions
+passed: two close bridges partition their shared approach without overlap
+passed: shared node IDs, interior junctions and planar crossings are distinct
+passed: different elevated layers share one anchor and do not duplicate ramps
+passed: viewport edges keep loaded elevated neighbors without selecting unrelated bridges
+passed: short layered roads, closed elevated rings and unmarked viaducts all render
+passed: wide views retain more than 128 bridges with lighter geometry and matching styles
+passed: ground forks carry all branches down gradually instead of pinning a ramp to zero
+passed: crossing clearance uses the actual lower deck and survives coarse sampling
+passed: different layers continuing through a shared interior node stay grade separated
+passed: overview tile selection, query parity and preview camera preserve broad coverage
+passed: local diagnostic panel is opt-in while default preview keeps the camera
+passed: regional road ownership preserves original land, water and rail and restores all on fallback
+passed: missing topology, tunnel, invalid data, duplicate tiles and reversed ways
+passed: terrain uses real endpoints and rejects buried or excessively steep decks
+passed: bridge and lower road retain real clearance instead of an intersecting deck
+passed: geometry is finite, within budget, correctly sized and avoids piers on roads
+passed: approach cuts preserve the exact unmodeled portions and underpass
+passed: short elevated continuations join naturally; genuine terrain failure stays atomic
+passed: surface color follows actual road paint, including zoom and night colors
+passed: live road ownership includes all vector bridge road layers but keeps bridge railways
+passed: local bridge links follow the actual perspective camera and preserve the URL query
+passed: camera, satellite and failures preserve original roads; cleanup removes listeners
+passed: atomic remainder ownership, reuse, restoration and cleanup
+passed: simulation automatically renders accepted overhead decks and restores the normal map
+passed: unchanged roads, camera and terrain reuse models while real changes update them
+passed: transient failures recover, persistent failures stop retrying and manual retry works
+passed: late terrain updates cannot install bridges anchored to stale elevations
+passed: dragging during an update resumes the prepared bridge after interaction ends
+{"status":"passed","cases":38,"algorithm":"bridge-layer-profile-v5","fixtures":16,"triangles":26876}
+passed: single direction, reverse, roundabout, explicit car permissions and motor road filtering
+passed: real nodes define junctions; coincident and overpassing roads never acquire fake connections
+passed: shape nodes, handedness, local bounds, duplicate data and missing topology
+passed: local return trips use a bridge connector, retain road identities and count its traffic without attaching homes to a raised crossing
+passed: fixed steps are deterministic, pause preserves time and vehicles, boundary trips finish
+passed: following vehicles keep their gap; only one movement occupies a junction; all approaches make progress
+passed: a rear car cannot reserve ahead of its leader; occupied receiving lanes block admission
+passed: worker pause clears its timer, rebuild replaces generation and no data downloads occur
+passed: population is local, source IDs are unique, envelopes and relation members are not double counted
+passed: missing population uses residential scale, explicit labels win, unknown buildings stay unknown
+passed: time, population and POI purposes change demand; routes follow reachable directed topology
+passed: each trip arrives, dwells off street, returns to the original home and ends
+passed: drawing budget does not change demand, car trips or assigned road flow
+{"status":"passed","cases":13}
+passed: a chosen point starts on the actual directed road, highlights its route and arrives then ends
+passed: one-way backwards trips and coordinate-only crossings stay unreachable
+passed: invalid, unloaded and blocked origins preserve existing cars and demand
+passed: an automatic destination is an existing reachable facility and never random roaming
+passed: regional manual samples preserve population, aggregate stocks, parking and viewport lifetime
+passed: camera modes preserve position, use north in 2D and turn through the shortest heading in 3D
+passed: moving follow windows retain neighbouring cars, include crossing roads and leave congestion stocks unchanged
+passed: selected lane guidance retains explicit and estimated bridge/tunnel counts through real trips
+passed: near-follow windows remain bounded and shared narrow roads never pretend to have two lanes
+passed: tunnel diagram uses only nearby actual same-road forward samples and mirrors left-side driving
+passed: worker rejects stale starts and reports bad routes without stopping a running simulation
+{"status":"passed","cases":11}
+passed: indexed regional searches preserve legacy routes, exact costs and distances in both directions
+passed: population:hx, actual admin_centre, contained place population, residual conservation and nested selections
+passed: administrative holes and incomplete rings never become population or fake administrative rectangles
+passed: an ancestor admin centre cannot consume the selected city's population label
+passed: capital and local administrative level distinguish county city points from their parent city
+passed: national and provincial capitals remain peer city populations instead of absorbing other cities
+passed: explicit population extents and foreign level-8 city centres retain their actual hierarchy
+passed: locality coverage counts untagged places without inventing residents or counting holes
+passed: an explicitly tagged provincial capital extent includes subordinate cities only once
+passed: a malformed facility multipolygon reports its source ID and refuses partial takeover
+passed: label-only lower administrative relations retain population as points without blocking a complete city
+passed: unclosed child boundaries keep explicit hierarchy and conservative totals, never invent a closing line
+passed: unlocated lower population is reserved, while unrelated labels and cyclic relation links do not change the city
+passed: missing locations never borrow an ancestor anchor to choose a district or absorb a nearby building
+passed: regional roads extend beyond the old radius, retain actual bridges and do not connect independent crossing IDs/layers
+passed: through traffic prefers a main road over a marginally shorter service-road shortcut
+passed: province city and village points conserve hierarchy and keep city residuals connected
+passed: nested point scopes retain city partitions even when a city has no residual population
+passed: a city population point contains lower relation counts without losing their real audit boundaries
+passed: population lacking a valid lower-area location remains unallocated instead of moving to other buildings
+passed: residential land distributes tagged place population beyond 450m without adding residents or changing drawing-independent demand
+passed: residential ownership respects real parent holes, point range and deeper population areas
+passed: residential relation members are not counted twice and unclosed source land is not made into a polygon
+passed: housing accesses use legal surface roads, including internal access, and keep disconnected homes unserved
+passed: housing overflow coarsens all land weights within the same population zone without truncating its far side
+passed: ordinary districts spread conserved population over real residential access points and retain holes
+passed: building occupancy uses measured footprint and real levels or usable height, never one person per building
+passed: all-region buildings inherit regional totals across the whole parent instead of a label radius
+passed: building area and floors distribute one regional population and residential envelopes/members do not duplicate it
+passed: tagged building and housing-area population are subtracted from community and city totals
+passed: every reachable building destination group receives OD coverage, beyond the nearest four
+passed: population place representations and nested estate totals are not duplicated as buildings
+passed: unconnected buildings retain unallocated population, while districts without footprints keep an explicit road fallback
+passed: an explicitly populated point building keeps its own count instead of reallocating it across the parent scope
+passed: over 512 facilities within the supported budget retain their own access points and total weight
+passed: overflow facility grouping preserves total weight and each original parking assignment
+passed: internal streets support population origins and destination access without becoming a through shortcut
+passed: rail/airport attraction excludes platforms and nonpassenger hubs, uses valid annual counts and does not double an airport
+passed: parking keeps original geometry/holes and splits only existing connected road nodes
+passed: display cars enter, remain visibly parked, exit and return on real roads without changing aggregate traffic
+passed: compact vehicle frames preserve phases and identities, send only changed metadata and bound directories
+passed: cross-city OD uses real reachable roads; no connection produces no fabricated cross-region traffic
+passed: drawing budget and viewport sampling do not alter aggregate population, traffic or queue calculations
+passed: regional samples keep legal lanes through continuous junction paths and lane count controls directional capacity
+passed: marked parking capacity causes entry queues, conserves road/parking mass, and never invents free spaces
+passed: nearby travel dominates, administrative borders do not inflate distant trips, and remote-only demand is reduced
+passed: full-region residential geometry and parent population scope arrive in the existing complete bounded requests
+passed: full-region requests overlap within two slots and retain complete input and source times
+passed: full-region load starts with one slot, expands after preview, or completes without expansion
+passed: nearby preview queries a bounded neighbourhood, preserves topology, and never assigns city population
+passed: actual worker publishes loaded nearby trips without network access and pauses cleanly
+passed: actual regional worker keeps metadata/route on sparse transferable frames, changes sample budget without time and pauses
+passed: provinces load complete residential and internal road access within the same four bounded requests
+passed: actual worker expands only the current region generation's request slots
+passed: partial upstream results are rejected before takeover
+{"status":"passed","cases":55}
+passed: explicit totals/directions, shared turn lane and reverse single direction retain their physical lane allocation
+passed: missing tags use valid width then stable class defaults; narrow shared roads have no invented divider
+passed: left/right driving mirrors every lane and lane paths remain continuous through a bend and junction lane reduction
+passed: cars share a road at the same distance in different lanes but preserve safety gaps within each lane
+passed: lane geometry uses the same metre offsets, clips long roads to the view, deduplicates directions and skips unsupported elevations
+passed: automatic structural diagrams work without cars or following, preserve direction and hide only accepted bridge roads
+passed: lane changes across road segments survive compact frames without resending unchanged descriptions
+passed: bridge surfaces follow accepted absolute deck heights and original road IDs, with safe tunnel and missing-height fallbacks
+passed: coarse and split bridge spans preserve metre dash phase across views, deck slopes, direction and narrow widths
+passed: continuous pitched rendering reuses car-centred bridge windows and invalidates only changed decks or workers
+passed: the actual worker prepares bounded lanes while paused without downloading data or advancing traffic
+{"status":"passed","cases":11}
+Traffic render passed: frozen full-buffer geometry parity, selected/pick/bridge rules and bounded active-prefix uploads.
+Traffic loading passed: immediate full-region start, bounded preview slots, atomic takeover, late/cancelled responses, international city-point location and honest boundary requirements.
+Traffic requests passed: slow complete streams, independent retry deadlines, idle/total caps, network recovery, permanent rejection, source times and cancellation cleanup.
+Traffic region API passed: identical full queries, gzip without data loss, progressive streaming, bounded cache, source ages, explicit reload, failed-count rejection and cancellation.
+Satellite basemap passed: shared sources, overhead surfaces without 3D projection, camera guards, style isolation and retry.
+{
+  "status": "passed",
+  "release": "9.0",
+  "productionFiles": 219,
+  "manifestEntries": 219
+}

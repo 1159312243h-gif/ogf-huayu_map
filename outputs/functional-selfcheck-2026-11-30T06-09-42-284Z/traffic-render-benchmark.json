@@ -1,0 +1,34 @@
+{
+  "scope": "actual shared render handler with bundled Three.js, 600 identical drawn cars; Node CPU preparation only, no GPU/FPS claim",
+  "sourceCommit": "506c5bf",
+  "framesPerRun": 100,
+  "runs": 7,
+  "drawn": 600,
+  "exactGeometryParity": true,
+  "msPerFrame": {
+    "before": [
+      3.774198,
+      3.8117000000000005,
+      3.619962999999998,
+      5.2196349999999985,
+      5.5169780000000035,
+      7.421909000000005,
+      5.4270499999999995
+    ],
+    "after": [
+      2.723899000000001,
+      3.022256,
+      2.598376000000003,
+      2.6419589999999973,
+      3.9391370000000006,
+      3.9340849999999956,
+      3.6002350000000023
+    ]
+  },
+  "medianBeforeMs": 5.2196349999999985,
+  "medianAfterMs": 3.022256,
+  "uploadBeforeBytes": 244800,
+  "uploadAfterBytes": 122400,
+  "cpuReductionPercent": 42.09832679871292,
+  "uploadReductionPercent": 50
+}

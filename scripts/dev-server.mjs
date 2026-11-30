@@ -9,6 +9,10 @@ import { pipeline } from "node:stream/promises";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const site = path.join(root, "site");
 const port = Math.max(1, Math.min(65535, Number(process.argv[2] || process.env.PORT || 4178)));
+const publishedData=process.argv.includes("--published-data")?await (await import("./sync-published-data.mjs")).currentPublishedGeneration():null;
+if(publishedData){const {checkFreshness}=await import("./check-data-freshness.mjs");if((await checkFreshness({directory:publishedData.directory,maximumAgeHours:6})).status!=="passed")throw Error("Published baseline exceeds six hours; run data:sync:published first");}
+const publishedManifest=publishedData?(await import("./sync-published-data.mjs")).mergedPublicManifest(JSON.parse(await fs.readFile(path.join(site,"desktop-assets.json"),"utf8")),publishedData):null;
+const publishedFiles=new Set(publishedData?.files.map(f=>f.path)||[]);
 let personalDatabase = null;
 if (process.argv.includes("--personal-data") || process.argv.includes("--personal-data-memory")) {
   const {createLocalPersonalDatabase} = await import("./lib/local-personal-db.mjs");
@@ -46,7 +50,8 @@ async function staticResponse(request) {
   const file = path.resolve(site, relative);
   if (file !== site && !file.startsWith(`${site}${path.sep}`)) return new Response("Forbidden", { status: 403 });
   try {
-    const body = await fs.readFile(file);
+    const body = publishedManifest && relative === "desktop-assets.json" ? Buffer.from(JSON.stringify(publishedManifest,null,2)+"\n")
+      : await fs.readFile(publishedFiles.has(relative)?path.join(publishedData.directory,relative):file);
     const terrainPreload = relative === "terrain-preload.json.gz";
     const terrainEtag = terrainPreload ? `"${createHash("sha256").update(body).digest("hex")}"` : null;
     if (terrainEtag && request.headers.get("If-None-Match") === terrainEtag) {

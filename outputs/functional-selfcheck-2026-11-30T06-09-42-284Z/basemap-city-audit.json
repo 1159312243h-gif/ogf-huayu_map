@@ -1,0 +1,410 @@
+{
+  "checkedAt": "2026-11-30T06:12:51.126Z",
+  "mode": "deployed-worker",
+  "origin": "https://ogf-atlas.pages.dev",
+  "scope": "Ten locality windows in multiple countries; not every city and not an edit-to-render guarantee",
+  "status": "attention-required",
+  "results": [
+    {
+      "name": "津川",
+      "anchorNode": null,
+      "relation": null,
+      "location": [
+        152.93387,
+        14.63709
+      ],
+      "tile": "15/30304/15036",
+      "status": "failed",
+      "error": "fetch failed",
+      "elapsedMs": 10734
+    },
+    {
+      "name": "上京都",
+      "anchorNode": 126401531,
+      "relation": 28660,
+      "location": [
+        148.4176544,
+        12.49166
+      ],
+      "tile": "15/29893/15237",
+      "sourceTime": "2026-11-30T06:11:35.000Z",
+      "fetchedAt": "2026-11-30T06:12:34.019Z",
+      "sourceAgeMinutes": 0.99,
+      "fetchedAgeMinutes": 0,
+      "sourceComplete": true,
+      "legacyUncounted": false,
+      "cache": "MISS",
+      "policy": "live-2m",
+      "refreshAfter": "120",
+      "objects": 132,
+      "roads": 82,
+      "water": 6,
+      "namedObjects": 55,
+      "contentHash": "3b30b9d6cb684fd8adfb7c019d2696d229f66dd7f67e6cae230296320d36f746",
+      "examples": [
+        {
+          "id": "way:13215334",
+          "name": "独眼井街",
+          "kind": "service"
+        },
+        {
+          "id": "way:13703925",
+          "name": "繁花江沿江快速路北段",
+          "kind": "secondary"
+        },
+        {
+          "id": "way:28674338",
+          "name": "人民广场北路",
+          "kind": "secondary"
+        }
+      ],
+      "status": "passed",
+      "elapsedMs": 5674
+    },
+    {
+      "name": "南滨市",
+      "anchorNode": 183520901,
+      "relation": 363176,
+      "location": [
+        153.4459619,
+        9.4800352
+      ],
+      "tile": "15/30350/15517",
+      "sourceTime": "2026-11-30T06:11:35.000Z",
+      "fetchedAt": "2026-11-30T06:12:36.687Z",
+      "sourceAgeMinutes": 1.03,
+      "fetchedAgeMinutes": 0,
+      "sourceComplete": true,
+      "legacyUncounted": false,
+      "cache": "MISS",
+      "policy": "live-2m",
+      "refreshAfter": "120",
+      "objects": 138,
+      "roads": 90,
+      "water": 0,
+      "namedObjects": 33,
+      "contentHash": "8eeba4e97940980f6f621a7de47dd488cea577800896a31398a883778e9b00df",
+      "examples": [
+        {
+          "id": "way:36495567",
+          "name": "西川路",
+          "kind": "primary"
+        },
+        {
+          "id": "way:36495674",
+          "name": "府北路",
+          "kind": "tertiary"
+        },
+        {
+          "id": "way:36495675",
+          "name": "府南路",
+          "kind": "tertiary"
+        }
+      ],
+      "status": "passed",
+      "elapsedMs": 2662
+    },
+    {
+      "name": "高阳府",
+      "anchorNode": 298541103,
+      "relation": 347805,
+      "location": [
+        155.8363718,
+        9.4838375
+      ],
+      "tile": "15/30568/15516",
+      "sourceTime": "2026-11-30T06:11:35.000Z",
+      "fetchedAt": "2026-11-30T06:12:39.506Z",
+      "sourceAgeMinutes": 1.11,
+      "fetchedAgeMinutes": 0.03,
+      "sourceComplete": true,
+      "legacyUncounted": false,
+      "cache": "MISS",
+      "policy": "live-2m",
+      "refreshAfter": "120",
+      "objects": 351,
+      "roads": 232,
+      "water": 17,
+      "namedObjects": 131,
+      "contentHash": "a6533e170a45590839986982c44d63b35796ffd67589ee4bd373926f98043c97",
+      "examples": [
+        {
+          "id": "way:28856629",
+          "name": "瓯河",
+          "kind": "river"
+        },
+        {
+          "id": "way:28974179",
+          "name": "高阳大道",
+          "kind": "primary"
+        },
+        {
+          "id": "way:28974189",
+          "name": "南园路",
+          "kind": "secondary"
+        }
+      ],
+      "status": "passed",
+      "elapsedMs": 4514
+    },
+    {
+      "name": "北沪市",
+      "anchorNode": 437492137,
+      "relation": 309351,
+      "location": [
+        142.1205132,
+        24.053362
+      ],
+      "tile": "15/29320/14127",
+      "sourceTime": "2026-11-30T06:11:35.000Z",
+      "fetchedAt": "2026-11-30T06:12:43.466Z",
+      "sourceAgeMinutes": 1.14,
+      "fetchedAgeMinutes": 0,
+      "sourceComplete": true,
+      "legacyUncounted": false,
+      "cache": "MISS",
+      "policy": "live-2m",
+      "refreshAfter": "120",
+      "objects": 184,
+      "roads": 158,
+      "water": 2,
+      "namedObjects": 87,
+      "contentHash": "ade6c1413aec0de1c6665a3e70c90dd666f3d39614cde097639a6f703ad9357d",
+      "examples": [
+        {
+          "id": "way:42708206",
+          "name": "和平地下干道",
+          "kind": "trunk"
+        },
+        {
+          "id": "way:42708207",
+          "name": "和平地下干道",
+          "kind": "trunk"
+        },
+        {
+          "id": "way:42754604",
+          "name": "都会地下干道",
+          "kind": "trunk"
+        }
+      ],
+      "status": "passed",
+      "elapsedMs": 4420
+    },
+    {
+      "name": "荣坳市（原西省）",
+      "anchorNode": 408977963,
+      "relation": 309347,
+      "location": [
+        142.3239004,
+        19.6093769
+      ],
+      "tile": "15/29338/14563",
+      "sourceTime": "2026-11-30T06:11:35.000Z",
+      "fetchedAt": "2026-11-30T06:12:42.842Z",
+      "sourceAgeMinutes": 1.16,
+      "fetchedAgeMinutes": 0.03,
+      "sourceComplete": true,
+      "legacyUncounted": false,
+      "cache": "MISS",
+      "policy": "live-2m",
+      "refreshAfter": "120",
+      "objects": 90,
+      "roads": 45,
+      "water": 0,
+      "namedObjects": 18,
+      "contentHash": "4a81045aa1d637c08e3457f9b915ef78a8c7dbf95082ff7a803e93c70e7f0cc0",
+      "examples": [
+        {
+          "id": "way:39251461",
+          "name": "香西线",
+          "kind": "trunk"
+        },
+        {
+          "id": "way:42073298",
+          "name": "上京街",
+          "kind": "tertiary"
+        },
+        {
+          "id": "way:42073302",
+          "name": "钢铁大街",
+          "kind": "primary"
+        }
+      ],
+      "status": "passed",
+      "elapsedMs": 3083
+    },
+    {
+      "name": "Nyerqak（卡达赫）",
+      "anchorNode": 399244466,
+      "relation": 305055,
+      "location": [
+        148.2904371,
+        57.5144148
+      ],
+      "tile": "15/29881/9952",
+      "sourceTime": "2026-11-30T06:11:35.000Z",
+      "fetchedAt": "2026-11-30T06:12:45.552Z",
+      "sourceAgeMinutes": 1.18,
+      "fetchedAgeMinutes": 0.01,
+      "sourceComplete": true,
+      "legacyUncounted": false,
+      "cache": "MISS",
+      "policy": "live-2m",
+      "refreshAfter": "120",
+      "objects": 42,
+      "roads": 30,
+      "water": 0,
+      "namedObjects": 11,
+      "contentHash": "a30bf0639ef2c3a2db8af46f7c2e3f0f7b6351f553f446fd05caaab3c761f615",
+      "examples": [
+        {
+          "id": "way:38358867",
+          "name": "Vann-Qabukhar Trob",
+          "kind": "primary"
+        },
+        {
+          "id": "way:38624230",
+          "name": "Vann-Qabukhar Trob",
+          "kind": "primary"
+        },
+        {
+          "id": "way:38905023",
+          "name": "Mirzan laze",
+          "kind": "primary"
+        }
+      ],
+      "status": "passed",
+      "elapsedMs": 2431
+    },
+    {
+      "name": "Yaladaam（卡达赫）",
+      "anchorNode": 399518301,
+      "relation": 305055,
+      "location": [
+        148.7846402,
+        57.734014
+      ],
+      "tile": "15/29926/9914",
+      "sourceTime": "2026-11-30T06:11:35.000Z",
+      "fetchedAt": "2026-11-30T06:12:45.403Z",
+      "sourceAgeMinutes": 1.18,
+      "fetchedAgeMinutes": 0.01,
+      "sourceComplete": true,
+      "legacyUncounted": false,
+      "cache": "MISS",
+      "policy": "live-2m",
+      "refreshAfter": "120",
+      "objects": 46,
+      "roads": 27,
+      "water": 0,
+      "namedObjects": 6,
+      "contentHash": "ea507ebbe92029ae7b35528250fa68e8708358d01608aad6b96bd3ed49e78d1d",
+      "examples": [
+        {
+          "id": "way:38427829",
+          "name": "Layet-Yaladaam Trod",
+          "kind": "primary"
+        },
+        {
+          "id": "way:38727298",
+          "name": "Buqchak-Yaladaam Trod",
+          "kind": "primary"
+        },
+        {
+          "id": "way:38744921",
+          "name": "Buqchak-Yaladaam Trod",
+          "kind": "primary"
+        }
+      ],
+      "status": "passed",
+      "elapsedMs": 1500
+    },
+    {
+      "name": "Othaki（Hespi-Szaja）",
+      "anchorNode": 125634235,
+      "relation": 43812,
+      "location": [
+        0.0799169,
+        51.4029847
+      ],
+      "tile": "15/16391/10911",
+      "sourceTime": "2026-11-30T06:11:35.000Z",
+      "fetchedAt": "2026-11-30T06:12:49.855Z",
+      "sourceAgeMinutes": 1.27,
+      "fetchedAgeMinutes": 0.02,
+      "sourceComplete": true,
+      "legacyUncounted": false,
+      "cache": "MISS",
+      "policy": "live-2m",
+      "refreshAfter": "120",
+      "objects": 384,
+      "roads": 82,
+      "water": 0,
+      "namedObjects": 5,
+      "contentHash": "1bc9c29b6fb13d3f4ea47c3d8f5bf67332572d1d25230fe2d39dc06b3826abda",
+      "examples": [
+        {
+          "id": "way:13127403",
+          "name": "Szatiki Abannaked",
+          "kind": "primary"
+        },
+        {
+          "id": "way:16580848",
+          "name": "Szatiki Abannaked Set",
+          "kind": "primary"
+        }
+      ],
+      "status": "passed",
+      "elapsedMs": 5131
+    },
+    {
+      "name": "龙川市（AR925）",
+      "anchorNode": null,
+      "relation": null,
+      "location": [
+        141.869562,
+        -0.0120003
+      ],
+      "tile": "15/29297/16385",
+      "sourceTime": "2026-11-30T06:11:35.000Z",
+      "fetchedAt": "2026-11-30T06:12:47.790Z",
+      "sourceAgeMinutes": 1.23,
+      "fetchedAgeMinutes": 0.01,
+      "sourceComplete": true,
+      "legacyUncounted": false,
+      "cache": "MISS",
+      "policy": "live-2m",
+      "refreshAfter": "120",
+      "objects": 35,
+      "roads": 28,
+      "water": 0,
+      "namedObjects": 24,
+      "contentHash": "0a72671ebe1ea6e23429c4caef7a8e9342e5d4a426c12fe011023f1f8af8a891",
+      "examples": [
+        {
+          "id": "way:38374638",
+          "name": "枣庄路",
+          "kind": "tertiary"
+        },
+        {
+          "id": "way:38384111",
+          "name": "宁波路",
+          "kind": "secondary"
+        },
+        {
+          "id": "way:38387035",
+          "name": "徐汇路",
+          "kind": "tertiary"
+        }
+      ],
+      "status": "passed",
+      "elapsedMs": 2572
+    }
+  ],
+  "summary": {
+    "passed": 9,
+    "unverified": 0,
+    "source-lagging": 0,
+    "failed": 1
+  }
+}

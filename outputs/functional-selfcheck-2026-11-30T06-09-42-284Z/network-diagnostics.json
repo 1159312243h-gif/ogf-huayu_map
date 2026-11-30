@@ -1,0 +1,27 @@
+[
+  {
+    "name": "direct-ogf-source",
+    "http": 200,
+    "sourceTime": "2026-11-30T06:11:35Z",
+    "sourceAgeMinutes": 17.6437,
+    "checkedAt": "2026-11-30T06:29:13.622Z",
+    "durationMs": 835
+  },
+  {
+    "name": "station-access-delivery",
+    "http": 200,
+    "firstChunkBytes": 1496,
+    "metadata": "{\"format\":1,\"generatedAt\":\"2026-11-30T03:51:55.288Z\",\"source\":\"https://overpass.opengeofiction.net/api/interpreter\",\"countryRelation\":28652,\"elements\":[{\"type\":\"node\",\"id\":147469308,\"lat\":9.7361404,\"lon\":146.8580087,\"tags\":{\"entrance\":\"yes\"}},{\"type\"",
+    "contentLength": null,
+    "etag": "W/\"d609e2e5277f3e7abe8327d3b2b0f810\"",
+    "checkedAt": "2026-11-30T06:29:14.689Z",
+    "durationMs": 1065
+  },
+  {
+    "name": "terrain-overview-delivery",
+    "http": 200,
+    "generatedAt": "2026-11-30T04:29:28.137Z",
+    "checkedAt": "2026-11-30T06:29:18.645Z",
+    "durationMs": 3956
+  }
+]

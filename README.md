@@ -1,5 +1,7 @@
 # 华域地图
 
+`9.0-data-read-recovery-v1`：共用公开快照读取器在原总超时内恢复断流／停滞，不重放 API 或写入；维护端采用 HTTP/2、压缩传输、有限恢复与分阶段报告，源延迟仍报错并对照官方源。最新本地数据使用独立完整代，不覆盖工作区历史快照。先运行 `npm run data:sync:published`，再运行 `npm run check:data:published` 或 `npm run dev:published`；默认 `check:data` 仍检查仓库自身数据。详见[读取恢复与最新数据基线](docs/DATA_READ_RECOVERY_ZH.md)。本地完成、上传和部署分别报告。
+
 `9.0-admin-query-v1`修复下级行政区读取：层级目录与所选边界通过本站受限只读接口获取，避免客户端直连OGF失败；校验真实行政范围、根关系、完整计数和源时间，临时失败有限重试，失败保留既有边界与选择并给出具体提示。`9.0-search-admin-v1`进一步调整短中文地名搜索：行政区后缀查询优先于当前视野车站／POI查询，津川等简称会先返回对应城市行政区，同时保留其他候选。原五分钟会话缓存、海陆面积与导出规则保留，前端和Worker使用同一查询处理器；部署和真实联网结果另行核验。
 
 本次构建增加跨平台应用支持：Windows、Linux、macOS 原生测试包与 Android APK 已通过构建，iOS 按用户选择使用 Safari 主屏幕安装版。各端共用网站的地图功能、线上账号和共享资料，在线查询需要联网。安装及下载见[应用安装页](https://ogf-atlas.pages.dev/apps.html)，架构、构建、签名和验收记录见[应用端说明](docs/APP_CLIENTS_ZH.md)。原有 AI 接口兼容、共享数据、模型渲染与交通功能继续保留。

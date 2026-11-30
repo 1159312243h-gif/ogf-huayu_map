@@ -1,0 +1,191 @@
+{
+  "startedAt": "2026-11-30T06:09:42.618Z",
+  "localCommit": "598c13841e7027c8f69472e36b7c0953d79f7615",
+  "originalStatus": "?? docs/FUNCTIONAL_VALIDATION_PLAN_ZH.md\n?? outputs/\n",
+  "output": "C:\\Users\\kezhengh\\Documents\\ChatGPT\\ogf-atlas-maintenance-v1\\outputs\\functional-selfcheck-2026-11-30T06-09-42-284Z",
+  "tests": [
+    {
+      "name": "verify-package",
+      "args": [
+        "scripts/verify-package.mjs"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 110873,
+      "status": "passed",
+      "log": "verify-package.log"
+    },
+    {
+      "name": "test-data-updater",
+      "args": [
+        "scripts/test-data-updater.mjs"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 5233,
+      "status": "passed",
+      "log": "test-data-updater.log"
+    },
+    {
+      "name": "data-structure-check",
+      "args": [
+        "scripts/update-all-data.mjs",
+        "--check"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 1502,
+      "status": "passed",
+      "log": "data-structure-check.log"
+    },
+    {
+      "name": "freshness-package-14d",
+      "args": [
+        "scripts/check-data-freshness.mjs"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 1064,
+      "status": "passed",
+      "log": "freshness-package-14d.log"
+    },
+    {
+      "name": "freshness-local-6h",
+      "args": [
+        "scripts/check-data-freshness.mjs"
+      ],
+      "exitCode": 1,
+      "signal": null,
+      "durationMs": 1089,
+      "status": "failed",
+      "log": "freshness-local-6h.log"
+    },
+    {
+      "name": "test-refresh-watchdog",
+      "args": [
+        "scripts/test-refresh-watchdog.mjs"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 298,
+      "status": "passed",
+      "log": "test-refresh-watchdog.log"
+    },
+    {
+      "name": "traffic-cpu-benchmark",
+      "args": [
+        "scripts/benchmark-traffic-render.mjs"
+      ],
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 6430,
+      "status": "passed",
+      "log": "traffic-cpu-benchmark.log"
+    }
+  ],
+  "coverage": {
+    "totalTestFiles": 96,
+    "loadedTestFiles": [
+      "test-admin-catalog.mjs",
+      "test-administrative-export.mjs",
+      "test-administrative-labels.mjs",
+      "test-administrative-query.mjs",
+      "test-app-cache.mjs",
+      "test-app-clients.mjs",
+      "test-app-downloads.mjs",
+      "test-basemap-source-refresh.mjs",
+      "test-brand-logo-display.mjs",
+      "test-brand-logo-loading.mjs",
+      "test-brand-logo-startup.mjs",
+      "test-brand-logos.mjs",
+      "test-brand-management.mjs",
+      "test-brands.mjs",
+      "test-bridge-models.mjs",
+      "test-building-colors.mjs",
+      "test-building-material-roofs.mjs",
+      "test-building-ownership.mjs",
+      "test-bundled-models.mjs",
+      "test-candidate-program.mjs",
+      "test-catalogs-first.mjs",
+      "test-coastline-export.mjs",
+      "test-data-updater.mjs",
+      "test-desktop-local.mjs",
+      "test-download-center.mjs",
+      "test-facility-models.mjs",
+      "test-feature-download.mjs",
+      "test-feature-info.mjs",
+      "test-foliage-mipmaps.mjs",
+      "test-garden-models.mjs",
+      "test-geometry-parser.mjs",
+      "test-highlight-projection.mjs",
+      "test-land-overlap-order.mjs",
+      "test-map-agent-client.mjs",
+      "test-map-agent-providers.mjs",
+      "test-map-agent.mjs",
+      "test-model-batch.mjs",
+      "test-model-import.mjs",
+      "test-model-loading.mjs",
+      "test-model-occlusion.mjs",
+      "test-model-options.mjs",
+      "test-mountain-landscapes.mjs",
+      "test-native-packages.mjs",
+      "test-overlay-bounds.mjs",
+      "test-panel-help.mjs",
+      "test-pavilion-tags.mjs",
+      "test-personal-data.mjs",
+      "test-place-search.mjs",
+      "test-public-logo-preview.mjs",
+      "test-rail-builder-diagnostics.mjs",
+      "test-railway-refresh.mjs",
+      "test-refresh-route-indexes.mjs",
+      "test-refresh-watchdog.mjs",
+      "test-roof-shapes.mjs",
+      "test-satellite-basemap.mjs",
+      "test-saved-places.mjs",
+      "test-scheduled-data-update.mjs",
+      "test-shared-client-refresh.mjs",
+      "test-shared-datasets.mjs",
+      "test-source-body-recovery.mjs",
+      "test-static-delivery.mjs",
+      "test-structure-models.mjs",
+      "test-sunlight-shadows.mjs",
+      "test-sunlight.mjs",
+      "test-terrain-context.mjs",
+      "test-terrain-height-field.mjs",
+      "test-terrain-loading.mjs",
+      "test-terrain-mesh-worker.mjs",
+      "test-terrain-neighbors.mjs",
+      "test-terrain-perspective.mjs",
+      "test-terrain-preload.mjs",
+      "test-terrain-request.mjs",
+      "test-terrain-update-atomic.mjs",
+      "test-traffic-lanes.mjs",
+      "test-traffic-loading.mjs",
+      "test-traffic-region-api.mjs",
+      "test-traffic-regions.mjs",
+      "test-traffic-render.mjs",
+      "test-traffic-requests.mjs",
+      "test-traffic-simulation.mjs",
+      "test-traffic-trips.mjs",
+      "test-transit-atlas-filtering.mjs",
+      "test-transit-atlas-options.mjs",
+      "test-transit-atlas-search.mjs",
+      "test-transit-deletions.mjs",
+      "test-transit-display.mjs",
+      "test-transit-station-data.mjs",
+      "test-transit-templates.mjs",
+      "test-transport-timetables.mjs",
+      "test-update-clock.mjs",
+      "test-update-recovery.mjs",
+      "test-updater-relay.mjs",
+      "test-vegetation-settings.mjs",
+      "test-view-performance.mjs",
+      "test-web-startup.mjs",
+      "test-worker.mjs"
+    ],
+    "notLoaded": [],
+    "meaning": "Actual module loading plus successful parent suite completion; not browser/real-device coverage."
+  },
+  "completedAt": "2026-11-30T06:11:49.124Z",
+  "status": "attention-required"
+}

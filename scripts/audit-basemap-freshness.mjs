@@ -3,6 +3,8 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {createHash} from "node:crypto";
 import vm from "node:vm";
+import {createHttp2PublicReader} from "./lib/http2-public-read.mjs";
+import {readPublicResource,decodedBody,jsonBody} from "./lib/public-read.mjs";
 
 const root=path.resolve(fileURLToPath(new URL("../",import.meta.url)));
 // These are real mapped locality nodes/anchors, not administrative bbox centres.
@@ -46,7 +48,19 @@ export function inspectPacket(payload,response,now=Date.now()){
       .slice(0,3).map(e=>({id:`${e.type}:${e.id}`,name:e.tags.name,kind:e.tags.highway||e.tags.waterway||"water"}))};
 }
 
-export async function audit({origin="https://ogf-atlas.pages.dev",zooms=[14,15],localWorker=false,output,selected=samples,fetcher=fetch}={}){
+export async function audit({origin="https://ogf-atlas.pages.dev",zooms=[14,15],localWorker=false,output,selected=samples,fetcher=null,sourceProbe=null}={}){
+  const client=!fetcher&&!localWorker?createHttp2PublicReader({origin}):null;
+  fetcher ||= async (url,options)=>{const result=await readPublicResource(url,{timeoutMs:65000,signal:options.signal,http2Read:client?.read});const response=new Response(decodedBody(result.bytes),{status:result.status,headers:result.headers});response.readAttempts=result.attempts;return response;};
+  let sourcePromise;
+  async function upstream(){
+    sourcePromise ||= (async()=>{try{
+      const query="[out:json][timeout:5];node(126401531);out count;";
+      const payload=sourceProbe?await sourceProbe():jsonBody(await readPublicResource("https://overpass.opengeofiction.net/api/interpreter?data="+encodeURIComponent(query),{timeoutMs:10000,maxBytes:64*1024}));
+      const sourceTime=payload?.osm3s?.timestamp_osm_base;
+      if(payload.remark||!Number.isFinite(Date.parse(sourceTime))||!Array.isArray(payload.elements)||payload.elements.length!==1||payload.elements[0].type!=="count"||!["nodes","ways","relations","total"].every(k=>/^\d+$/u.test(String(payload.elements[0].tags?.[k]??""))))throw Error("incomplete_source_probe");
+      return {sourceTime,sourceAgeMinutes:Math.round(Math.max(0,Date.now()-Date.parse(sourceTime))/600)/100};
+    }catch(error){return {error:error.code||error.message};}})();return sourcePromise;
+  }
   const app=await readFile(path.join(root,"site/app.js"),"utf8"),runtime=vm.createContext({});
   vm.runInContext(app.match(/  function validateHuayuBasemapPayload\([^]*?\n  \}/u)[0],runtime);
   let worker,context;
@@ -58,14 +72,16 @@ export async function audit({origin="https://ogf-atlas.pages.dev",zooms=[14,15],
     let row={name:sample.name,anchorNode:sample.node||null,relation:sample.relation||null,location:[sample.lon,sample.lat],tile:tileKey};
     try{const response=localWorker?await worker.fetch(new Request(url),{ASSETS:{fetch:async()=>new Response("missing",{status:404})}},context)
       :await fetcher(url,{cache:"no-cache",signal:AbortSignal.timeout(tile.z<=13?65000:40000)});
-      const payload=await response.json();row={...row,...inspectPacket(payload,response)};
+      const payload=await response.json();row={...row,...inspectPacket(payload,response),readAttempts:response.readAttempts};
       if(row.sourceComplete)runtime.validateHuayuBasemapPayload(payload);
       const sourceBudget=tile.z>=15?15:195;
       row.status=!row.sourceComplete?"unverified":row.sourceAgeMinutes>sourceBudget?"source-lagging":"passed";
-    }catch(error){row.status="failed";row.error=error.message;}
+      if(row.status==="source-lagging"){row.upstream=await upstream();row.diagnosis=row.upstream.error?"upstream-diagnosis-unavailable"
+        :Date.parse(row.upstream.sourceTime)<=Date.parse(row.sourceTime)?"upstream-replication-lag":"packet-behind-upstream";}
+    }catch(error){row.status="failed";row.error=error.message;row.phase=error.phase;row.readAttempts=error.attempts;}
     row.elapsedMs=Date.now()-started;results.push(row);console.log(JSON.stringify(row));
   }}
-  await Promise.all([run(),run()]);
+  try{await Promise.all([run(),run()]);}finally{client?.close();}
   results.sort((a,b)=>selected.findIndex(s=>s.name===a.name)-selected.findIndex(s=>s.name===b.name)||Number(a.tile.split("/")[0])-Number(b.tile.split("/")[0]));
   const report={checkedAt:new Date().toISOString(),mode:localWorker?"local-current-worker":"deployed-worker",origin,
     scope:"Ten locality windows in multiple countries; not every city and not an edit-to-render guarantee",

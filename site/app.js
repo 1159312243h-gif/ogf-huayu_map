@@ -20317,27 +20317,97 @@
   }
 
   async function fetchJson(url, timeoutMs, options = {}) {
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+    const total = new AbortController();
+    const deadline = Date.now() + timeoutMs;
+    const timer = window.setTimeout(() => total.abort(Object.assign(new Error("PUBLIC_READ_DEADLINE"), {name:"TimeoutError"})), timeoutMs);
+    const cancel = () => total.abort(options.signal.reason);
+    options.signal?.addEventListener("abort", cancel, {once:true});
+    if (options.signal?.aborted) cancel();
+    // Only existing relative public snapshots may repeat. APIs, credentials,
+    // arbitrary remote URLs and writes retain a single original request.
+    const headerEntries = Array.isArray(options.headers) ? options.headers
+      : options.headers?.entries ? [...options.headers.entries()] : Object.entries(options.headers || {});
+    const requestHeaders = Object.fromEntries(headerEntries);
+    const recover = (!options.method || String(options.method).toUpperCase() === "GET")
+      && !options.body
+      && !headerEntries.some(([key]) => ["authorization", "cookie", "proxy-authorization"].includes(String(key).toLowerCase()))
+      && /^(?:\.\/|\/)?(?:(?:transit-preload|transit-relations|station-access|airports|railway-routing|railway-connections|terrain-preload-manifest|brand-catalog|brand-search-index|huaxia-admin-catalog)\.json|terrain-preload\.json\.gz|(?:terrain-preload-chunks|terrain-render-cache)\/[a-z0-9-]+\.json\.gz)(?:[?#]|$)/u.test(String(url));
     try {
-      const response = await fetch(url, {
-        ...options,
-        signal: controller.signal,
-        headers: { Accept: "application/json", ...options.headers },
-      });
-      if (!response.ok) throw new Error(`HTTP_${response.status}`);
-      if (String(url).split(/[?#]/u)[0].endsWith(".json.gz")) {
-        const bytes = new Uint8Array(await response.arrayBuffer());
-        // Fetch normally decodes Content-Encoding. Older Pages responses may
-        // leave the stored gzip file inside a second transport encoding.
-        const text = bytes[0] === 0x1f && bytes[1] === 0x8b
-          ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text()
-          : new TextDecoder().decode(bytes);
-        return JSON.parse(text);
+      for (let attempt = 0; attempt < (recover ? 2 : 1); attempt += 1) {
+        total.signal.throwIfAborted();
+        const controller = new AbortController();
+        const abort = () => controller.abort(total.signal.reason);
+        total.signal.addEventListener("abort", abort, {once:true});
+        let reader, idle, onAbort, retryAfter;
+        const interrupted = new Promise((_, reject) => {
+          onAbort = () => reject(controller.signal.reason || Object.assign(new Error("查询已取消"), {name:"AbortError"}));
+          controller.signal.addEventListener("abort", onAbort, {once:true});
+        });
+        const resetIdle = () => {
+          window.clearTimeout(idle);
+          idle = window.setTimeout(() => controller.abort(Object.assign(new Error("PUBLIC_BODY_IDLE"), {name:"TimeoutError"})),
+            Math.min(15000, Math.max(20, timeoutMs / 2)));
+        };
+        try {
+          const response = await Promise.race([fetch(url, {
+            ...options, signal: controller.signal, headers: {Accept:"application/json", ...requestHeaders},
+          }), interrupted]);
+          if (!response.ok) {
+            retryAfter = response.headers?.get("Retry-After");
+            if (response.body?.cancel) void response.body.cancel().catch(() => {});
+            throw new Error(`HTTP_${response.status}`);
+          }
+          let bytes;
+          if (recover && response.body?.getReader) {
+            reader = response.body.getReader();
+            const chunks = [];
+            let size = 0;
+            resetIdle();
+            for (;;) {
+              const part = await Promise.race([reader.read(), interrupted]);
+              if (part.done) break;
+              chunks.push(part.value); size += part.value.byteLength; resetIdle();
+            }
+            bytes = new Uint8Array(size);
+            let offset = 0;
+            for (const chunk of chunks) {bytes.set(chunk, offset); offset += chunk.byteLength;}
+          }
+          window.clearTimeout(idle);
+          if (String(url).split(/[?#]/u)[0].endsWith(".json.gz")) {
+            bytes ||= new Uint8Array(await Promise.race([response.arrayBuffer(), interrupted]));
+            const text = bytes[0] === 0x1f && bytes[1] === 0x8b
+              ? await Promise.race([new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text(), interrupted])
+              : new TextDecoder().decode(bytes);
+            return JSON.parse(text);
+          }
+          return bytes ? JSON.parse(new TextDecoder().decode(bytes)) : await Promise.race([response.json(), interrupted]);
+        } catch (error) {
+          total.signal.throwIfAborted();
+          const transient = error instanceof TypeError || error.message === "PUBLIC_BODY_IDLE"
+            || /^HTTP_(?:408|429|500|502|503|504)$/u.test(error.message || "")
+            || error.name === "SyntaxError" && /unexpected end|unterminated|end of JSON/iu.test(error.message || "");
+          if (!recover || attempt || !transient) throw error;
+          const seconds = retryAfter == null ? NaN : Number(retryAfter);
+          const delay = Number.isFinite(seconds) && seconds >= 0 ? seconds * 1000
+            : Number.isFinite(Date.parse(retryAfter)) ? Math.max(0, Date.parse(retryAfter) - Date.now()) : 150;
+          if (Date.now() + delay + 20 >= deadline) throw error;
+          await new Promise((resolve, reject) => {
+            const cancelled = () => {window.clearTimeout(wait); total.signal.removeEventListener("abort", cancelled); reject(total.signal.reason);};
+            const wait = window.setTimeout(() => {total.signal.removeEventListener("abort", cancelled); resolve();}, delay);
+            total.signal.addEventListener("abort", cancelled, {once:true});
+            if (total.signal.aborted) cancelled();
+          });
+        } finally {
+          window.clearTimeout(idle);
+          if (reader) void reader.cancel().catch(() => {});
+          controller.signal.removeEventListener("abort", onAbort);
+          total.signal.removeEventListener("abort", abort);
+          controller.abort();
+        }
       }
-      return await response.json();
     } finally {
       window.clearTimeout(timer);
+      options.signal?.removeEventListener("abort", cancel);
     }
   }
 

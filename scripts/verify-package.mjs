@@ -29,6 +29,11 @@ async function listFiles(directory) {
   return nested.flat().sort((left, right) => left.localeCompare(right));
 }
 
+for (const name of ["test-public-read.mjs","test-http2-public-read.mjs","test-system-public-read.mjs","test-published-data.mjs","test-snapshot-read-recovery.mjs","test-source-lag-diagnosis.mjs","test-verification-checks.mjs","test-online-stability.mjs"]) {
+  const result=await runCheck([path.join(root,"scripts",name)]);
+  assert.equal(result.status,0,`公开数据读取／基线回归失败：${name}`);
+}
+
 const appClientsTest = await runCheck([path.join(root, "scripts", "test-app-clients.mjs")]);
 assert.equal(appClientsTest.status, 0, "应用安装与原生接口检查失败");
 const nativePackagesTest = await runCheck([path.join(root, "scripts", "test-native-packages.mjs")]);

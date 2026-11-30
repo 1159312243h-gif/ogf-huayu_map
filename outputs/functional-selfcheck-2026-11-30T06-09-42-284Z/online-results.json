@@ -1,0 +1,386 @@
+{
+  "startedAt": "2026-11-30T06:12:02.410Z",
+  "readOnly": true,
+  "results": [
+    {
+      "name": "github-current-main",
+      "status": "passed",
+      "sha": "0f2aebfbb3c98f863ee06a5151d4068f31690f45",
+      "durationMs": 782
+    },
+    {
+      "name": "workflow-deploy",
+      "status": "passed",
+      "runs": [
+        {
+          "id": 46348718045,
+          "event": "workflow_dispatch",
+          "status": "completed",
+          "conclusion": "success",
+          "sha": "1f2ebbd79fbff93022958b10e2782fbfcad53bf4",
+          "createdAt": "2026-11-30T03:42:17Z",
+          "updatedAt": "2026-11-30T03:48:09Z",
+          "url": "https://github.com/1159312243h-gif/ogf-huayu_map/actions/runs/46348718045"
+        },
+        {
+          "id": 46340419626,
+          "event": "push",
+          "status": "completed",
+          "conclusion": "success",
+          "sha": "a6836b374e6292030eb56e2ab44a6579894cd713",
+          "createdAt": "2026-11-30T02:21:58Z",
+          "updatedAt": "2026-11-30T02:27:19Z",
+          "url": "https://github.com/1159312243h-gif/ogf-huayu_map/actions/runs/46340419626"
+        },
+        {
+          "id": 46327642501,
+          "event": "workflow_dispatch",
+          "status": "completed",
+          "conclusion": "success",
+          "sha": "eaf63363280627e27570a4612ef6cc98ab42a5e0",
+          "createdAt": "2026-11-30T00:13:55Z",
+          "updatedAt": "2026-11-30T00:18:44Z",
+          "url": "https://github.com/1159312243h-gif/ogf-huayu_map/actions/runs/46327642501"
+        }
+      ],
+      "durationMs": 846
+    },
+    {
+      "name": "workflow-data-refresh",
+      "status": "passed",
+      "runs": [
+        {
+          "id": 46348180143,
+          "event": "workflow_dispatch",
+          "status": "completed",
+          "conclusion": "success",
+          "sha": "1d4dab58c9eed4bd8fbed50cd1ebcc38dbae7b6d",
+          "createdAt": "2026-11-30T03:37:03Z",
+          "updatedAt": "2026-11-30T04:34:31Z",
+          "url": "https://github.com/1159312243h-gif/ogf-huayu_map/actions/runs/46348180143"
+        },
+        {
+          "id": 46327109953,
+          "event": "schedule",
+          "status": "completed",
+          "conclusion": "success",
+          "sha": "f2d92d64d673b4f36a2e0aabbd528f4097c485c4",
+          "createdAt": "2026-11-30T00:08:32Z",
+          "updatedAt": "2026-11-30T01:10:19Z",
+          "url": "https://github.com/1159312243h-gif/ogf-huayu_map/actions/runs/46327109953"
+        },
+        {
+          "id": 46311272396,
+          "event": "workflow_dispatch",
+          "status": "completed",
+          "conclusion": "success",
+          "sha": "618bf1af182ef9316440e47ddda86b111f2fc8f7",
+          "createdAt": "2026-11-29T21:17:03Z",
+          "updatedAt": "2026-11-29T22:15:41Z",
+          "url": "https://github.com/1159312243h-gif/ogf-huayu_map/actions/runs/46311272396"
+        }
+      ],
+      "durationMs": 509
+    },
+    {
+      "name": "workflow-brand-refresh",
+      "status": "passed",
+      "runs": [
+        {
+          "id": 46344295217,
+          "event": "workflow_dispatch",
+          "status": "completed",
+          "conclusion": "success",
+          "sha": "a6836b374e6292030eb56e2ab44a6579894cd713",
+          "createdAt": "2026-11-30T03:00:16Z",
+          "updatedAt": "2026-11-30T03:06:54Z",
+          "url": "https://github.com/1159312243h-gif/ogf-huayu_map/actions/runs/46344295217"
+        },
+        {
+          "id": 46331236020,
+          "event": "schedule",
+          "status": "completed",
+          "conclusion": "success",
+          "sha": "eaf63363280627e27570a4612ef6cc98ab42a5e0",
+          "createdAt": "2026-11-30T00:50:01Z",
+          "updatedAt": "2026-11-30T01:16:12Z",
+          "url": "https://github.com/1159312243h-gif/ogf-huayu_map/actions/runs/46331236020"
+        },
+        {
+          "id": 46294542140,
+          "event": "schedule",
+          "status": "completed",
+          "conclusion": "success",
+          "sha": "bedb0148d49b3ebd37f1890789ae5341aca73d23",
+          "createdAt": "2026-11-29T18:19:09Z",
+          "updatedAt": "2026-11-29T19:21:27Z",
+          "url": "https://github.com/1159312243h-gif/ogf-huayu_map/actions/runs/46294542140"
+        }
+      ],
+      "durationMs": 926
+    },
+    {
+      "name": "workflow-data-refresh-watchdog",
+      "status": "passed",
+      "runs": [
+        {
+          "id": 46362832726,
+          "event": "workflow_dispatch",
+          "status": "completed",
+          "conclusion": "success",
+          "sha": "0f2aebfbb3c98f863ee06a5151d4068f31690f45",
+          "createdAt": "2026-11-30T05:55:43Z",
+          "updatedAt": "2026-11-30T05:56:46Z",
+          "url": "https://github.com/1159312243h-gif/ogf-huayu_map/actions/runs/46362832726"
+        },
+        {
+          "id": 46360633775,
+          "event": "workflow_dispatch",
+          "status": "completed",
+          "conclusion": "success",
+          "sha": "0f2aebfbb3c98f863ee06a5151d4068f31690f45",
+          "createdAt": "2026-11-30T05:35:42Z",
+          "updatedAt": "2026-11-30T05:37:13Z",
+          "url": "https://github.com/1159312243h-gif/ogf-huayu_map/actions/runs/46360633775"
+        },
+        {
+          "id": 46358388929,
+          "event": "workflow_dispatch",
+          "status": "completed",
+          "conclusion": "success",
+          "sha": "0f2aebfbb3c98f863ee06a5151d4068f31690f45",
+          "createdAt": "2026-11-30T05:15:42Z",
+          "updatedAt": "2026-11-30T05:16:53Z",
+          "url": "https://github.com/1159312243h-gif/ogf-huayu_map/actions/runs/46358388929"
+        }
+      ],
+      "durationMs": 509
+    },
+    {
+      "name": "workflow-data-freshness",
+      "status": "passed",
+      "runs": [
+        {
+          "id": 46344057897,
+          "event": "schedule",
+          "status": "completed",
+          "conclusion": "success",
+          "sha": "a6836b374e6292030eb56e2ab44a6579894cd713",
+          "createdAt": "2026-11-30T02:57:47Z",
+          "updatedAt": "2026-11-30T02:59:08Z",
+          "url": "https://github.com/1159312243h-gif/ogf-huayu_map/actions/runs/46344057897"
+        },
+        {
+          "id": 46309159704,
+          "event": "schedule",
+          "status": "completed",
+          "conclusion": "success",
+          "sha": "618bf1af182ef9316440e47ddda86b111f2fc8f7",
+          "createdAt": "2026-11-29T20:54:49Z",
+          "updatedAt": "2026-11-29T20:56:06Z",
+          "url": "https://github.com/1159312243h-gif/ogf-huayu_map/actions/runs/46309159704"
+        },
+        {
+          "id": 46263151845,
+          "event": "schedule",
+          "status": "completed",
+          "conclusion": "success",
+          "sha": "38381a7be8a37c8e662de12d8b0868f8a73b0243",
+          "createdAt": "2026-11-29T12:36:22Z",
+          "updatedAt": "2026-11-29T12:38:04Z",
+          "url": "https://github.com/1159312243h-gif/ogf-huayu_map/actions/runs/46263151845"
+        }
+      ],
+      "durationMs": 528
+    },
+    {
+      "name": "workflow-update-clock",
+      "status": "passed",
+      "runs": [
+        {
+          "id": 46121737830,
+          "event": "push",
+          "status": "completed",
+          "conclusion": "success",
+          "sha": "29d081485d8fe424bf26a79de845edfc65a02bd8",
+          "createdAt": "2026-11-28T07:33:16Z",
+          "updatedAt": "2026-11-28T07:34:23Z",
+          "url": "https://github.com/1159312243h-gif/ogf-huayu_map/actions/runs/46121737830"
+        },
+        {
+          "id": 46121044196,
+          "event": "workflow_dispatch",
+          "status": "completed",
+          "conclusion": "failure",
+          "sha": "3256ec11ae55d0f560ac09968ba39fc0ebeff4a4",
+          "createdAt": "2026-11-28T07:24:10Z",
+          "updatedAt": "2026-11-28T07:25:17Z",
+          "url": "https://github.com/1159312243h-gif/ogf-huayu_map/actions/runs/46121044196"
+        },
+        {
+          "id": 46120039940,
+          "event": "workflow_dispatch",
+          "status": "completed",
+          "conclusion": "failure",
+          "sha": "3256ec11ae55d0f560ac09968ba39fc0ebeff4a4",
+          "createdAt": "2026-11-28T07:11:24Z",
+          "updatedAt": "2026-11-28T07:12:48Z",
+          "url": "https://github.com/1159312243h-gif/ogf-huayu_map/actions/runs/46120039940"
+        }
+      ],
+      "durationMs": 714
+    },
+    {
+      "name": "production-entry-and-program",
+      "status": "blocked",
+      "error": "TimeoutError: The operation was aborted due to timeout",
+      "durationMs": 25011
+    },
+    {
+      "name": "production-age-transit-preload.json",
+      "status": "blocked",
+      "error": "TypeError: fetch failed",
+      "durationMs": 10591
+    },
+    {
+      "name": "production-age-transit-relations.json",
+      "status": "passed",
+      "timestamp": "2026-11-30T03:50:35.321Z",
+      "sourceTime": null,
+      "ageHours": 2.37,
+      "check": "Metadata-prefix only; not full payload integrity verification.",
+      "durationMs": 5844
+    },
+    {
+      "name": "production-age-railway-routing.json",
+      "status": "passed",
+      "timestamp": "2026-11-30T03:50:41.384Z",
+      "sourceTime": null,
+      "ageHours": 2.37,
+      "check": "Metadata-prefix only; not full payload integrity verification.",
+      "durationMs": 4419
+    },
+    {
+      "name": "production-age-railway-connections.json",
+      "status": "passed",
+      "timestamp": "2026-11-30T03:50:55.384Z",
+      "sourceTime": null,
+      "ageHours": 2.37,
+      "check": "Metadata-prefix only; not full payload integrity verification.",
+      "durationMs": 2843
+    },
+    {
+      "name": "production-age-station-access.json",
+      "status": "blocked",
+      "error": "TypeError: fetch failed",
+      "durationMs": 10672
+    },
+    {
+      "name": "production-age-airports.json",
+      "status": "passed",
+      "timestamp": "2026-11-30T03:50:45.781Z",
+      "sourceTime": null,
+      "ageHours": 2.37,
+      "check": "Metadata-prefix only; not full payload integrity verification.",
+      "durationMs": 4136
+    },
+    {
+      "name": "production-age-terrain-preload-manifest.json",
+      "status": "passed",
+      "timestamp": "2026-11-30T04:29:28.137Z",
+      "sourceTime": null,
+      "ageHours": 1.73,
+      "check": "Metadata-prefix only; not full payload integrity verification.",
+      "durationMs": 10863
+    },
+    {
+      "name": "production-age-huaxia-admin-catalog.json",
+      "status": "passed",
+      "timestamp": "2026-11-30T03:40:56.874Z",
+      "sourceTime": "2026-11-30T03:19:20Z",
+      "ageHours": 2.54,
+      "check": "Metadata-prefix only; not full payload integrity verification.",
+      "durationMs": 6909
+    },
+    {
+      "name": "production-age-brand-catalog.json",
+      "status": "passed",
+      "timestamp": "2026-11-30T03:40:50.873Z",
+      "sourceTime": "2026-11-30T03:19:20Z",
+      "ageHours": 2.54,
+      "check": "Metadata-prefix only; not full payload integrity verification.",
+      "durationMs": 1730
+    },
+    {
+      "name": "public-feature-info",
+      "status": "blocked",
+      "error": "TimeoutError: The operation was aborted due to timeout",
+      "durationMs": 25003
+    },
+    {
+      "name": "public-datasets",
+      "status": "passed",
+      "http": 200,
+      "cacheControl": "no-store",
+      "items": 0,
+      "keys": [
+        "nextCursor"
+      ],
+      "durationMs": 1927
+    },
+    {
+      "name": "public-logos",
+      "status": "passed",
+      "http": 200,
+      "cacheControl": "no-store",
+      "items": 4,
+      "keys": [
+        "sharedAvailable"
+      ],
+      "durationMs": 4835
+    },
+    {
+      "name": "public-timetables",
+      "status": "passed",
+      "http": 200,
+      "cacheControl": "no-store",
+      "items": 0,
+      "keys": [
+        "nextPage",
+        "complete",
+        "realtime"
+      ],
+      "durationMs": 7673
+    },
+    {
+      "name": "agent-status",
+      "status": "passed",
+      "http": 200,
+      "cacheControl": "no-store",
+      "keys": [
+        "configured",
+        "requiresLogin",
+        "userConfiguration",
+        "protocols",
+        "version",
+        "tools"
+      ],
+      "durationMs": 303
+    },
+    {
+      "name": "guest-session",
+      "status": "blocked",
+      "error": "AssertionError: Expected values to be strictly equal:\n\n401 !== 200\n",
+      "durationMs": 1013
+    },
+    {
+      "name": "guest-admin-denied",
+      "status": "passed",
+      "http": 401,
+      "error": "authentication_required",
+      "durationMs": 297
+    }
+  ],
+  "completedAt": "2026-11-30T06:14:12.087Z",
+  "status": "attention-required"
+}

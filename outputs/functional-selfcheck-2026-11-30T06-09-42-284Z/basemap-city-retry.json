@@ -1,0 +1,58 @@
+{
+  "checkedAt": "2026-11-30T06:28:22.286Z",
+  "mode": "deployed-worker",
+  "origin": "https://ogf-atlas.pages.dev",
+  "scope": "Ten locality windows in multiple countries; not every city and not an edit-to-render guarantee",
+  "status": "attention-required",
+  "results": [
+    {
+      "name": "津川",
+      "anchorNode": null,
+      "relation": null,
+      "location": [
+        152.93387,
+        14.63709
+      ],
+      "tile": "15/30304/15036",
+      "sourceTime": "2026-11-30T06:11:35.000Z",
+      "fetchedAt": "2026-11-30T06:27:49.501Z",
+      "sourceAgeMinutes": 16.79,
+      "fetchedAgeMinutes": 0.55,
+      "sourceComplete": true,
+      "legacyUncounted": false,
+      "cache": "HIT",
+      "policy": "live-2m",
+      "refreshAfter": "88",
+      "objects": 357,
+      "roads": 118,
+      "water": 6,
+      "namedObjects": 67,
+      "contentHash": "f0ff1cea89512ef76ff2712c107cb9c0219ed99507584ce27dcf3a4f0a5b8ea5",
+      "examples": [
+        {
+          "id": "way:38234590",
+          "name": "朝夕街",
+          "kind": "tertiary"
+        },
+        {
+          "id": "way:38370197",
+          "name": "府城大道",
+          "kind": "secondary"
+        },
+        {
+          "id": "way:38411425",
+          "name": "古城大道",
+          "kind": "primary"
+        }
+      ],
+      "status": "source-lagging",
+      "elapsedMs": 946
+    }
+  ],
+  "summary": {
+    "passed": 0,
+    "unverified": 0,
+    "source-lagging": 1,
+    "failed": 0
+  }
+}

@@ -1,0 +1,110 @@
+Terrain rate limit fixture: retry in 30s
+Incomplete source JSON: retry the same complete read in 10s
+Terrain rate limit fixture: retry in 60s
+Terrain rate limit fixture: retry in 90s
+Incomplete source JSON: retry the same complete read in 20s
+Terrain rate limit fixture: retry in 120s
+Terrain rate limit fixture: retry in 120s
+Incomplete source JSON: retry the same complete read in 10s
+Incomplete source JSON: retry the same complete read in 20s
+Terrain rate limit limited: retry in 30s
+Terrain rate limit limited: retry in 60s
+Terrain rate limit limited: retry in 90s
+Incomplete source JSON: retry the same complete read in 10s
+Terrain rate limit limited: retry in 120s
+Terrain rate limit limited: retry in 120s
+Catalog body recovery passed: actual brand/admin reads, identical queries, preserved source time, three-attempt truncation bound and fatal permission/count failures.
+{"status":"passed","currentSourceDeletion":true,"preservedSidings":true,"incompleteResponseKeepsSnapshot":true,"repeatedBuilder":true,"atomicBrowserRefresh":true}
+Transit deletion regressions passed: all regions, official 410/200 proofs, no deletion on partial/error, returned-source replacement, stale 30s retry, original source age and tombstones.
+Actual staged deletion builder passed, including matching routing station supplement and unchanged generation time.
+Terrain rate limit hint: retry in 90s
+Actual traffic tile loader passed: complete empty packets, stale retry deadline and partial/error rejection.
+Terrain incomplete JSON broken: retry same query after 10s
+Station source classification passed: subway, light-rail and monorail mode-only tags remain valid under the existing collector rules.
+National area station passed: actual current-source builder queries the original way, never a same-number node.
+Terrain incomplete JSON always-broken: retry same query after 10s
+Generation relation refresh passed: real preload invalidation, actual no-cache relation read and late-response/promise guards.
+Incomplete source JSON: retry the same complete read in 10s
+Incomplete source JSON: retry the same complete read in 20s
+Terrain request recovery passed: bounded 429 cooldown, cancelled bodies, fresh deadlines, identical query retry and permanent/incomplete rejection.
+Incomplete source JSON: retry the same complete read in 10s
+Incomplete source JSON: retry the same complete read in 20s
+Incomplete source JSON: retry the same complete read in 10s
+Incomplete source JSON: retry the same complete read in 20s
+National source body recovery passed: identical reads, fresh deadlines, original source time, three-attempt cap, verified-only caches, official proof and fatal permission/count errors.
+Rail builder diagnostics passed: deleted, renamed or absent optional sample stations do not block all-region infrastructure updates or change gap inference.
+{"status":"passed","checks":["bounded network recovery preserves requests","permanent errors and cancellation","Retry-After and response cleanup","independent catalog publication with visible failures","administrative expiry, failure recovery and bounded cache"]}
+Independent clock passed: actual SQLite cross-invocation lease, fixed repository/workflow/main, GitHub cooldown and race checks, bounded incomplete-history retries, private-error redaction, scheduled work lifetime and public mutation rejection.
+Clock deployment passed: actual multipart upload uses free-plan defaults, preserves database/secret bindings and schedule, and never claims deployment or reveals credentials after denial.
+Administrative centre handler passed: same-region completed checks expire and actually query the source again.
+Basemap source regressions passed: new geometry, source age, deletion ownership, complete empties, edge coverage, reclassification and failure retention.
+{"status":"passed","builders":2,"checks":["display identity","routing retained","current display retained","other snapshots retained","early validation"]}
+Legacy station source passed: reused synthetic IDs are translated against their own generation, preserving distinct real sources.
+Early catalogs passed: complete independently validated files publish before long national work; partial failures stay visible, both failures retain data, races refuse overwrite, validation/push failure never claims publication and all snapshot bytes remain intact.
+Candidate program refresh passed: resumed program/Worker/shared helpers are current, complete data and raw checkpoints stay intact, code changes invalidate steps and paths stay scoped.
+Candidate gate passed: the actual display regression reads the requested candidate runtime and rejects an incomplete generation.
+Scheduled update resume passed: recent failed complete checkpoints only, original-age cap, same seven-file baseline, portable paths and source-time preservation.
+{"status":"passed","checks":["actual routed GitHub RSA identity verification","immutable repository and main workflow scope","no anonymous arbitrary source queries","unchanged gzip bytes and source timestamps","bounded streams, concurrency and cancellation","client token memory reuse and pinned credential routes"],"keyCalls":1,"sourceCalls":8}
+Updater public-key fallback passed: actual Worker signatures, official source, seven-day expiry, no private keys or arbitrary trust and source requests remain protected.
+Updater method recovery passed: GET-first identical short read-only query, pinned origin, unchanged bytes, no forwarded identity and long-query bound.
+Cloudflare runtime passed: supported manual redirect mode, actual signed source read and explicit redirect refusal without forwarding credentials.
+Updater lease recovery passed: real signed requests, bounded concurrency, expired-stream cancellation without timers and explicit upstream/relay diagnostics.
+Updater stream lifetime passed: actual routed context owns complete byte-preserving source pipes; EOF and cancellation release slots before the next sequential request.
+Updater identity transport passed: original bytes and source time, tracked EOF and sequential slot cleanup without a JavaScript gzip stage; legacy gzip tests remain.
+Updater direct identity passed: no redundant JS transform, complete delayed multi-chunk JSON, tracked EOF and released slots.
+Scheduled recovery passed: one same-generation transient retry, unchanged source age, no retry for permissions/count/proof failures, and bounded persistent failure.
+{
+  "status": "passed",
+  "datasets": {
+    "transit-preload.json": {
+      "huaxia": {
+        "routes": 1019,
+        "lines": 1262,
+        "stops": 3982
+      },
+      "kadah": {
+        "routes": 242,
+        "lines": 242,
+        "stops": 47
+      },
+      "longchuan-ar925": {
+        "routes": 161,
+        "lines": 161,
+        "stops": 283
+      }
+    },
+    "transit-relations.json": {
+      "huaxia": {
+        "elements": 10611
+      },
+      "kadah": {
+        "elements": 350
+      },
+      "longchuan-ar925": {
+        "elements": 1229
+      }
+    },
+    "railway-routing.json": {
+      "ways": 14497,
+      "stations": 3373
+    },
+    "railway-connections.json": {
+      "ways": 16556,
+      "links": 782
+    },
+    "station-access.json": {
+      "elements": 10349
+    },
+    "airports.json": {
+      "airports": 109
+    },
+    "terrain-preload.json.gz": {
+      "surfaces": 23612,
+      "features": 25471,
+      "regions": 3,
+      "elevationObservations": 1171
+    }
+  },
+  "builders": 33,
+  "dependencyPolicy": "Node.js built-ins only"
+}
