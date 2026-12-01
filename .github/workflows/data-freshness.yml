@@ -2,15 +2,26 @@ name: Data freshness audit
 
 on:
   workflow_dispatch:
+  workflow_run:
+    workflows: ["Refresh transit and terrain data"]
+    types: [completed]
+    branches: [main]
   schedule:
     - cron: "41 */3 * * *"
 
+permissions:
+  contents: read
+
 jobs:
   audit:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -23,7 +34,7 @@ jobs:
           LIVE_BASEMAP_PROBE_ORIGIN: "https://ogf-atlas.pages.dev"
       - name: Audit current source freshness in multiple countries
         if: always()
-        run: node scripts/audit-basemap-freshness.mjs --zooms 15 --output .data-update/basemap-city-audit.json
+        run: node scripts/audit-basemap-freshness.mjs --zooms 15 --recover --output .data-update/basemap-city-audit.json
       - if: always()
         uses: actions/upload-artifact@v4
         with:

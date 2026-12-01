@@ -1,4 +1,5 @@
-import {readFile,writeFile,mkdir} from "node:fs/promises";
+import {appendFile,readFile,writeFile,mkdir} from "node:fs/promises";
+import {setTimeout as wait} from "node:timers/promises";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {createHash} from "node:crypto";
@@ -20,6 +21,22 @@ export const samples=[
   {name:"Othaki（Hespi-Szaja）",node:125634235,lat:51.4029847,lon:0.0799169,relation:43812},
   {name:"龙川市（AR925）",lat:-0.0120003,lon:141.869562,anchor:"existing ferry-stop regression window"},
 ];
+
+const recheckDelays = [120000, 240000];
+const transientStatuses = new Set([408, 429, 500, 502, 503, 504]);
+const transientErrors = new Set([
+  "TimeoutError", "READ_CONNECT", "READ_IDLE", "READ_DEADLINE", "ECONNRESET", "ECONNREFUSED",
+  "EPIPE", "ETIMEDOUT", "EAI_AGAIN", "ENETUNREACH", "EHOSTUNREACH",
+  "ERR_HTTP2_STREAM_CANCEL", "ERR_HTTP2_STREAM_ERROR", "ERR_HTTP2_GOAWAY_SESSION",
+]);
+
+async function saveReport(output, report) {
+  if (!output) return;
+  const target = path.resolve(root, output);
+  if (target === root || !target.startsWith(root + path.sep)) throw Error("Audit output must be inside this workspace");
+  await mkdir(path.dirname(target), {recursive: true});
+  await writeFile(target, JSON.stringify(report, null, 2) + "\n");
+}
 
 export function tileAt(sample,z){return {z,x:Math.floor((sample.lon+180)/360*2**z),
   y:Math.floor((1-Math.asinh(Math.tan(sample.lat*Math.PI/180))/Math.PI)/2*2**z)};}
@@ -70,15 +87,25 @@ export async function audit({origin="https://ogf-atlas.pages.dev",zooms=[14,15],
   async function run(){for(;;){const next=work.shift();if(!next)return;const {sample,tile}=next,started=Date.now();
     const tileKey=`${tile.z}/${tile.x}/${tile.y}`,url=`${origin}/api/live-basemap/${tileKey}.json`;
     let row={name:sample.name,anchorNode:sample.node||null,relation:sample.relation||null,location:[sample.lon,sample.lat],tile:tileKey};
+    let responseStatus;
     try{const response=localWorker?await worker.fetch(new Request(url),{ASSETS:{fetch:async()=>new Response("missing",{status:404})}},context)
       :await fetcher(url,{cache:"no-cache",signal:AbortSignal.timeout(tile.z<=13?65000:40000)});
+      responseStatus = response.status;
       const payload=await response.json();row={...row,...inspectPacket(payload,response),readAttempts:response.readAttempts};
       if(row.sourceComplete)runtime.validateHuayuBasemapPayload(payload);
       const sourceBudget=tile.z>=15?15:195;
       row.status=!row.sourceComplete?"unverified":row.sourceAgeMinutes>sourceBudget?"source-lagging":"passed";
       if(row.status==="source-lagging"){row.upstream=await upstream();row.diagnosis=row.upstream.error?"upstream-diagnosis-unavailable"
         :Date.parse(row.upstream.sourceTime)<=Date.parse(row.sourceTime)?"upstream-replication-lag":"packet-behind-upstream";}
-    }catch(error){row.status="failed";row.error=error.message;row.phase=error.phase;row.readAttempts=error.attempts;}
+    } catch (error) {
+      row.status = "failed";
+      row.error = error.message;
+      row.phase = error.phase;
+      row.readAttempts = error.attempts;
+      row.httpStatus = responseStatus;
+      row.code = error.code || error.name;
+      row.transient = transientStatuses.has(responseStatus) || transientErrors.has(error.code) || transientErrors.has(error.name);
+    }
     row.elapsedMs=Date.now()-started;results.push(row);console.log(JSON.stringify(row));
   }}
   try{await Promise.all([run(),run()]);}finally{client?.close();}
@@ -87,15 +114,74 @@ export async function audit({origin="https://ogf-atlas.pages.dev",zooms=[14,15],
     scope:"Ten locality windows in multiple countries; not every city and not an edit-to-render guarantee",
     status:results.every(row=>row.status==="passed")?"passed":"attention-required",results,
     summary:Object.fromEntries(["passed","unverified","source-lagging","failed"].map(status=>[status,results.filter(row=>row.status===status).length]))};
-  if(output){const target=path.resolve(root,output);if(target===root||!target.startsWith(root+path.sep))throw Error("Audit output must be inside this workspace");
-    await mkdir(path.dirname(target),{recursive:true});await writeFile(target,JSON.stringify(report,null,2)+"\n");}
+  await saveReport(output, report);
   return report;
 }
+// Preserve every round, and only confirm recovery from a complete new round.
+export async function auditWithRecovery({output, sleep = wait, ...auditOptions} = {}) {
+  const rounds = [];
+  const latestByTile = new Map();
+  for (const delay of [0, ...recheckDelays]) {
+    if (delay) {
+      console.log("Rechecking all sampled tiles in " + delay / 1000 + " seconds.");
+      await sleep(delay);
+    }
+    const check = await audit(auditOptions);
+    const regressions = [];
+    for (const tile of check.results) {
+      if (tile.status !== "passed" && tile.status !== "source-lagging") continue;
+      const timestamp = Date.parse(tile.sourceTime);
+      const previous = latestByTile.get(tile.tile);
+      if (previous && timestamp < previous.timestamp) {
+        regressions.push({tile: tile.tile, previousSourceTime: previous.sourceTime, sourceTime: tile.sourceTime});
+      } else {
+        latestByTile.set(tile.tile, {timestamp, sourceTime: tile.sourceTime});
+      }
+    }
+    rounds.push({...check, regressions});
+    const passed = check.status === "passed" && regressions.length === 0;
+    const status = passed ? (rounds.length === 1 ? "passed" : "recovered") : "attention-required";
+    const report = {...check, status, rounds};
+    await saveReport(output, report);
+    console.log(JSON.stringify({round: rounds.length, status, summary: check.summary, regressions}));
+    const permanent = regressions.length > 0 || check.results.some(tile =>
+      tile.status === "unverified" || (tile.status === "failed" && !tile.transient));
+    if (passed || permanent || rounds.length === recheckDelays.length + 1) return report;
+  }
+}
+
+function workflowSummary(report) {
+  const rounds = report.rounds || [report];
+  const rows = rounds.map((round, index) => {
+    const lag = round.results.filter(tile => tile.status === "source-lagging");
+    const upstream = lag.filter(tile => tile.diagnosis === "upstream-replication-lag").length;
+    const behind = lag.filter(tile => tile.diagnosis === "packet-behind-upstream").length;
+    return [index + 1, round.checkedAt, round.summary.passed, lag.length, upstream, behind,
+      round.summary.unverified, round.summary.failed, round.regressions?.length || 0].join(" | ");
+  });
+  return [
+    "### Live basemap freshness", "",
+    "Result **" + report.status + "**", "",
+    "Round | UTC | Passed | Late | Official source late | Tile behind official source | Unverified | Failed | Source regressions",
+    "--- | --- | --- | --- | --- | --- | --- | --- | ---",
+    ...rows, "",
+  ].join("\n") + "\n";
+}
+
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const value=(flag,fallback)=>{const i=process.argv.indexOf(flag);return i<0?fallback:process.argv[i+1];};
   const zooms=value("--zooms","14,15").split(",").map(Number);if(zooms.some(z=>![13,14,15].includes(z)))throw Error("Audit zooms must be 13,14,15");
-  const report=await audit({origin:value("--origin","https://ogf-atlas.pages.dev"),zooms,
-    localWorker:process.argv.includes("--local-worker"),output:value("--output",".data-update/basemap-city-audit.json")});
-  console.log(JSON.stringify({status:report.status,checkedAt:report.checkedAt,summary:report.summary}));
-  if(report.status!=="passed")process.exitCode=1;
+  const options = {
+    origin: value("--origin", "https://ogf-atlas.pages.dev"), zooms,
+    localWorker: process.argv.includes("--local-worker"),
+    output: value("--output", ".data-update/basemap-city-audit.json"),
+  };
+  const recover = process.argv.includes("--recover");
+  if (recover && (options.origin !== "https://ogf-atlas.pages.dev" || options.localWorker || zooms.length !== 1 || zooms[0] !== 15)) {
+    throw Error("Use --recover only for the fixed production zoom 15 audit");
+  }
+  const report = await (recover ? auditWithRecovery(options) : audit(options));
+  console.log(JSON.stringify({status: report.status, checkedAt: report.checkedAt, summary: report.summary}));
+  if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, workflowSummary(report));
+  if (report.status === "attention-required") process.exitCode = 1;
 }
