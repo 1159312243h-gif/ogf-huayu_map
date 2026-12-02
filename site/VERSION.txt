@@ -1,4 +1,12 @@
 华域地图 v9.0
+Release date: 2026-12-02
+Cloudflare Pages project: ogf-atlas
+Build: 9.0-admin-label-interior-v1
+Changed: province and circuit labels retain designated OGF nodes. Regions without a designated point use an interior point of their largest complete polygon, excluding holes.
+
+Previous build metadata:
+
+华域地图 v9.0
 Release date: 2026-11-30
 Cloudflare Pages project: ogf-atlas
 Build: 9.0-data-read-recovery-v1

@@ -4,9 +4,12 @@ import vm from "node:vm";
 const app = await readFile(new URL("../site/app.js",import.meta.url),"utf8");
 let data;
 const mapElement={dataset:{}};
-const context=vm.createContext({ensureHuayuAdministrativeLabelLayer:()=>true,HUAYU_ADMIN_LABEL_SOURCE:"labels",
+const context=vm.createContext({administrativeBoundaryGeometry:feature=>feature.geojson,
+  ensureHuayuAdministrativeLabelLayer:()=>true,HUAYU_ADMIN_LABEL_SOURCE:"labels",
   document:{getElementById:()=>mapElement}});
-for(const name of ["huayuAdministrativeLabelCoordinate","huayuAdministrativeLabelQuery","applyHuayuAdministrativeLabels"]){
+for(const name of ["huayuAdministrativeLabelCoordinate","huayuAdministrativeLabelQuery","applyHuayuAdministrativeLabels",
+  "huayuAdministrativeInteriorLabel","overpassRelationFeature","stitchAdministrativeRings","sameAdministrativeCoordinate",
+  "pointInAdministrativeRing","administrativeAreaSquareMeters","administrativeRingAreaSquareMeters"]){
   const declaration=app.match(new RegExp(`  function ${name}\\([^]*?\\n  \\}`,"u"))?.[0];
   assert.ok(declaration,name);vm.runInContext(declaration,context);
 }
@@ -18,12 +21,25 @@ const province={type:"relation",id:3,tags:{name:"测试省",admin_level:"4"},cen
   members:[{type:"node",ref:centre.id,role:"admin_centre"}]};
 const fallback={type:"relation",id:4,tags:{name:"无锚点省",admin_level:"4"},center:{lon:153,lat:10}};
 const missing={...capital,id:5,members:[{type:"node",ref:99,role:"label"}]};
+const way = (role, points) => ({type:"way",role,geometry:points.map(([lon,lat])=>({lon,lat}))});
+const separate = {...fallback,id:6,center:{lon:10,lat:3},members:[
+  way("outer", [[0,0],[8,0],[8,6]]), way("outer", [[8,6],[0,6],[0,0]]),
+  way("outer", [[18,0],[20,0],[20,2],[18,2],[18,0]]),
+  way("inner", [[2,1],[6,1],[6,5],[2,5],[2,1]]),
+]};
+separate.interiorLabel = context.huayuAdministrativeInteriorLabel(separate);
+const [insideLon, insideLat] = separate.interiorLabel;
+assert.ok(insideLon > 0 && insideLon < 8 && insideLat > 0 && insideLat < 6, "anchor stays inside the largest part");
+assert.ok(insideLon < 2 || insideLon > 6 || insideLat < 1 || insideLat > 5, "anchor avoids holes");
+assert.equal(context.huayuAdministrativeInteriorLabel({...separate,members:separate.members.slice(1)}),null,
+  "partial rings do not relocate a label onto a remaining disjoint part");
 context.applyHuayuAdministrativeLabels({getSource:()=>({setData:value=>{data=value;}})},
-  {provinceElements:[capital,city,province,centre,fallback,missing]});
+  {provinceElements:[capital,city,province,centre,fallback,missing,separate]});
 const points=new Map(data.features.map(f=>[f.id,Array.from(f.geometry.coordinates)]));
 assert.deepEqual(points.get("28660"),[city.lon,city.lat],"Shangjing must follow its designated OGF label node");
 assert.deepEqual(points.get("3"),[centre.lon,centre.lat],"administrative centres must also be honoured");
-assert.deepEqual(points.get("4"),[153,10],"regions without a label member retain their fallback");
+assert.equal(points.has("4"),false,"a bounding box alone cannot establish a label point");
+assert.deepEqual(points.get("6"),Array.from(separate.interiorLabel),"unlabelled regions use the verified interior point");
 assert.equal(points.has("5"),false,"missing designated anchors must not produce false centres");
 assert.equal(points.has(String(city.id)),false,"city anchor nodes must not become duplicate province labels");
 assert.deepEqual(JSON.parse(mapElement.dataset.huayuAdminLabelAnchors).find(anchor=>anchor.id==="28660").coordinates,
@@ -34,7 +50,8 @@ assert.deepEqual(Array.from(context.huayuAdministrativeLabelCoordinate(both,new 
 for(const group of ["road","province"]){
   const query=context.huayuAdministrativeLabelQuery(group,"7,147,14,154");
   assert.ok(query.includes('node(r.adminRelations:"label")')&&query.includes('node(r.adminRelations:"admin_centre")')
-    &&query.endsWith("out body center;out count;"),"label members must be fetched even outside viewport bounds");
+    &&query.includes(".light out body;.unlabelled out body geom;")
+    &&query.endsWith("(.light;.unlabelled;);out count;"),"only relations without anchors need geometry");
 }
 console.log("Administrative labels passed: designated anchors, priority, missing nodes, fallback and no duplicate city labels.");
 const layerContext=vm.createContext({HUAYU_ADMIN_LABEL_SOURCE:"labels",HUAYU_ADMIN_PROVINCE_LABEL_LAYER:"provinces",
@@ -93,6 +110,7 @@ const labels=vm.createContext({Date:class extends Date{static now(){return now;}
   document:{hidden:false,getElementById:()=>mapElement},OVERPASS_URL:'https://overpass.opengeofiction.net/api/interpreter',
   fetchJson:async()=>{nextCalls++;return upstream;},isHuayuBasemapSelected:()=>true,
   applyHuayuAdministrativeLabels:()=>{},ensureHuayuAdministrativeLabelLayer:()=>true,
+  huayuAdministrativeInteriorLabel:context.huayuAdministrativeInteriorLabel,
   huayuAdminLabelStates:new WeakMap(),HUAYU_ADMIN_LABEL_SOURCE:'labels'});
 for(const name of ['loadHuayuAdministrativeLabelGroup','huayuAdministrativeBoundsContain','huayuAdministrativeLabelQuery',
   'refreshHuayuAdministrativeLabels','activateHuayuAdministrativeLabels','deactivateHuayuAdministrativeLabels']){
@@ -105,7 +123,7 @@ upstream={osm3s:{timestamp_osm_base:'2026-11-20T06:00:00Z'},elements:[{...provin
 await labels.loadHuayuAdministrativeLabelGroup({},state,'province',bounds,'query');
 assert.equal(state.provinceElements[0].tags.name,'新省名');assert.equal(state.provinceFetchedAt,now);assert.equal(state.provinceSourceTime,upstream.osm3s.timestamp_osm_base);
 const complete=state.provinceElements,sourceTime=state.provinceSourceTime;
-for(const invalid of [{...upstream,remark:'runtime error: Query timed out'},
+for(const invalid of [{...upstream,osm3s:{timestamp_osm_base:"2026-11-20T05:59:59Z"}}, {...upstream,remark:'runtime error: Query timed out'},
   {...upstream,elements:[province,{type:'count',tags:{total:'2'}}]},
   {...upstream,osm3s:{}}, {...upstream,elements:[province,province,{type:'count',tags:{total:'2'}}]}]){
  upstream=invalid;await labels.loadHuayuAdministrativeLabelGroup({},state,'province',bounds,'query');
@@ -113,6 +131,10 @@ for(const invalid of [{...upstream,remark:'runtime error: Query timed out'},
 }
 upstream={osm3s:{timestamp_osm_base:sourceTime},elements:[{type:'count',tags:{total:'0'}}]};
 await labels.loadHuayuAdministrativeLabelGroup({},state,'province',bounds,'query');assert.equal(state.provinceElements.length,0,'complete empty source removes obsolete live labels');
+upstream={osm3s:{timestamp_osm_base:sourceTime},elements:[{...separate,interiorLabel:undefined},{type:'count',tags:{total:'1'}}]};
+await labels.loadHuayuAdministrativeLabelGroup({},state,'province',bounds,'query');
+assert.deepEqual(Array.from(state.provinceElements[0].interiorLabel),Array.from(separate.interiorLabel),
+  'the live loading path prepares the geometry anchor');
 const map={getZoom:()=>6,getSource:()=>({setData(){}}),on(){},off(){}};
 labels.huayuAdministrativeQueryBounds=()=>bounds;labels.paddedHuayuAdministrativeBounds=x=>x;
 labels.huayuAdminLabelStates.set(map,state);let groups=[];

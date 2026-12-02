@@ -21054,28 +21054,78 @@
       && outer.south <= inner.south && outer.north >= inner.north;
   }
 
+  function huayuAdministrativeInteriorLabel(relation) {
+    const ways = (relation.members || []).filter(member => member.type === "way"
+      && ["outer", "inner", ""].includes(member.role || ""));
+    if (!ways.length || ways.some(member => !Array.isArray(member.geometry) || member.geometry.length < 2
+      || member.geometry.some(point => !Number.isFinite(point?.lon) || !Number.isFinite(point?.lat)))) return null;
+    const vertexCount = ways.reduce((count, member) => count + member.geometry.length, 0);
+    if (vertexCount > 150000) return null;
+    const geometry = overpassRelationFeature(relation)?.geometry;
+    const polygons = geometry?.type === "Polygon" ? [geometry.coordinates] : geometry?.coordinates;
+    if (!polygons?.length) return null;
+    // Ensure every segment, including holes, was used to construct closed rings.
+    const edgeCount = polygons.reduce((count, polygon) =>
+      count + polygon.reduce((sum, ring) => sum + ring.length - 1, 0), 0);
+    if (edgeCount !== vertexCount - ways.length) return null;
+    const largest = polygons.map(coordinates => ({
+      coordinates, area: administrativeAreaSquareMeters({type: "Polygon", coordinates}),
+    })).sort((a, b) => b.area - a.area)[0];
+    if (!(largest.area > 0)) return null;
+    const polygon = largest.coordinates;
+    let south = Infinity, north = -Infinity;
+    for (const point of polygon[0]) {
+      south = Math.min(south, point[1]);
+      north = Math.max(north, point[1]);
+    }
+    if (!(north > south)) return null;
+    // Pair crossings by the even-odd rule, so gaps and holes do not receive labels.
+    let best = null, bestWidth = 0;
+    for (let row = 0; row < 25; row += 1) {
+      const latitude = south + (north - south) * (row + 0.5) / 25;
+      const crossings = [];
+      for (const ring of polygon) {
+        for (let i = 1; i < ring.length; i += 1) {
+          const [ax, ay] = ring[i - 1], [bx, by] = ring[i];
+          if (Math.abs(bx - ax) > 180) return null;
+          if ((ay > latitude) === (by > latitude)) continue;
+          crossings.push(ax + (bx - ax) * (latitude - ay) / (by - ay));
+        }
+      }
+      crossings.sort((a, b) => a - b);
+      for (let i = 1; i < crossings.length; i += 2) {
+        const width = (crossings[i] - crossings[i - 1]) * Math.cos(latitude * Math.PI / 180);
+        if (width <= bestWidth) continue;
+        best = [(crossings[i] + crossings[i - 1]) / 2, latitude];
+        bestWidth = width;
+      }
+    }
+    return best && pointInAdministrativeRing(best, polygon[0])
+      && !polygon.slice(1).some(ring => pointInAdministrativeRing(best, ring)) ? best : null;
+  }
+
   function huayuAdministrativeLabelCoordinate(element, nodes) {
     if (element.type === "relation") {
       for (const role of ["label", "admin_centre", "admin_center"]) {
         const member = element.members?.find(item => item.type === "node" && item.role === role);
         if (!member) continue;
         const node = nodes.get(String(member.ref)) || member;
-        const coordinate = [Number(node.lon), Number(node.lat)];
-        // A designated but missing anchor must never fall back to a distant
-        // bounding-box centre. The next complete supplement can restore it.
-        return coordinate.every(Number.isFinite) ? coordinate : null;
+        // A designated but missing anchor must wait for a complete supplement.
+        return Number.isFinite(node.lon) && Number.isFinite(node.lat) ? [node.lon, node.lat] : null;
       }
+      return element.interiorLabel || null;
     }
-    const coordinate = [Number(element.lon ?? element.center?.lon), Number(element.lat ?? element.center?.lat)];
-    return coordinate.every(Number.isFinite) ? coordinate : null;
+    return Number.isFinite(element.lon) && Number.isFinite(element.lat) ? [element.lon, element.lat] : null;
   }
 
   function huayuAdministrativeLabelQuery(group, bbox) {
     const level = group === "road" ? 3 : 4;
-    return `[out:json][timeout:20];rel["boundary"="administrative"]["admin_level"="${level}"](${bbox})->.adminRelations;(`
+    return `[out:json][timeout:20][maxsize:33554432];rel["boundary"="administrative"]["admin_level"="${level}"](${bbox})->.adminRelations;`
+      + `rel.adminRelations(if:count_by_role("label")==0 && count_by_role("admin_centre")==0 && count_by_role("admin_center")==0)->.unlabelled;`
+      + `(.adminRelations; - .unlabelled;)->.anchored;(.anchored;`
       + (group === "road" ? `node["place"="state"](${bbox});` : "")
-      + `.adminRelations;node(r.adminRelations:"label");node(r.adminRelations:"admin_centre");`
-      + `node(r.adminRelations:"admin_center"););out body center;out count;`;
+      + `node(r.adminRelations:"label");node(r.adminRelations:"admin_centre");node(r.adminRelations:"admin_center");)->.light;`
+      + `.light out body;.unlabelled out body geom;(.light;.unlabelled;);out count;`;
   }
 
   function applyHuayuAdministrativeLabels(glMap, state) {
@@ -21137,9 +21187,16 @@
         || Number(counts[0].tags.total) !== elements?.length
         || elements.some(element => !["node", "relation"].includes(element.type) || !Number.isSafeInteger(element.id) || element.id <= 0)
         || new Set(elements.map(element => element.type + ":" + element.id)).size !== elements.length
-        || !Number.isFinite(Date.parse(payload.osm3s?.timestamp_osm_base))) throw Error("行政标注响应不完整");
+        || !Number.isFinite(Date.parse(payload.osm3s?.timestamp_osm_base))
+        || Date.parse(payload.osm3s.timestamp_osm_base) < Date.parse(state[group + "SourceTime"])) throw Error("行政标注响应不完整");
+      const prepared = elements.map(element => {
+        if (element.type !== "relation" || !element.members?.some(member => member.geometry)) return element;
+        const interiorLabel = huayuAdministrativeInteriorLabel(element);
+        const members = element.members.map(({geometry, ...member}) => member);
+        return {...element, members, interiorLabel};
+      });
       state[queryBoundsKey] = queryBounds;
-      state[elementsKey] = elements;
+      state[elementsKey] = prepared;
       state[group + "FetchedAt"] = Date.now();
       state[group + "SourceTime"] = payload.osm3s.timestamp_osm_base;
       state[group + "RetryAt"] = 0;
