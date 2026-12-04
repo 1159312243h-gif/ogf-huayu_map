@@ -139,11 +139,11 @@
     {
       "path": "brand-catalog.json",
       "bytes": 7789932,
-      "sha256": "928630b4e30945f5b0db024ddba83ec6e7fb5c66695b0ebb9e208ce7d8febae1",
+      "sha256": "aee606c41cc72f2b2ef8c938b132836a37fbf8830dddb7baa7bde4e519380c0d",
       "kind": "data",
-      "sourceTime": "2026-12-04T12:28:25Z",
+      "sourceTime": "2026-12-04T13:04:01Z",
       "decodedBytes": 7789932,
-      "decodedSha256": "928630b4e30945f5b0db024ddba83ec6e7fb5c66695b0ebb9e208ce7d8febae1"
+      "decodedSha256": "aee606c41cc72f2b2ef8c938b132836a37fbf8830dddb7baa7bde4e519380c0d"
     },
     {
       "path": "brand-data.js",
@@ -223,11 +223,11 @@
     {
       "path": "brand-search-index.json",
       "bytes": 3737355,
-      "sha256": "27418f0e9e0d6ea3f212b7e3292162ff8fcaffe8554261fb3745ca84e4006834",
+      "sha256": "9fc96e8194338fd6aaab8cf0714de53eb07cf0f15f4defcb2a20a522936b1255",
       "kind": "data",
-      "sourceTime": "2026-12-04T12:28:25Z",
+      "sourceTime": "2026-12-04T13:04:01Z",
       "decodedBytes": 3737355,
-      "decodedSha256": "27418f0e9e0d6ea3f212b7e3292162ff8fcaffe8554261fb3745ca84e4006834"
+      "decodedSha256": "9fc96e8194338fd6aaab8cf0714de53eb07cf0f15f4defcb2a20a522936b1255"
     },
     {
       "path": "bridge-models.js",
@@ -292,11 +292,11 @@
     {
       "path": "huaxia-admin-catalog.json",
       "bytes": 391389,
-      "sha256": "a7d8c7df4e0c3b650e5e1f085dc442131a51a7ddcd39439f3d5b866159f0cba4",
+      "sha256": "5a32950bbffc8e5ad98f87dc5790356e497e9b020a1b56f6246e06061f7dc311",
       "kind": "data",
-      "sourceTime": "2026-12-04T12:32:06Z",
+      "sourceTime": "2026-12-04T13:04:01Z",
       "decodedBytes": 391389,
-      "decodedSha256": "a7d8c7df4e0c3b650e5e1f085dc442131a51a7ddcd39439f3d5b866159f0cba4"
+      "decodedSha256": "5a32950bbffc8e5ad98f87dc5790356e497e9b020a1b56f6246e06061f7dc311"
     },
     {
       "path": "huayu-basemap-sample.png",
