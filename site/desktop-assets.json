@@ -138,12 +138,12 @@
     },
     {
       "path": "brand-catalog.json",
-      "bytes": 7792987,
-      "sha256": "471534041e81fe5e0699c13bbf7a4cc3d6ac47013a44a49e9a8f7635caaa45bf",
+      "bytes": 7792978,
+      "sha256": "4e3cc963c05a238ff87a53e431181744d64aac0dbd5485f3418d2f3f2c227a98",
       "kind": "data",
-      "sourceTime": "2026-12-06T08:59:24Z",
-      "decodedBytes": 7792987,
-      "decodedSha256": "471534041e81fe5e0699c13bbf7a4cc3d6ac47013a44a49e9a8f7635caaa45bf"
+      "sourceTime": "2026-12-06T11:47:57Z",
+      "decodedBytes": 7792978,
+      "decodedSha256": "4e3cc963c05a238ff87a53e431181744d64aac0dbd5485f3418d2f3f2c227a98"
     },
     {
       "path": "brand-data.js",
@@ -223,11 +223,11 @@
     {
       "path": "brand-search-index.json",
       "bytes": 3738845,
-      "sha256": "fb4fa0fc9ae37c9aec5f70d849291ed1010e48409a6e7e75612c8ed1ef4180a9",
+      "sha256": "ae7bbcd2baa098f44c39baa10ec3802bd98aa9395d7964b6d5e2a25df51a1d27",
       "kind": "data",
-      "sourceTime": "2026-12-06T08:59:24Z",
+      "sourceTime": "2026-12-06T11:47:57Z",
       "decodedBytes": 3738845,
-      "decodedSha256": "fb4fa0fc9ae37c9aec5f70d849291ed1010e48409a6e7e75612c8ed1ef4180a9"
+      "decodedSha256": "ae7bbcd2baa098f44c39baa10ec3802bd98aa9395d7964b6d5e2a25df51a1d27"
     },
     {
       "path": "bridge-models.js",
@@ -291,12 +291,12 @@
     },
     {
       "path": "huaxia-admin-catalog.json",
-      "bytes": 391727,
-      "sha256": "8e36f6cb347859a177432cdaf4d7e8369661a5a39b4ecab2aacf23e23cf9826e",
+      "bytes": 391915,
+      "sha256": "2b608526de23b2d00641868365c6c52618af9e8cd920a2c1ef4cbaccebae05a2",
       "kind": "data",
-      "sourceTime": "2026-12-06T08:59:24Z",
-      "decodedBytes": 391727,
-      "decodedSha256": "8e36f6cb347859a177432cdaf4d7e8369661a5a39b4ecab2aacf23e23cf9826e"
+      "sourceTime": "2026-12-06T11:47:57Z",
+      "decodedBytes": 391915,
+      "decodedSha256": "2b608526de23b2d00641868365c6c52618af9e8cd920a2c1ef4cbaccebae05a2"
     },
     {
       "path": "huayu-basemap-sample.png",
