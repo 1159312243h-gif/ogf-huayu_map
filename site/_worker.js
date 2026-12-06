@@ -3585,7 +3585,7 @@ function createHuayuAdministrativeQueries() {
   function query(value) {
     const {id,mode,levels} = parameters(value);
     return `[out:json][timeout:${mode === "levels" ? 35 : 60}][maxsize:33554432];`
-      + `rel(${id})["boundary"="administrative"]->.root;.root out tags center;.root map_to_area->.scope;.scope out count;`
+      + `rel(${id})["boundary"="administrative"]->.root;.root out ${mode === "divisions" ? "body geom" : "tags center"};.root map_to_area->.scope;.scope out count;`
       + `rel(area.scope)["boundary"="administrative"]["admin_level"${mode === "divisions" ? `~"^(${levels.join("|")})$"` : ""}]->.all;`
       + `(.all; - .root;)->.children;.children out ${mode === "levels" ? "tags center" : "body geom"} ${maxRelations+1};.children out count;`;
   }
@@ -3598,6 +3598,19 @@ function createHuayuAdministrativeQueries() {
     if (counts.length !== 2 || Number(counts[0].tags?.areas) !== 1 || Number(counts[0].tags?.total) !== 1) throw Error("ADMIN_AREA_UNAVAILABLE");
     const root = items.find(e => e.type === "relation" && e.id === id);
     if (!root || root.tags?.boundary !== "administrative") throw Error("ADMIN_INCOMPLETE");
+    if (mode === "divisions") {
+      if (!Array.isArray(root.members) || root.members.some(member => !member)) throw Error("ADMIN_INCOMPLETE");
+      const boundaryMembers = root.members.filter(member => member.type !== "node"
+        && (!member.role || member.role === "outer" || member.role === "inner"));
+      const refs = new Set();
+      if (!boundaryMembers.length || boundaryMembers.some(member => {
+        if (member.type !== "way" || !Number.isSafeInteger(member.ref) || refs.has(member.ref)
+          || !Array.isArray(member.geometry) || member.geometry.length < 2) return true;
+        refs.add(member.ref);
+        return member.geometry.some(point => !Number.isFinite(point?.lon) || !Number.isFinite(point?.lat)
+          || Math.abs(point.lon) > 180 || Math.abs(point.lat) > 90);
+      })) throw Error("ADMIN_INCOMPLETE");
+    }
     if (items.length-1 > maxRelations) throw Error("ADMIN_TOO_LARGE");
     const count = counts[1].tags;
     if (!count || Number(count.relations) !== items.length-1 || Number(count.total) !== items.length-1

@@ -1,4 +1,12 @@
 华域地图 v9.0
+Build date: 2026-12-06
+Cloudflare Pages project: ogf-atlas
+Build: 9.0-admin-boundary-batch-v1
+Changed: parent and child administrative boundaries use one complete Overpass geometry batch; map, area, saved selections and downloads stay aligned. Incomplete or older results retain the previous complete batch. Local build; publication and deployment are verified separately.
+
+Previous build metadata:
+
+华域地图 v9.0
 Release date: 2026-12-02
 Cloudflare Pages project: ogf-atlas
 Build: 9.0-admin-label-interior-v1

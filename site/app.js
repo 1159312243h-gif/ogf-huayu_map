@@ -17465,12 +17465,20 @@
       },
       geometry,
     };
-    const areaSquareMeters = administrativeAreaSquareMeters(geometry);
+    let areaSquareMeters = administrativeAreaSquareMeters(geometry);
     if (Number.isFinite(areaSquareMeters) && areaSquareMeters > 0) {
       feature.properties.area_square_meters = areaSquareMeters;
     }
     const selectionKey = administrativeBoundaryFeatureKey(feature);
     const saved = administrativeExportSelections.get(selectionKey);
+    const savedBatch = saved?.geometrySourceTime && saved.geometrySourceTime === saved.divisionSourceTime;
+    if (savedBatch) {
+      geometry = saved.feature.geometry;
+      feature.geometry = geometry;
+      areaSquareMeters = administrativeAreaSquareMeters(geometry);
+      feature.properties.area_square_meters = areaSquareMeters;
+      feature.properties.geometry_source_time = saved.geometrySourceTime;
+    }
     if (saved?.feature.properties.admin_center) feature.properties.admin_center = saved.feature.properties.admin_center;
     const center = administrativeCenterFromPlaceResult(centerResult, feature);
     if (center && !feature.properties.admin_center) feature.properties.admin_center = center;
@@ -17490,7 +17498,9 @@
       osmId,
       adminLevel: feature.properties.admin_level,
       selectionKey,
-      divisions: saved?.divisions || [],
+      divisions: savedBatch ? saved.divisions : [],
+      geometrySourceTime: savedBatch ? saved.geometrySourceTime : null,
+      divisionSourceTime: savedBatch ? saved.divisionSourceTime : null,
       selectedLevels: saved?.selectedLevels || [],
       levelCatalog: saved?.levelCatalog || null,
       areaSquareMeters,
@@ -18000,7 +18010,7 @@
     const ids = [...new Set(allFeatures.map((feature) => Number(feature.properties.osm_id))
       .filter((id) => Number.isSafeInteger(id) && id > 0 && !administrativeDeclaredCenterChecks.has(id)))];
     if (!ids.length) {
-      if (selectedAdministrativeBoundary?.osmId === boundaryId) {
+      if (selectedAdministrativeBoundary === boundary && boundary.divisions === features) {
         renderAdministrativeCenterMarkers();
         const centerCount = administrativeExportCenters(allFeatures).length;
         setStatus(elements.boundaryLevelStatus, `已加载 ${features.length} 个下级行政区边界和 ${centerCount} 个已确认行政中心${skipped ? `，${skipped} 个源关系因几何不闭合未绘制` : ""}。`);
@@ -18012,7 +18022,7 @@
       const query = `[out:json][timeout:35];rel(id:${ids.join(",")})->.admins;${administrativeDeclaredCentersQueryBody()}`;
       const payload = await fetchAdministrativeExportPayload(query, 45000);
       resolveAdministrativeFeatureCenters(allFeatures, payload, { allowNameFallback: false, markMissingChecked: false });
-      if (selectedAdministrativeBoundary?.osmId !== boundaryId) return;
+      if (selectedAdministrativeBoundary !== boundary || boundary.divisions !== features) return;
       renderAdministrativeCenterMarkers();
       if (administrativeExportSelections.has(boundary.selectionKey)) {
         administrativeExportSelections.set(boundary.selectionKey, boundary);
@@ -18022,7 +18032,7 @@
       setStatus(elements.boundaryLevelStatus, `已加载 ${features.length} 个下级行政区边界和 ${centerCount} 个已确认行政中心${skipped ? `，${skipped} 个源关系因几何不闭合未绘制` : ""}。`);
     } catch {
       ids.forEach((id) => administrativeDeclaredCenterChecks.delete(id));
-      if (selectedAdministrativeBoundary?.osmId === boundaryId) {
+      if (selectedAdministrativeBoundary === boundary && boundary.divisions === features) {
         setStatus(elements.boundaryLevelStatus, `已加载 ${features.length} 个下级行政区边界；行政中心后台补充未完成，可稍后重试。`, true);
       }
     }
@@ -18844,6 +18854,8 @@
     if (!boundary?.osmId || !levels.length) return;
     const boundaryId = boundary.osmId;
     const cacheKey = `${boundaryId}:${levels.join(",")}`;
+    const request = {};
+    boundary.divisionRequest = request;
     elements.boundaryLoadButton.disabled = true;
     setStatus(elements.boundaryLevelStatus, "正在加载所选层级的真实行政边界…");
     let promise;
@@ -18853,62 +18865,87 @@
       if (!promise) {
         promise = window.HuayuAdministrativeQueries.load({id:boundaryId, mode:"divisions",levels}).then((payload) => {
           const features = overpassAdministrativeFeatures(payload, boundaryId, levels);
+          const root = payload.elements.find(element => element.type === "relation" && element.id === boundaryId);
+          features.rootFeature = overpassRelationFeature(root, true);
+          if (!features.rootFeature) throw Error("ADMIN_INCOMPLETE");
           features.sourceTime = payload.osm3s.timestamp_osm_base;
+          features.forEach(feature => { feature.properties.geometry_source_time = features.sourceTime; });
           return features;
         });
         administrativeDivisionCache.set(cacheKey, promise);
       }
       const features = await promise;
-      if (selectedAdministrativeBoundary !== boundary) return;
-      if (boundary.divisionSourceTime && Date.parse(features.sourceTime) < Date.parse(boundary.divisionSourceTime)) throw Error("ADMIN_INCOMPLETE");
-      if (event?.type === "click") for (const feature of [boundary.feature, ...features]) {
+      if (selectedAdministrativeBoundary !== boundary || boundary.divisionRequest !== request) return;
+      if ([boundary.divisionSourceTime, boundary.geometrySourceTime].some(time => time
+        && Date.parse(features.sourceTime) < Date.parse(time))) throw Error("ADMIN_INCOMPLETE");
+      const rootFeature = { ...features.rootFeature, properties: { ...boundary.feature.properties,
+        ...features.rootFeature.properties, name: boundary.label, geometry_source_time: features.sourceTime } };
+      const areaSquareMeters = administrativeAreaSquareMeters(rootFeature.geometry);
+      if (!(areaSquareMeters > 0)) throw Error("ADMIN_INCOMPLETE");
+      rootFeature.properties.area_square_meters = areaSquareMeters;
+      // Validate and stage the whole batch before replacing any visible geometry.
+      resetAdministrativeDivisionHover();
+      try {
+        renderAdministrativeBoundaryBatch(rootFeature, features);
+      } catch (error) {
+        renderAdministrativeBoundaryBatch(boundary.feature, boundary.divisions);
+        throw error;
+      }
+      boundary.feature = rootFeature;
+      boundary.geometry = rootFeature.geometry;
+      boundary.areaSquareMeters = areaSquareMeters;
+      boundary.adminLevel = rootFeature.properties.admin_level;
+      boundary.geometrySourceTime = features.sourceTime;
+      boundary.divisions = features;
+      boundary.divisionSourceTime = features.sourceTime;
+      boundary.selectedLevels = levels;
+      if (event?.type === "click") for (const feature of [rootFeature, ...features]) {
         const id = Number(feature.properties.osm_id);
         administrativeExportCenterCache.delete(id);
         administrativeDeclaredCenterChecks.delete(id);
         delete feature.properties.center_checked;
       }
-      resetAdministrativeDivisionHover();
-      placeSubdivisionHaloLayer.clearLayers();
-      placeSubdivisionLayer.clearLayers();
-      placeSubdivisionHitLayer.clearLayers();
-      if (!features.length) {
-        boundary.divisions = [];
-        boundary.divisionSourceTime = features.sourceTime;
-        boundary.selectedLevels = levels;
-        syncMapLayers(currentView);
-        setStatus(elements.boundaryLevelStatus, "所选层级没有可闭合绘制的边界；未使用边界框或直线代替。", true);
-        return;
-      }
-      const orderedFeatures = administrativeDivisionRenderOrder(features);
-      const collection = { type: "FeatureCollection", features: orderedFeatures };
-      placeSubdivisionHaloLayer.addData(collection);
-      placeSubdivisionLayer.addData(collection);
-      placeSubdivisionHitLayer.addData({
-        type: "FeatureCollection",
-        features: administrativeDivisionInteractionOrder(features),
-      });
-      boundary.divisions = features;
-      boundary.divisionSourceTime = features.sourceTime;
-      boundary.selectedLevels = levels;
-      renderAdministrativeDivisionAreaTable(features);
+      updateSelectedPlaceBoundaryDescription();
+      updateAdministrativeBoundaryControls();
       renderAdministrativeCenterMarkers();
       if (administrativeExportSelections.has(boundary.selectionKey)) {
         administrativeExportSelections.set(boundary.selectionKey, boundary);
       }
       renderAdministrativeExportSelections();
       syncMapLayers(currentView);
+      if (!features.length) {
+        setStatus(elements.boundaryLevelStatus, "已同步当前行政区边界；所选层级没有可闭合绘制的边界，未使用边界框或直线代替。", true);
+        void supplementAdministrativeCenters(boundary, features, boundaryId, Number(features.skipped || 0));
+        return;
+      }
       const skipped = Number(features.skipped || 0);
       setStatus(elements.boundaryLevelStatus, `已加载 ${features.length} 个下级行政区边界${skipped ? `，${skipped} 个源关系因几何不闭合未绘制` : ""}，正在后台补充行政中心…`);
       // Boundary geometry is usable immediately; centre metadata must never block its first paint.
       void supplementAdministrativeCenters(boundary, features, boundaryId, skipped);
     } catch (error) {
       if (administrativeDivisionCache.get(cacheKey) === promise) administrativeDivisionCache.delete(cacheKey);
-      if (selectedAdministrativeBoundary === boundary) {
+      if (selectedAdministrativeBoundary === boundary && boundary.divisionRequest === request) {
         setStatus(elements.boundaryLevelStatus, window.HuayuAdministrativeQueries.message(error), true);
       }
     } finally {
-      if (selectedAdministrativeBoundary === boundary) elements.boundaryLoadButton.disabled = !selectedAdministrativeLevels().length;
+      if (selectedAdministrativeBoundary === boundary && boundary.divisionRequest === request) elements.boundaryLoadButton.disabled = !selectedAdministrativeLevels().length;
     }
+  }
+
+  function renderAdministrativeBoundaryBatch(root, features) {
+    placeBoundaryHaloLayer.clearLayers();
+    placeBoundaryLayer.clearLayers();
+    placeSubdivisionHaloLayer.clearLayers();
+    placeSubdivisionLayer.clearLayers();
+    placeSubdivisionHitLayer.clearLayers();
+    placeBoundaryHaloLayer.addData(root);
+    placeBoundaryLayer.addData(root);
+    const collection = { type: "FeatureCollection", features: administrativeDivisionRenderOrder(features) };
+    placeSubdivisionHaloLayer.addData(collection);
+    placeSubdivisionLayer.addData(collection);
+    placeSubdivisionHitLayer.addData({
+      type: "FeatureCollection", features: administrativeDivisionInteractionOrder(features),
+    });
   }
 
   function overpassAdministrativeFeatures(payload, rootId, levels) {
@@ -18929,7 +18966,7 @@
     return features;
   }
 
-  function overpassRelationFeature(relation) {
+  function overpassRelationFeature(relation, requireComplete = false) {
     const members = Array.isArray(relation?.members) ? relation.members : [];
     const outerSegments = [];
     const innerSegments = [];
@@ -18941,15 +18978,19 @@
       if (member.role === "inner") innerSegments.push(coordinates);
       else if (member.role === "outer" || !member.role) outerSegments.push(coordinates);
     });
-    const outers = stitchAdministrativeRings(outerSegments);
+    const outers = stitchAdministrativeRings(outerSegments, requireComplete);
     if (!outers.length) return null;
-    const inners = stitchAdministrativeRings(innerSegments);
+    const inners = stitchAdministrativeRings(innerSegments, requireComplete);
+    if (requireComplete && innerSegments.length && !inners.length) return null;
     const polygons = outers.map((outer) => [outer]);
+    let unmatchedInner = false;
     inners.forEach((inner) => {
       const point = inner[0];
       const index = outers.findIndex((outer) => pointInAdministrativeRing(point, outer));
       if (index >= 0) polygons[index].push(inner);
+      else unmatchedInner = true;
     });
+    if (requireComplete && unmatchedInner) return null;
     const geometry = polygons.length === 1
       ? { type: "Polygon", coordinates: polygons[0] }
       : { type: "MultiPolygon", coordinates: polygons };
@@ -18967,7 +19008,7 @@
     };
   }
 
-  function stitchAdministrativeRings(sourceSegments) {
+  function stitchAdministrativeRings(sourceSegments, requireComplete = false) {
     const segments = sourceSegments.map((segment) => segment.map((point) => [...point]));
     const rings = [];
     while (segments.length) {
@@ -18992,6 +19033,7 @@
         }
       }
       if (chain.length >= 4 && sameAdministrativeCoordinate(chain[0], chain[chain.length - 1])) rings.push(chain);
+      else if (requireComplete) return [];
     }
     return rings;
   }
@@ -19955,6 +19997,8 @@
     return { generator: "Huayu Map 2.2.4", title, source: "OpenGeofiction", vectorEpsg: 4326,
       ...(options.clipCoastline ? {clipCoastline:true,coastPart:options.coastPart === "sea" ? "sea" : "land",coastline:options.coastline} : {}),
       boundaryCount: features.length, centerCount: centers.length, includePoints, warning: warning || null,
+      boundarySources: features.map(feature => ({ osm_id: feature.properties.osm_id, name: feature.properties.name,
+        source_time: feature.properties.geometry_source_time || null })),
       centers: centers.map((center) => ({ ...center.properties, coordinates: center.geometry.coordinates })),
       unresolvedCenterMembers: (includePoints ? features : []).filter((feature) => feature.properties.unresolved_center_members?.length)
         .map((feature) => ({ osm_id: feature.properties.osm_id, name: feature.properties.name, members: feature.properties.unresolved_center_members })),

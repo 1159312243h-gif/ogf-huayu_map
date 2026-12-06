@@ -25,6 +25,15 @@ for(const query of ['?id=1;out&mode=levels','?id=1&mode=arbitrary','?id=1&mode=l
  assert.throws(()=>api.parse(new URL('https://local.test/api/administrative'+query)));
 const division={id:307796,mode:'divisions',levels:[8,6]};
 assert.match(api.query(division),/\^\(6\|8\)\$/u);assert.match(api.query(input),/out tags center 20001/u);
+assert.match(api.query(division),/\.root out body geom;/u,'parent and children must come from the same geometry query');
+assert.match(api.query(input),/\.root out tags center;/u,'level discovery remains lightweight');
+const completeDivision=packet(division);completeDivision.elements[0].members=child(999).members;
+assert.equal(api.validate(completeDivision,division),completeDivision);
+for(const damage of [p=>{delete p.elements[0].members;},p=>{p.elements[0].members[0].geometry[1]=null;},
+ p=>{p.elements[0].members[0].geometry[1].lon=181;},p=>{p.elements[0].members[0].type='relation';},
+ p=>{p.elements[0].members.push(structuredClone(p.elements[0].members[0]));}]){
+ const p=structuredClone(completeDivision);damage(p);assert.throws(()=>api.validate(p,division),/ADMIN_INCOMPLETE/u);
+}
 assert.throws(()=>api.validate(packet(input),{...division,levels:[8]}));
 let calls=[],waits=[];
 const original=packet();
@@ -83,3 +92,4 @@ context.selectedAdministrativeBoundary=replacement;context.catalog=replacement.l
 assert.equal(replacement.levelCatalog[0].count,77,'a late response cannot replace a different selection even with the same relation ID');
 assert.equal(context.catalog,replacement.levelCatalog,'late same-ID selections must not render an older catalog into the new selection');
 console.log('Administrative queries passed: same-origin real handler, fixed root/area/count checks, exact geometry/source bytes, bounded retry/cancel, permanent rejection, current cache, retained boundaries and late-selection protection.');
+await import('./test-administrative-alignment.mjs');
