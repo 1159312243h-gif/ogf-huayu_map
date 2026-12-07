@@ -2,7 +2,7 @@
   "schema": "huayu-desktop-assets-v1",
   "runtime": 1,
   "version": "9.0.3",
-  "revision": "cc5b5e867225849fa098c8013110fa0673d57122bc9b9a16abdcc8bb529aab04",
+  "revision": "40ef1990e95cc593acbeeb3ed89afbec64761b80206c9ab13131473c65278f52",
   "files": [
     {
       "path": "BUILDING_MODEL_VERSION.md",
@@ -24,8 +24,8 @@
     },
     {
       "path": "VERSION.txt",
-      "bytes": 218656,
-      "sha256": "11373f74902fee8cb5613b14d8d1e59bd59dd80a5a07b7a47aefc152691b4152",
+      "bytes": 219075,
+      "sha256": "f6c1df3671b6e9e51bf99cec7d0d35b60cbb3960b70dc9434aec4c887df9440d",
       "kind": "code"
     },
     {
@@ -58,7 +58,7 @@
     {
       "path": "app-cache-version.js",
       "bytes": 93,
-      "sha256": "c4e12f0df24f27ebfde44bf23eb8727635dc0a09d6a23f61fa3d2336469af62a",
+      "sha256": "abf1afa37110d826e8e6c350d31d278e482f9cfe8f7b6214d18108a02238917c",
       "kind": "code"
     },
     {
@@ -114,8 +114,8 @@
     },
     {
       "path": "app.js",
-      "bytes": 1902500,
-      "sha256": "ed0cc1f0a65136945d4325072e64890a20493b09aa25430f1222f69f4fd59bfa",
+      "bytes": 1903235,
+      "sha256": "e87740dc57ae5c1d55254ee776bf0b25d396596ac9cb333f70248f7d690c09d5",
       "kind": "code"
     },
     {
@@ -165,14 +165,14 @@
     },
     {
       "path": "brand-logos.css",
-      "bytes": 1825,
-      "sha256": "dc4629f77898ad71c01331d308281ec55b132073a954bb423b47d3ef96efb3c5",
+      "bytes": 1912,
+      "sha256": "8536f0098640fa7bd6d63bd4c85b7ced9a244a2f2bc910fc17b6fbd238cc170f",
       "kind": "code"
     },
     {
       "path": "brand-logos.js",
-      "bytes": 30202,
-      "sha256": "1f3ddcfeb534367ae579eb197c749f0aa1fcb69dd239ead6af8895a843dd5fa0",
+      "bytes": 32331,
+      "sha256": "a81f37d179bd790d2eafdd65203d98a4efbf3954b91a8ac6af7b62f199e84a1b",
       "kind": "code"
     },
     {
@@ -330,8 +330,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 229127,
-      "sha256": "efef280ab514f62687f71977423cfaae18159da6d37a4b1523de0b02f03f4af2",
+      "bytes": 229354,
+      "sha256": "45225492cc67a1459a437637069279cbf326fc2be4c69e7a041220e66fd75e61",
       "kind": "code"
     },
     {

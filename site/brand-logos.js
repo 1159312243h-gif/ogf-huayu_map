@@ -201,9 +201,17 @@
      try{gl.setFilter(id,applied);filters.set(id,{base,applied});}catch{}
    }
  }
+ function syncSuppression(){
+   const context=atlas.getBrandLogoContext();
+   if(!enabled||document.hidden||context.vector!==gl||context.zoom<MAP_LOGO_MIN_ZOOM||context.satellite&&!context.labels||!gl?.getLayer(layerId)){suppress([]);return;}
+   try{
+     const visible=new Set(gl.queryRenderedFeatures({layers:[layerId]}).map(f=>f.properties?.identity));
+     suppress([...rows].filter(([id])=>visible.has(id)).map(([,place])=>place));
+   }catch{suppress([]);}
+ }
  function detach(){
    if(!gl)return;restoreFilters();
-   try{gl.off("moveend",schedule);gl.off("zoom",syncVisibility);gl.off("style.load",styleLoaded);gl.off("styledata",schedule);for(const id of [layerId])if(gl.getLayer(id))gl.removeLayer(id);if(gl.getSource(sourceId))gl.removeSource(sourceId);
+   try{gl.off("moveend",schedule);gl.off("zoom",syncVisibility);gl.off("idle",syncSuppression);gl.off("style.load",styleLoaded);gl.off("styledata",schedule);for(const id of [layerId])if(gl.getLayer(id))gl.removeLayer(id);if(gl.getSource(sourceId))gl.removeSource(sourceId);
      for(const id of gl.listImages().filter(id=>id.startsWith("huayu-logo-")))gl.removeImage(id);delete gl.__huayuLogoNames;}catch{}gl=null;drawn=null;
  }
  function styleLoaded(){drawn=null;filters.clear();if(gl)delete gl.__huayuLogoNames;schedule();}
@@ -225,9 +233,25 @@
    atlas.selectBrandLogoPlace(p);return true;
  }
  function clearMap(){const hadData=drawn!==null||rows.size>0;drawEpoch++;if(gl){suppress([]);if(hadData&&gl.getSource(sourceId))gl.getSource(sourceId).setData({type:"FeatureCollection",features:[]});}leaflet.clearLayers();drawn=null;rows.clear();}
+ function mapLabelStyle(context){
+   const map=context.vector,poi=map&&["poi-level-3","poi-level-2","poi-level-1"].find(id=>map.getLayer(id));
+   const layout={"text-size":12,"text-font":["Noto Sans Regular"],"text-offset":[0,.6],"text-padding":2,"text-max-width":9,
+     "text-anchor":"top","text-variable-anchor":["top","bottom","left","right","top-left","top-right","bottom-left","bottom-right"],"text-radial-offset":.8};
+   const paint={"text-color":context.night?"#bdc9ce":"#526167","text-halo-color":context.night?"#0a1015":"#fbfdfc",
+     "text-halo-width":context.night?1.35:1.2,"text-halo-blur":context.night?.2:.15,"text-opacity":1};
+   if(poi){
+     for(const key of Object.keys(layout)){const value=map.getLayoutProperty?.(poi,key);if(value!==undefined&&value!==null)layout[key]=value;}
+     for(const key of Object.keys(paint)){const value=map.getPaintProperty?.(poi,key);if(value!==undefined&&value!==null)paint[key]=value;}
+   }
+   return {layout,paint};
+ }
+ function syncLabelStyle(style){
+   for(const [key,value] of Object.entries(style.layout))if(JSON.stringify(gl.getLayoutProperty(layerId,key))!==JSON.stringify(value))gl.setLayoutProperty(layerId,key,value);
+   for(const [key,value] of Object.entries(style.paint))if(JSON.stringify(gl.getPaintProperty(layerId,key))!==JSON.stringify(value))gl.setPaintProperty(layerId,key,value);
+ }
  async function draw(){
    const token=++drawEpoch;
-   if(!enabled||document.hidden){clearMap();return;}const context=atlas.getBrandLogoContext();if(context.vector!==gl){detach();gl=context.vector;if(gl){gl.on("moveend",schedule);gl.on("zoom",syncVisibility);gl.on("style.load",styleLoaded);gl.on("styledata",schedule);}}
+   if(!enabled||document.hidden){clearMap();return;}const context=atlas.getBrandLogoContext();if(context.vector!==gl){detach();gl=context.vector;if(gl){gl.on("moveend",schedule);gl.on("zoom",syncVisibility);gl.on("idle",syncSuppression);gl.on("style.load",styleLoaded);gl.on("styledata",schedule);}}
    if(context.satellite&&!context.labels||context.zoom<MAP_LOGO_MIN_ZOOM||!places||Date.now()-places.fetchedAt>=3*3600000){clearMap();return;}
    const byKey=new Map(entries.map(e=>[e.key,e])),candidates=places.items.filter(p=>!(p.kind==="transit"&&context.transit));
    preload([...new Set(candidates.map(p=>byKey.get(p.logoKey)).filter(Boolean))]);if(token!==drawEpoch||!enabled||document.hidden||context.vector!==atlas.getBrandLogoContext().vector)return;
@@ -237,9 +261,15 @@
      if(!gl.style||!gl.getLayersOrder().length)return;
      const features=ready.map(p=>({type:"Feature",id:p.type+"/"+p.id,geometry:{type:"Point",coordinates:[p.lon,p.lat]},properties:{identity:p.type+"/"+p.id,name:p.label,icon:imageId(gl,byKey.get(p.logoKey))}})),signature=JSON.stringify(features);
      if(!gl.getSource(sourceId))gl.addSource(sourceId,{type:"geojson",data:{type:"FeatureCollection",features:[]}});
-     if(!gl.getLayer(layerId))gl.addLayer({id:layerId,type:"symbol",source:sourceId,minzoom:MAP_LOGO_MIN_ZOOM,layout:{"icon-image":["get","icon"],"icon-size":.6,"icon-allow-overlap":false,"icon-optional":false,"icon-padding":2,"text-field":["get","name"],"text-size":12,"text-font":["Noto Sans Regular"],"text-offset":[0,1.1],"text-padding":2,"text-max-width":9,"text-anchor":"top","text-optional":true,"icon-pitch-alignment":"viewport","text-pitch-alignment":"viewport"},paint:{"text-color":context.night?"#f4f4f4":"#303f46","text-halo-color":context.night?"#263238":"#ffffff","text-halo-width":1.5}},gl.getLayersOrder().find(id=>/^poi-level-[123]$/u.test(id)));
+     const labelStyle=mapLabelStyle(context);
+     if(!gl.getLayer(layerId))gl.addLayer({id:layerId,type:"symbol",source:sourceId,minzoom:MAP_LOGO_MIN_ZOOM,layout:{...labelStyle.layout,"icon-image":["get","icon"],"icon-size":.6,"icon-allow-overlap":false,"icon-optional":false,"icon-padding":2,"text-field":["get","name"],"text-optional":false,"icon-pitch-alignment":"viewport","text-pitch-alignment":"viewport"},paint:labelStyle.paint});
+     else syncLabelStyle(labelStyle);
+     // Later symbol layers receive placement priority in the shipped engine.
+     // A supplemental POI layer can arrive after the logos were first added.
+     const order=gl.getLayersOrder(),lastPoi=order.findLastIndex(id=>{const l=gl.getLayer(id);return l.type==="symbol"&&(l.sourceLayer==="poi"||l.source==="ogf-atlas-huayu-supplemental-pois");});
+     if(lastPoi>order.indexOf(layerId))gl.moveLayer(layerId,order[lastPoi+1]);
      if(drawn!==signature){gl.getSource(sourceId).setData({type:"FeatureCollection",features});drawn=signature;}
-     suppress(ready);leaflet.clearLayers();
+     syncSuppression();leaflet.clearLayers();
    }else{
      const signature=JSON.stringify([ready,context.night]);if(drawn===signature)return;leaflet.clearLayers();
      for(const p of ready){const entry=byKey.get(p.logoKey),size=mapSize(entry),node=document.createElement("span");node.append(mapImage(entry),txt("span",p.label));

@@ -32582,6 +32582,17 @@
         ["var", "label"]]]]];
   }
 
+  function huayuPoiLabelPlacement() {
+    // Try the free space around the original point before hiding a label.
+    // Missing sprite categories must not prevent a named POI from appearing.
+    return {
+      "text-variable-anchor": ["top", "bottom", "left", "right",
+        "top-left", "top-right", "bottom-left", "bottom-right"],
+      "text-radial-offset": 0.8,
+      "icon-optional": true,
+    };
+  }
+
   function ensureHuayuSupplementalPoiLayer(glMap) {
     if (!(glMap?.style ? glMap.getLayersOrder().length : glMap?.getStyle?.()?.layers?.length)) return false;
     ensureHuayuPoiImages(glMap);
@@ -32595,7 +32606,13 @@
     const poiLabelTextField = huayuPoiLabelTextField();
     ["poi-level-1", "poi-level-2", "poi-level-3", "huayu-poi-facilities", "huayu-poi-toilets"]
       .forEach((layerId) => {
-        if (glMap.getLayer(layerId)) glMap.setLayoutProperty(layerId, "text-field", poiLabelTextField);
+        if (!glMap.getLayer(layerId)) return;
+        glMap.setLayoutProperty(layerId, "text-field", poiLabelTextField);
+        for (const [property, value] of Object.entries(huayuPoiLabelPlacement())) {
+          if (JSON.stringify(glMap.getLayoutProperty(layerId, property)) !== JSON.stringify(value)) {
+            glMap.setLayoutProperty(layerId, property, value);
+          }
+        }
       });
     ensureHuayuGardenLayers(glMap, palette);
     ensureHuayuSportsLayers(glMap, palette);
@@ -32680,6 +32697,7 @@
         filter: ["all", ["==", "$type", "Point"],
           ["!=", "kind", "toilets"], ["!=", "kind", "fountain"], ["!=", "kind", "bus-stop"]],
         layout: {
+          ...huayuPoiLabelPlacement(),
           "icon-image": ["get", "icon"],
           "icon-allow-overlap": false,
           "icon-ignore-placement": false,

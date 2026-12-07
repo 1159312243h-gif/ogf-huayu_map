@@ -25,6 +25,8 @@ function harness({store=storage(),view=bounds,online="hang",places="hang",slowIm
   replaceChildren(...items){this.children=items;},addEventListener(){},getContext(){return {drawImage(){},clearRect(){},
   getImageData:()=>({width:this.width,height:this.height,data:new Uint8ClampedArray(this.width*this.height*4).fill(255)})};},toDataURL:()=>png};}
  const map={style:{},getLayersOrder:()=>[...layers.keys()],getLayer:id=>layers.get(id),addLayer:l=>layers.set(l.id,l),removeLayer:id=>layers.delete(id),
+  getLayoutProperty:(id,key)=>layers.get(id)?.layout?.[key],getPaintProperty:(id,key)=>layers.get(id)?.paint?.[key],
+  setLayoutProperty:(id,key,value)=>{(layers.get(id).layout||={})[key]=value;},setPaintProperty:(id,key,value)=>{(layers.get(id).paint||={})[key]=value;},
   getSource:id=>sources.get(id),addSource:(id,s)=>sources.set(id,{data:s.data,setData(data){this.data=data;}}),removeSource:id=>sources.delete(id),
   getFilter:id=>filters.get(id),setFilter:(id,f)=>filters.set(id,f),hasImage:id=>images.has(id),addImage:(id,data)=>images.set(id,data),
   listImages:()=>[...images.keys()],removeImage:id=>images.delete(id),on,off(){},project:()=>({x:0,y:0}),queryRenderedFeatures:()=>[]};

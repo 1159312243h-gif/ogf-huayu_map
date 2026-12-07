@@ -1,4 +1,12 @@
 华域地图 v9.0
+Build date: 2026-12-07
+Cloudflare Pages project: ogf-atlas
+Build: 9.0-poi-labels-v2
+Changed: brand logos and complete shop names share ordinary POI typography and collision placement; hidden logos retain ordinary symbols. Nearby POIs try multiple text anchors and retain labels when sprites are missing. Current verified national data and online update tools are preserved.
+
+Previous build metadata:
+
+华域地图 v9.0
 Build date: 2026-12-06
 Cloudflare Pages project: ogf-atlas
 Build: 9.0-admin-boundary-batch-v1

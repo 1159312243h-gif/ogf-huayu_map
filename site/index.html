@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <link rel="preload" as="script" href="./leaflet.js" fetchpriority="high" />
-    <link rel="preload" as="script" href="./app.js?v=9.0-admin-boundary-batch-v1" fetchpriority="high" />
+    <link rel="preload" as="script" href="./app.js?v=9.0-poi-labels-v2" fetchpriority="high" />
     <script async src="./map-startup.js?v=9.0-web-startup-v1"></script>
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href="./app-icons/icon-192.png" />
@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="./transit-templates.css?v=7" />
     <link rel="stylesheet" href="./styles.css?v=9.0-web-startup-v1" />
     <link rel="stylesheet" href="./brand-browser.css?v=3" />
-    <link rel="stylesheet" href="./brand-logos.css?v=3" />
+    <link rel="stylesheet" href="./brand-logos.css?v=4" />
   </head>
   <body>
     <main class="app-shell" data-app-version="9.0">
@@ -1318,9 +1318,9 @@
               <p>门店可按所选城市、全球或当前地图范围读取，点击“查看分布”显示位置；选择门店后可收藏或设为导航起终点。道路或关系的图钉可能是几何中心，不代表入口。超过单次 500 个地点或发现范围 2000 个要素时会明确提示，请缩小范围；不把部分结果当作全部门店。</p>
               <p>品牌页可见且启用自动检查时，当前所选城市统计或门店每两分钟检查一次；未选城市不轮询全图，切换页面、收起面板或进入后台即暂停。目录由独立工作流每三小时重建，打开品牌页时每五分钟检查新版；实际更新受 OGF 同步、服务负载及部署影响。目录生成时间、上游数据时间与门店读取时间分别显示，失败保留上一份结果。品牌功能不改变原有地图三小时数据更新。</p>
               </div></details><details class="help-step"><summary>品牌和地铁 logo</summary><div>
-              <p>品牌页的“品牌与地铁 logo · 共享标识”可查看已有标识、开关地图 logo。已接入 OGF 商号索引的 ToDays、aniM、高阳银行和高全达通；近景显示对应 logo；有 brand 和 branch 时名称显示为“品牌 · 分店”，例如“aniM · 站前店”，不再重复拼接完整店名；没有分店标签时保留实际名称，地铁保留站名。密集处随比例尺避让。优先使用 brand，缺标时按完整商业名称、分店后缀和明确别名识别；同名无关地点不替换。标识或地点读取失败保留原符号或上一份完整结果。</p>
+              <p>品牌页的“品牌与地铁 logo · 共享标识”可查看已有标识、开关地图 logo。已接入 OGF 商号索引的 ToDays、aniM、高阳银行和高全达通；近景显示对应 logo；有 brand 和 branch 时名称显示为“品牌 · 分店”，例如“aniM · 站前店”，不再重复拼接完整店名；没有分店标签时保留实际名称，地铁保留站名。logo 与店名一起尝试周围多个方向，密集处随比例尺避让；只有实际显示的 logo 才替换原符号。普通 POI 也会尝试多方向标注，缺少图标时仍可显示名称。优先使用 brand，缺标时按完整商业名称、分店后缀和明确别名识别；同名无关地点不替换。标识或地点读取失败保留原符号或上一份完整结果。</p>
               <p>登录后选择品牌、运营者或地铁系统，填写与地图标签一致的完整名称、明确别名、图片和来源，即可公开共享；PNG、JPG、WebP、独立 SVG 最大 8 MiB，等比转为 128×128 PNG。原作者可更新或删除自己的标识，获批品牌管理者可维护对应品牌的标识，管理员可管理全部；被禁止管理某品牌后，原作者也不能再操作该品牌标识。内置标识上传新版后可替代，删除新版会恢复内置版本。地铁按明确 network／operator 和正式线路关系匹配，不按站名猜系统、不改变站点位置、线路颜色或导航；不同系统冲突时保留原换乘符号。</p>
-              <p>独立地图 logo 在原生16级（地址栏约17级）的街道近景才显示，高度至多约22像素、横版宽度至多约32像素；缩小时恢复普通符号，交通视图保留原站点显示层级。已开启地图 logo 时，每两分钟检查共享标识和当前近景地点，后台暂停；只读当前缓冲视窗，不轮询全图。临时连接失败自动限次重试；同一区域的地图样式通知复用正在进行的查询。刷新或新标签页先恢复本机三小时内的公开目录、完整地点和透明图片缓存；窗口扩大先显示已知区域并后台补齐，单个慢图不阻塞其他标识，原始读取时间不延长。地图保留源透明度，不附加实色底托；原图自身背景不会自动抠掉；点击“刷新 logo”重读目录与当前地点。选择图片先在本机预览，点击公开共享后才上传；助手可打开品牌页，图片仍由用户选择并核对发布。原始标识来源和权利说明在各卡片中保留。</p>
+              <p>独立地图 logo 在原生16级（地址栏约17级）的街道近景才显示，高度至多约22像素、横版宽度至多约32像素；文字沿用当前底图普通店铺的字体、颜色、描边和间距。缩小时恢复普通符号，交通视图保留原站点显示层级。已开启地图 logo 时，每两分钟检查共享标识和当前近景地点，后台暂停；只读当前缓冲视窗，不轮询全图。临时连接失败自动限次重试；同一区域的地图样式通知复用正在进行的查询。刷新或新标签页先恢复本机三小时内的公开目录、完整地点和透明图片缓存；窗口扩大先显示已知区域并后台补齐，单个慢图不阻塞其他标识，原始读取时间不延长。地图保留源透明度，不附加实色底托；原图自身背景不会自动抠掉；点击“刷新 logo”重读目录与当前地点。选择图片先在本机预览，点击公开共享后才上传；助手可打开品牌页，图片仍由用户选择并核对发布。原始标识来源和权利说明在各卡片中保留。</p>
 
               </div></details><details class="help-step"><summary>品牌管理者申请与管理员处理</summary><div>
               <p>在品牌详情点击“品牌资料 / 申请管理”，或展开“品牌资料与管理者申请”，确认品牌完整名称后填写说明与可选依据。首位申请默认自动通过；同品牌已有其他待审申请或管理者时，后续申请等待站点管理员审核。获批后可维护品牌公开简介、官网及对应 logo，不能修改 OGF 原始标签、其他品牌资料或全站账号。品牌管理者是本站维护权限，不代表已核实官方身份。</p>
@@ -1537,7 +1537,7 @@
     <script defer src="./map-agent-providers.js?v=9.0-provider-compat-v2"></script>
     <script defer src="./map-agent-tools.js?v=9.0-simple-ui-v1"></script>
     <script defer src="./transit-station-data.js?v=references-13"></script>
-    <script defer src="./app.js?v=9.0-admin-boundary-batch-v1"></script>
+    <script defer src="./app.js?v=9.0-poi-labels-v2"></script>
     <script defer src="./traffic-surfaces.js?v=9.0-render-performance-v1"></script>
     <script defer src="./traffic-protocol.js?v=8.0-traffic-auto-render-v5"></script>
     <script defer src="./traffic-camera.js?v=8.0-auto-structure-lanes-v1"></script>
@@ -1545,7 +1545,7 @@
     <script defer src="./map-help.js?v=9.0-simple-ui-v1"></script>
     <script defer src="./brand-browser.js?v=8"></script>
     <script defer src="./brand-logo-cache.js?v=2"></script>
-    <script defer src="./brand-logos.js?v=5"></script>
+    <script defer src="./brand-logos.js?v=7"></script>
     <script defer src="./brand-management.js?v=1"></script>
     <script defer src="./overlay-bounds.js?v=7.1-overlay-bounds-v1"></script>
     <script defer src="./personal-data.js?v=9.0-shared-data-v1"></script>
