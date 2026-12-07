@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import vm from "node:vm";
+import path from "node:path";
+import {fileURLToPath} from "node:url";
 import {featureDataQuery} from "../site/_worker.js";
+import {assertCurrentFreightStations} from "./lib/transit-freight-acceptance.mjs";
 
-const app = await readFile(new URL("../site/app.js", import.meta.url), "utf8");
+const snapshotDirectory=process.argv[2]?path.dirname(path.resolve(process.argv[2])):fileURLToPath(new URL("../site/",import.meta.url));
+const app = await readFile(path.join(snapshotDirectory,"app.js"), "utf8");
 const context = vm.createContext({TextEncoder, Map, Set, Date});
 context.window = context;
 vm.runInContext(await readFile(new URL("../site/transit-atlas-options.js", import.meta.url), "utf8"), context);
@@ -98,7 +102,7 @@ assert.ok(F.matchesFilters({building:"industrial"},F.downloadFilters("building",
 // Use the same classifiers and the published route table as the page. A
 // generic infrastructure fallback must not make a city-rail-only station
 // appear in the ordinary railway atlas or its exports.
-const services=JSON.parse(await readFile(new URL("../site/transit-services.json",import.meta.url),"utf8"));
+const services=JSON.parse(await readFile(path.join(snapshotDirectory,"transit-services.json"),"utf8"));
 const stationsContext=vm.createContext({Map,Set,WeakMap,transitServiceRules:services,
   PUBLIC_TRANSIT_RAIL_SELECTOR_CACHE:new WeakMap(),NORMALIZED_TRANSIT_TEXT_CACHE:new Map(),
   TRANSIT_NORMALIZATION_CACHE_LIMIT:8192,transitAtlasModes:{railway:true},
@@ -118,10 +122,10 @@ for(const name of ["urbanRailRelation","urbanRailText","normalizeTransitRuleText
   vm.runInContext(app.match(new RegExp(`  function ${name}\\([^]*?\\n  \\}`,"u"))[0],stationsContext);
 }
 const C=stationsContext;
-const preload=JSON.parse(await readFile(new URL("../site/transit-preload.json",import.meta.url),"utf8"));
+const preload=JSON.parse(await readFile(path.join(snapshotDirectory,"transit-preload.json"),"utf8"));
 let checked=0;
 const sourceBefore=JSON.stringify(preload);
-const relations=JSON.parse(await readFile(new URL("../site/transit-relations.json",import.meta.url),"utf8"));
+const relations=JSON.parse(await readFile(path.join(snapshotDirectory,"transit-relations.json"),"utf8"));
 const jinchuanIds=[540666,545464,546913,547550,547555,548740,548737];
 const publishedLines=new Map();
 for(const snapshot of preload.snapshots){
@@ -169,9 +173,14 @@ for(const [route,expected] of [[generic,0],[mainline,1]]){
     "national station supplementation cannot reintroduce the rejected generic category");
   assert.equal(JSON.stringify(station.routes),JSON.stringify([cityRoute]));
 }
-const freightId=services.railOperatingRules.find(rule=>rule.id==="jinchuan-passenger-rail").nonPassengerStationIds[0];
-const freightRow=preload.snapshots.flatMap(snapshot=>snapshot.network.stops).find(stop=>stop[0]===freightId);
+const freightFixture=JSON.parse(await readFile(new URL("./fixtures/transit-freight-station-regression.json",import.meta.url),"utf8"));
+assert.equal(freightFixture.schema,"huayu-freight-station-regression-v1");
+const freightId=freightFixture.rule.nonPassengerStationIds[0],freightRow=freightFixture.row;
 assert.equal(freightRow[5],"津川南");
+assert.equal(freightRow[0],freightId);
+// Keep the historical non-passenger/atlas behaviour even if its original
+// OGF point has legitimately disappeared from the current complete source.
+C.transitServiceRules={...services,railOperatingRules:[freightFixture.rule]};
 const freight={type:"node",id:freightId,lat:freightRow[3],lon:freightRow[4],
   tags:{name:freightRow[5],railway:"station",train:"yes"}};
 assert.equal(C.railStationIsPassengerEligible(freight),false,"freight stays excluded from passenger routing");
@@ -186,6 +195,22 @@ assert.equal(C.transitAtlasAddNationalRailwayStations(freightStops,
   new Map([["freight-track",{atlasNationalRailway:true,geometry:freightTrack,routes:[mainline]}]]),
   {minLat:freight.lat-0.01,maxLat:freight.lat+0.01,minLon:freight.lon-0.01,maxLon:freight.lon+0.01},[freight]),1);
 assert.ok([...freightStops.values()].some(stop=>stop.id===freightId&&stop.routes.some(route=>route.label==="采坤线")));
+C.transitServiceRules=services;
+const currentFreight=assertCurrentFreightStations(C,preload,services);
+console.log(JSON.stringify({currentFreightStations:currentFreight}));
+// Changed names and officially removed nodes are valid current inputs; missing
+// proof, retained deleted nodes, or broken passenger/atlas rules are not.
+{
+  const sample={snapshots:[{network:{stops:[[...freightRow.slice(0,5),"改名货站",...freightRow.slice(6)]]}}]};
+  assert.equal(assertCurrentFreightStations(C,sample,{railOperatingRules:[freightFixture.rule]})[0].name,"改名货站");
+  const proof={removed:[{type:"node",id:freightId,reason:"deleted"}],officialChecks:[{type:"node",id:freightId,status:410}]};
+  const absent={snapshots:[{network:{stops:[]}}],currentSourceVerification:proof};
+  assert.equal(assertCurrentFreightStations(C,absent,{railOperatingRules:[freightFixture.rule]})[0].status,"officially-removed");
+  assert.throws(()=>assertCurrentFreightStations(C,{...absent,currentSourceVerification:null},{railOperatingRules:[freightFixture.rule]}),/official evidence/u);
+  assert.throws(()=>assertCurrentFreightStations(C,{...sample,currentSourceVerification:proof},{railOperatingRules:[freightFixture.rule]}),/deleted source reintroduced/u);
+  assert.throws(()=>assertCurrentFreightStations({...C,railStationIsPassengerEligible:()=>true},sample,{railOperatingRules:[freightFixture.rule]}),/excluded from passenger/u);
+  assert.throws(()=>assertCurrentFreightStations({...C,transitAtlasMainlineStation:()=>false},sample,{railOperatingRules:[freightFixture.rule]}),/keeps existing freight/u);
+}
 console.log("Transit atlas options passed: original lifecycle tags, mixed existing/future segments, relation cycles, Mercator alignment, derived download metadata and bounded queries.");
 console.log(`Transit atlas station ownership passed: ${checked} published city-rail stations, dedicated/shared/ordinary cases, future services, source isolation and no generic reinjection.`);
-console.log("Freight atlas passed: Jinchuan South retains a real mainline membership without becoming a passenger routing station.");
+console.log("Freight atlas passed: the historical Jinchuan South fixture keeps mainline membership without passenger routing; current identities require presence or official removal evidence.");

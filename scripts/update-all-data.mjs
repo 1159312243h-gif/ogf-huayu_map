@@ -26,7 +26,8 @@ export const datasetNames = [
 export async function transitAcceptanceFingerprint(projectRoot = root) {
   const hash = createHash("sha256");
   for (const name of ["scripts/test-transit-display.mjs", "scripts/lib/transit-display-acceptance.mjs",
-    "scripts/fixtures/transit-display-station-regression.json"]) {
+    "scripts/fixtures/transit-display-station-regression.json", "scripts/test-transit-atlas-options.mjs",
+    "scripts/lib/transit-freight-acceptance.mjs", "scripts/fixtures/transit-freight-station-regression.json"]) {
     hash.update(name);
     hash.update(await fs.readFile(path.join(projectRoot, name)));
   }
@@ -425,16 +426,17 @@ async function buildCandidate(runDirectory, stagedSite, resume = false) {
   }
   for (const name of ["app.js", "_worker.js"]) pipelineHash.update(await fs.readFile(path.join(stagedSite, name)));
   pipelineHash.update(await fs.readFile(fileURLToPath(import.meta.url)));
-  pipelineHash.update(await transitAcceptanceFingerprint());
   pipelineHash.update(await fs.readFile(path.join(stagedSite, "app.js")));
   pipelineHash.update(await fs.readFile(path.join(stagedSite, "_worker.js")));
   const pipelineFingerprint = pipelineHash.digest("hex");
-  const runTask = async (name, action) => {
+  const acceptanceFingerprint = createHash("sha256").update(pipelineFingerprint)
+    .update(await transitAcceptanceFingerprint()).digest("hex");
+  const runTask = async (name, action, stepFingerprint = pipelineFingerprint) => {
     const marker = path.join(stepDirectory, `${name}.done.json`);
     if (resume) {
       try {
         const state = JSON.parse(await fs.readFile(marker, "utf8"));
-        if (state.pipelineFingerprint === pipelineFingerprint) {
+        if (state.pipelineFingerprint === stepFingerprint) {
           console.log(`\n[${name}] 已在本次运行中完成，跳过`);
           return;
         }
@@ -443,7 +445,7 @@ async function buildCandidate(runDirectory, stagedSite, resume = false) {
     await action();
     await fs.writeFile(marker, `${JSON.stringify({
       completedAt: new Date().toISOString(),
-      pipelineFingerprint,
+      pipelineFingerprint: stepFingerprint,
     })}\n`, "utf8");
   };
   const run = async ({ name, script, args }) => {
@@ -488,7 +490,12 @@ async function buildCandidate(runDirectory, stagedSite, resume = false) {
     "validate-transit-behavior", process.execPath,
     [path.join(root, "scripts", "test-transit-display.mjs"), path.join(stagedSite, "transit-preload.json")],
     root, logDirectory,
-  ));
+  ), acceptanceFingerprint);
+  await runTask("validate-transit-atlas-behavior", () => runCommand(
+    "validate-transit-atlas-behavior", process.execPath,
+    [path.join(root, "scripts", "test-transit-atlas-options.mjs"), path.join(stagedSite, "transit-preload.json")],
+    root, logDirectory,
+  ), acceptanceFingerprint);
   await run(step("build-terrain-preload.cjs", ...(resume ? ["--resume"] : [])));
 }
 

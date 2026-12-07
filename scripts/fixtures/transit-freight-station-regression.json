@@ -1,0 +1,84 @@
+{
+  "schema": "huayu-freight-station-regression-v1",
+  "source": "OpenGeofiction published complete snapshot",
+  "generatedAt": "2026-11-25T01:58:38.589Z",
+  "rule": {
+    "id": "jinchuan-passenger-rail",
+    "nonPassengerStationIds": [
+      446869821
+    ],
+    "passengerWaypointStationIds": [
+      404677559
+    ],
+    "waypointMaxTrackOffsetMeters": 100,
+    "requiredTransferJourneys": [
+      {
+        "fromStationIds": [
+          404677559
+        ],
+        "fromStationNames": [
+          "平章"
+        ],
+        "toStationIds": [
+          416327117
+        ],
+        "toStationNames": [
+          "雁华"
+        ],
+        "viaStationIds": [
+          403358828
+        ],
+        "viaStationNames": [
+          "津川"
+        ],
+        "segmentRouteLabels": [
+          "",
+          "津川城铁雁华线"
+        ],
+        "bidirectional": true
+      },
+      {
+        "fromStationIds": [
+          414737786
+        ],
+        "toStationIds": [
+          416540560,
+          416540792
+        ],
+        "viaStationIds": [
+          403358828
+        ],
+        "bidirectional": true
+      }
+    ],
+    "preferredAlternativeJourneys": [
+      {
+        "fromStationIds": [
+          414737786
+        ],
+        "toStationIds": [
+          416540560
+        ],
+        "bidirectional": true
+      }
+    ],
+    "source": "user_confirmed"
+  },
+  "row": [
+    446869821,
+    14.5940871,
+    152.8659713,
+    14.5941301,
+    152.8658918,
+    "津川南",
+    1,
+    0,
+    [
+      729
+    ],
+    1,
+    446869821,
+    null,
+    1
+  ]
+}

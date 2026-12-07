@@ -34,7 +34,8 @@ console.log("Candidate gate passed: the actual display regression reads the requ
 
 const acceptanceRoot=path.join(root,"acceptance");
 const acceptanceFiles=["scripts/test-transit-display.mjs","scripts/lib/transit-display-acceptance.mjs",
-  "scripts/fixtures/transit-display-station-regression.json"];
+  "scripts/fixtures/transit-display-station-regression.json","scripts/test-transit-atlas-options.mjs",
+  "scripts/lib/transit-freight-acceptance.mjs","scripts/fixtures/transit-freight-station-regression.json"];
 for(const name of acceptanceFiles){const target=path.join(acceptanceRoot,name);await fs.mkdir(path.dirname(target),{recursive:true});await fs.writeFile(target,"initial "+name);}
 const baseline=await transitAcceptanceFingerprint(acceptanceRoot);
 assert.equal(await transitAcceptanceFingerprint(acceptanceRoot),baseline);
@@ -43,4 +44,7 @@ for(const name of acceptanceFiles){await fs.appendFile(path.join(acceptanceRoot,
   await fs.writeFile(path.join(acceptanceRoot,name),"initial "+name);}
 await fs.unlink(path.join(acceptanceRoot,acceptanceFiles[2]));
 await assert.rejects(transitAcceptanceFingerprint(acceptanceRoot),{code:"ENOENT"},"missing historical fixture must fail, not skip the regression");
-console.log("Candidate acceptance fingerprint passed: test, live-source assertions and fixed historical fixture all invalidate stale completed steps; missing fixtures fail closed.");
+console.log("Candidate acceptance fingerprint passed: display/atlas tests, live-source assertions and fixed historical fixtures all invalidate stale completed gates; missing fixtures fail closed.");
+const atlasMissing=spawnSync(process.execPath,[fileURLToPath(new URL("./test-transit-atlas-options.mjs",import.meta.url)),missingCandidate],{encoding:"utf8",windowsHide:true});
+assert.notEqual(atlasMissing.status,0);
+assert.ok(atlasMissing.stderr.includes(path.join(root,"missing-generation","app.js")),"atlas candidate gates must reject the requested incomplete generation");

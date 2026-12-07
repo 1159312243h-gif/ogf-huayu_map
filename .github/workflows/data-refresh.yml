@@ -14,6 +14,9 @@ on:
       - scripts/test-data-updater.mjs
       - scripts/test-transit-display.mjs
       - scripts/test-candidate-program.mjs
+      - scripts/test-transit-atlas-options.mjs
+      - scripts/lib/transit-freight-acceptance.mjs
+      - scripts/fixtures/transit-freight-station-regression.json
       - scripts/lib/transit-display-acceptance.mjs
       - scripts/fixtures/transit-display-station-regression.json
       - scripts/refresh-catalogs-first.mjs

@@ -107,6 +107,15 @@ GitHub 会对失败的工作流发送通知。也可以在 Actions 页面随时�
 
 ## 6. 统一手动更新全部数据
 
+推荐直接在 GitHub 操作，不依赖本地终端或 Codex：
+
+1. 登录有仓库操作权限的 GitHub 账号，打开 [全国数据更新任务](https://github.com/1159312243h-gif/ogf-huayu_map/actions/workflows/data-refresh.yml)。
+2. 点击 **Run workflow**，分支选择 **main**，再点击 **Run workflow**。
+3. 等待 `refresh` 与 `deploy` 完成，并查看源数据时间及正式站点的结果。完整校验通过后自动提交、部署；仅目录阶段成功或总体显示正在运行，不代表全国新包已经上线。
+4. 若已有同类任务运行，等待它完成即可；新的手动请求会排队，不会使现有重建更快。
+
+只更新品牌和行政区目录时，运行 [Refresh brand catalog](https://github.com/1159312243h-gif/ogf-huayu_map/actions/workflows/brand-refresh.yml)。[Deploy production](https://github.com/1159312243h-gif/ogf-huayu_map/actions/workflows/deploy.yml) 只发布仓库已有数据，不执行数据抓取。源站暂时失败时有界重试和有效断点可以恢复；校验或权限失败仍须查看失败步骤与诊断，不能保证每次计划都准点成功，也不能用手动发布覆盖不完整的数据。
+
 安装 Node.js 20 或更高版本后，在项目根目录运行：
 
 ```powershell
@@ -116,9 +125,9 @@ npm run data:update
 npm run data:update:resume
 ```
 
-- `data:update:check` 不联网、不修改 `site/`，只检查当前六份静态数据。
+- `data:update:check` 不联网、不修改 `site/`，只检查当前七份全国静态数据。
 - `data:update:dry` 联网完整生成候选包并运行安全校验，但不替换生产文件。
-- `data:update` 生成候选包，通过全部校验后备份并原子替换六份数据，再更新 SHA-256 清单和执行整包校验。
+- `data:update` 生成候选包，通过全部校验后备份并原子替换七份数据及地形配套资源，再更新 SHA-256 清单和执行整包校验。
 - `data:update:resume` 只在最近一次构建失败后使用，复用同一次运行中已成功的全国分块并继续；如果 `site/` 基线已经改变则拒绝恢复。
 
 该工具统一处理：
@@ -129,6 +138,7 @@ npm run data:update:resume
 - `railway-connections.json`
 - `station-access.json`
 - `airports.json`
+- `terrain-preload.json.gz`（及完整配套清单、分块和材质）
 
 `transit-services.json` 是人工确认的票价、换乘和运营规则，不会被自动生成器覆盖。建筑与近距底图由 Worker 按分片从当前 OGF 数据按需生成，也不需要复制成一份永久静态文件；完整更新过程会实际访问相同的 OGF/Overpass 数据源，因此也能发现源站不可用。
 
