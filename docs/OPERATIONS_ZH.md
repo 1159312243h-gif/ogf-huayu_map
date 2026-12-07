@@ -107,6 +107,8 @@ GitHub 会对失败的工作流发送通知。也可以在 Actions 页面随时�
 
 ## 6. 统一手动更新全部数据
 
+新增可手动运行的**线上更新入口**：Windows 双击根目录 `update-online-data.cmd`；Linux／macOS 运行 `sh update-online-data.sh`，或跨平台运行 `node scripts/update-online-data.mjs`。复用有权限的 GitHub 登录，调用下述既有全国流程，校验后自动提交部署，不上传本机 `site/`。`--status` 只查进度，`--no-wait` 取得任务链接后返回；已有全国任务直接复用，目录占用共享锁时等待或提示重试。只有实际发布及生产核验通过才确认上线。认证、退出码、更新范围与失败处理见 [线上更新脚本说明](ONLINE_DATA_UPDATE_ZH.md)。下方 `update-data.cmd`／`data:update` 仍为本地构建入口。
+
 推荐直接在 GitHub 操作，不依赖本地终端或 Codex：
 
 1. 登录有仓库操作权限的 GitHub 账号，打开 [全国数据更新任务](https://github.com/1159312243h-gif/ogf-huayu_map/actions/workflows/data-refresh.yml)。

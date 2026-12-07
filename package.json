@@ -26,7 +26,7 @@
     "data:update:dry": "node scripts/update-all-data.mjs --dry-run",
     "data:update:resume": "node scripts/update-all-data.mjs --resume",
     "data:update:check": "node scripts/update-all-data.mjs --check",
-    "test:data-update": "node scripts/test-data-updater.mjs",
+    "test:data-update": "node scripts/test-data-updater.mjs && node scripts/test-online-data-updater.mjs",
     "test:terrain-preload": "node scripts/test-terrain-preload.mjs && node scripts/test-terrain-context.mjs",
     "test:brand-logos": "node scripts/test-brand-logos.mjs",
     "logos:sync": "node scripts/sync-brand-logos.mjs",
@@ -45,6 +45,8 @@
     "data:sync:published": "node scripts/sync-published-data.mjs",
     "check:data:published": "node scripts/check-published-data.mjs",
     "dev:published": "node scripts/dev-server.mjs 4178 --published-data",
-    "verify:stability": "node scripts/check-online-stability.mjs"
+    "verify:stability": "node scripts/check-online-stability.mjs",
+    "data:update:online": "node scripts/update-online-data.mjs",
+    "data:update:online:status": "node scripts/update-online-data.mjs --status"
   }
 }

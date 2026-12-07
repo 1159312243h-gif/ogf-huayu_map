@@ -1,5 +1,11 @@
 # 华域地图
 
+### 手动更新线上数据（维护入口）
+
+**Windows 双击 [update-online-data.cmd](update-online-data.cmd)**；Linux／macOS 运行 `sh update-online-data.sh`。需要 Node.js（推荐24）及有仓库权限的 GitHub 登录；云端按原流程更新品牌、行政区目录、交通、铁路、车站、机场和地形，校验后自动提交部署，不上传本机旧快照。已有全国任务直接复用；只有真实部署和生产核验均通过才报告上线。
+
+只查进度：`node scripts/update-online-data.mjs --status`。详细安装、认证、失败处理和数据范围见 **[线上更新脚本使用说明](docs/ONLINE_DATA_UPDATE_ZH.md)**；也可直接打开 [GitHub 一键更新工作流](https://github.com/1159312243h-gif/ogf-huayu_map/actions/workflows/data-refresh.yml)。原 `update-data.cmd` 为本地更新，两者用途不同。
+
 `9.0-data-read-recovery-v1`：共用公开快照读取器在原总超时内恢复断流／停滞，不重放 API 或写入；维护端采用 HTTP/2、压缩传输、有限恢复与分阶段报告，源延迟仍报错并对照官方源。最新本地数据使用独立完整代，不覆盖工作区历史快照。先运行 `npm run data:sync:published`，再运行 `npm run check:data:published` 或 `npm run dev:published`；默认 `check:data` 仍检查仓库自身数据。详见[读取恢复与最新数据基线](docs/DATA_READ_RECOVERY_ZH.md)。本地完成、上传和部署分别报告。
 
 `9.0-admin-query-v1`修复下级行政区读取：层级目录与所选边界通过本站受限只读接口获取，避免客户端直连OGF失败；校验真实行政范围、根关系、完整计数和源时间，临时失败有限重试，失败保留既有边界与选择并给出具体提示。`9.0-search-admin-v1`进一步调整短中文地名搜索：行政区后缀查询优先于当前视野车站／POI查询，津川等简称会先返回对应城市行政区，同时保留其他候选。原五分钟会话缓存、海陆面积与导出规则保留，前端和Worker使用同一查询处理器；部署和真实联网结果另行核验。
