@@ -12,6 +12,10 @@ on:
       - scripts/test-scheduled-data-update.mjs
       - scripts/update-all-data.mjs
       - scripts/test-data-updater.mjs
+      - scripts/test-transit-display.mjs
+      - scripts/test-candidate-program.mjs
+      - scripts/lib/transit-display-acceptance.mjs
+      - scripts/fixtures/transit-display-station-regression.json
       - scripts/refresh-catalogs-first.mjs
       - scripts/test-catalogs-first.mjs
       - scripts/data-update/builders/**

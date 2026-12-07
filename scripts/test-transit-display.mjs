@@ -5,6 +5,7 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {Worker} from "node:worker_threads";
 import {performance} from "node:perf_hooks";
+import {assertCurrentStationGroups} from "./lib/transit-display-acceptance.mjs";
 
 const snapshotDirectory = process.argv[2] ? path.dirname(path.resolve(process.argv[2]))
   : fileURLToPath(new URL("../site/", import.meta.url));
@@ -303,11 +304,15 @@ assert.equal(api.mergeTransitStopsForDisplay([pair[0],{...pair[1],name:"测试�
 api.setRules(rules);
 data = api.getTransitDisplayNetwork(network);
 const relationPayload = JSON.parse(await readFile(path.join(snapshotDirectory, "transit-relations.json"),"utf8"));
-for (const [snapshotId,names] of [["huaxia",["白旸","灿菊","君竹","环光中心","光阳","建兴门"]],
-  ["longchuan-ar925",["端宁","灿西火车站","鹤涛路","文化广场","天通苑","高铁龙川北站"]]]) {
-  const restored = api.hydrateTransitNetwork(payload.snapshots.find(s=>s.id===snapshotId).network);
+// Historical multi-source regressions need immutable inputs. Current OGF may
+// correctly rename/remove a sample or replace several station points with one.
+const stationFixture = JSON.parse(await readFile(new URL("./fixtures/transit-display-station-regression.json",import.meta.url),"utf8"));
+assert.equal(stationFixture.schema,"huayu-transit-display-station-regression-v1");
+assert.equal(stationFixture.cases.length,2);
+assert.equal(stationFixture.cases.reduce((count,item)=>count+item.names.length,0),12);
+for (const {id:snapshotId,names,network:fixtureNetwork,elements} of stationFixture.cases) {
+  const restored = api.hydrateTransitNetwork(fixtureNetwork);
   const rawBefore = plain(restored);
-  const elements = relationPayload.snapshots.find(s=>s.id===snapshotId).elements;
   restored.displayRelations = elements.filter(e=>e.type==="relation");
   // The POI supplements can arrive before their formal route-member points.
   restored.displayStops = [...restored.displayStops].reverse();
@@ -338,6 +343,52 @@ for (const [snapshotId,names] of [["huaxia",["白旸","灿菊","君竹","环光�
     assert.ok(api.nearestPointOnTransitLines(station[0],ownLines)?.distance<0.01,`${name}: marker remains on its own line`);
   }
   assert.deepEqual(plain(restored.stops),rawBefore.stops,`${snapshotId}: navigation remains byte-for-byte unchanged`);
+}
+const liveStationChecks=[];
+for(const sample of stationFixture.cases){
+  const restored=api.hydrateTransitNetwork(payload.snapshots.find(s=>s.id===sample.id).network);
+  const elements=relationPayload.snapshots.find(s=>s.id===sample.id).elements;
+  restored.displayRelations=elements.filter(e=>e.type==="relation");
+  const groups=sample.names.map(name=>({name,sourceIds:sample.network.displayStops.filter(stop=>stop[5]===name&&stop[14]==="metro").map(stop=>String(stop[10]??stop[0]))}));
+  liveStationChecks.push(...assertCurrentStationGroups(api,restored,elements,groups,sample.id,payload.currentSourceVerification));
+}
+console.log(JSON.stringify({currentStationGroups:liveStationChecks}));
+
+// Execute renamed, single-source and removed inputs through the actual display
+// handler; malformed output must still block the candidate gate.
+{
+  const sample=stationFixture.cases[0],groupName=sample.names[0];
+  const sourceIds=sample.network.displayStops.filter(stop=>stop[5]===groupName&&stop[14]==="metro").map(stop=>String(stop[10]??stop[0]));
+  const groups=[{name:groupName,sourceIds}];
+  const directIds=new Set(sample.elements.flatMap(element=>(element.members||[]).filter(member=>member.type==="node").map(member=>String(member.ref))));
+  const make=single=>{
+    const value=api.hydrateTransitNetwork(sample.network);value.displayRelations=sample.elements;
+    const anchor=value.displayStops.find(stop=>sourceIds.includes(String(stop.sourceId??stop.id))&&directIds.has(String(stop.sourceId??stop.id)));
+    assert.ok(anchor,"fixture retains a formal station member");
+    for(const list of ["stops","displayStops"]){
+      value[list]=value[list].filter(stop=>!single||!sourceIds.includes(String(stop.sourceId??stop.id))||stop.id===anchor.id)
+        .map(stop=>sourceIds.includes(String(stop.sourceId??stop.id))?{...stop,name:"改名后的车站"}:stop);
+    }
+    return value;
+  };
+  const renamed=make(false),single=make(true);
+  assert.equal(assertCurrentStationGroups(api,renamed,sample.elements,groups,"renamed")[0].name,"改名后的车站");
+  assert.equal(assertCurrentStationGroups(api,single,sample.elements,groups,"single")[0].sources,1);
+  const realDisplay=api.getTransitDisplayNetwork(renamed),target=realDisplay.stops.find(stop=>stop.name==="改名后的车站");
+  for(const [message,change]of [
+    [/one marker/u,display=>({...display,stops:[...display.stops,target]})],
+    [/preserve every current source ID/u,display=>({...display,stops:display.stops.map(stop=>stop===target?{...stop,displaySourceIds:stop.displaySourceIds.slice(0,1)}:stop)})],
+    [/formal member anchors/u,display=>({...display,stops:display.stops.map(stop=>stop===target?{...stop,sourceId:999999999}:stop)})],
+    [/remains on its own line/u,display=>({...display,lines:[]})],
+  ])assert.throws(()=>assertCurrentStationGroups({...api,getTransitDisplayNetwork:()=>change(realDisplay)},renamed,sample.elements,groups,"broken"),message);
+  assert.throws(()=>assertCurrentStationGroups({...api,transitStationDetailRoutes:()=>[]},renamed,sample.elements,groups,"lost-service"),/retain every current formal line/u);
+  const removed=make(false);
+  for(const list of ["stops","displayStops"])removed[list]=removed[list].filter(stop=>!sourceIds.includes(String(stop.sourceId??stop.id)));
+  assert.throws(()=>assertCurrentStationGroups(api,removed,sample.elements,groups,"missing"),/official current-source evidence/u);
+  const proof={removed:sourceIds.map(id=>({type:"node",id:Number(id),reason:"deleted"})),officialChecks:sourceIds.map(id=>({type:"node",id:Number(id),status:410}))};
+  assert.equal(assertCurrentStationGroups(api,removed,sample.elements,groups,"removed",proof)[0].status,"officially-removed");
+  assert.throws(()=>assertCurrentStationGroups(api,removed,sample.elements,groups,"unproved",{...proof,officialChecks:[]}),/official current-source evidence/u);
+  console.log("Current station acceptance passed: rename, single source, proved removal, and fatal duplicate/missing-source/wrong-anchor/lost-service/off-line regressions.");
 }
 const originalWays = new Map(relationPayload.snapshots.find(s=>s.id==="huaxia").elements
   .filter(e=>e.type==="way").map(e=>[e.id,e]));

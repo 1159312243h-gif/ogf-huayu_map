@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {spawnSync} from "node:child_process";
-import {refreshCandidateProgram} from "./update-all-data.mjs";
+import {refreshCandidateProgram,transitAcceptanceFingerprint} from "./update-all-data.mjs";
 const root=await fs.mkdtemp(path.join(os.tmpdir(),"huayu-candidate-program-"));
 const source=path.join(root,"source"),candidate=path.join(root,"candidate");
 await fs.mkdir(source);await fs.mkdir(candidate);
@@ -31,3 +31,16 @@ const run=spawnSync(process.execPath,[fileURLToPath(new URL("./test-transit-disp
 assert.notEqual(run.status,0);
 assert.ok(run.stderr.includes(path.join(root,"missing-generation","app.js")),"candidate tests must reject the specified incomplete generation, never fall back to published data");
 console.log("Candidate gate passed: the actual display regression reads the requested candidate runtime and rejects an incomplete generation.");
+
+const acceptanceRoot=path.join(root,"acceptance");
+const acceptanceFiles=["scripts/test-transit-display.mjs","scripts/lib/transit-display-acceptance.mjs",
+  "scripts/fixtures/transit-display-station-regression.json"];
+for(const name of acceptanceFiles){const target=path.join(acceptanceRoot,name);await fs.mkdir(path.dirname(target),{recursive:true});await fs.writeFile(target,"initial "+name);}
+const baseline=await transitAcceptanceFingerprint(acceptanceRoot);
+assert.equal(await transitAcceptanceFingerprint(acceptanceRoot),baseline);
+for(const name of acceptanceFiles){await fs.appendFile(path.join(acceptanceRoot,name)," changed");
+  assert.notEqual(await transitAcceptanceFingerprint(acceptanceRoot),baseline,"changed acceptance inputs invalidate completed candidate gates: "+name);
+  await fs.writeFile(path.join(acceptanceRoot,name),"initial "+name);}
+await fs.unlink(path.join(acceptanceRoot,acceptanceFiles[2]));
+await assert.rejects(transitAcceptanceFingerprint(acceptanceRoot),{code:"ENOENT"},"missing historical fixture must fail, not skip the regression");
+console.log("Candidate acceptance fingerprint passed: test, live-source assertions and fixed historical fixture all invalidate stale completed steps; missing fixtures fail closed.");

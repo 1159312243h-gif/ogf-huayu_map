@@ -23,6 +23,16 @@ export const datasetNames = [
   "terrain-preload.json.gz",
 ];
 
+export async function transitAcceptanceFingerprint(projectRoot = root) {
+  const hash = createHash("sha256");
+  for (const name of ["scripts/test-transit-display.mjs", "scripts/lib/transit-display-acceptance.mjs",
+    "scripts/fixtures/transit-display-station-regression.json"]) {
+    hash.update(name);
+    hash.update(await fs.readFile(path.join(projectRoot, name)));
+  }
+  return hash.digest("hex");
+}
+
 function printHelp() {
   console.log(`华域地图统一数据更新
 
@@ -415,7 +425,7 @@ async function buildCandidate(runDirectory, stagedSite, resume = false) {
   }
   for (const name of ["app.js", "_worker.js"]) pipelineHash.update(await fs.readFile(path.join(stagedSite, name)));
   pipelineHash.update(await fs.readFile(fileURLToPath(import.meta.url)));
-  pipelineHash.update(await fs.readFile(path.join(root, "scripts", "test-transit-display.mjs")));
+  pipelineHash.update(await transitAcceptanceFingerprint());
   pipelineHash.update(await fs.readFile(path.join(stagedSite, "app.js")));
   pipelineHash.update(await fs.readFile(path.join(stagedSite, "_worker.js")));
   const pipelineFingerprint = pipelineHash.digest("hex");
