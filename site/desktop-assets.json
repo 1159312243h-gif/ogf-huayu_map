@@ -138,12 +138,12 @@
     },
     {
       "path": "brand-catalog.json",
-      "bytes": 7812112,
-      "sha256": "117b269afc6fcac12926d704aec4d5814e68beee781f4116d431656e44c83a0a",
+      "bytes": 7811916,
+      "sha256": "89958eb060c2f31253c54ab3b4d8340ea830d5dcbc8100ff509fbd6ba7999d1d",
       "kind": "data",
-      "sourceTime": "2026-12-12T16:04:14Z",
-      "decodedBytes": 7812112,
-      "decodedSha256": "117b269afc6fcac12926d704aec4d5814e68beee781f4116d431656e44c83a0a"
+      "sourceTime": "2026-12-12T17:23:32Z",
+      "decodedBytes": 7811916,
+      "decodedSha256": "89958eb060c2f31253c54ab3b4d8340ea830d5dcbc8100ff509fbd6ba7999d1d"
     },
     {
       "path": "brand-data.js",
@@ -222,12 +222,12 @@
     },
     {
       "path": "brand-search-index.json",
-      "bytes": 3746790,
-      "sha256": "743bdebe85b3090e09d40df5b59101c8226a7d0c8e6ac152987ecf4437945eb4",
+      "bytes": 3746652,
+      "sha256": "ea2c1d8e83d34fb3de0fec214ea37e885c08f64ed75c462b8177842a97fa06e8",
       "kind": "data",
-      "sourceTime": "2026-12-12T16:04:14Z",
-      "decodedBytes": 3746790,
-      "decodedSha256": "743bdebe85b3090e09d40df5b59101c8226a7d0c8e6ac152987ecf4437945eb4"
+      "sourceTime": "2026-12-12T17:23:32Z",
+      "decodedBytes": 3746652,
+      "decodedSha256": "ea2c1d8e83d34fb3de0fec214ea37e885c08f64ed75c462b8177842a97fa06e8"
     },
     {
       "path": "bridge-models.js",
@@ -291,12 +291,12 @@
     },
     {
       "path": "huaxia-admin-catalog.json",
-      "bytes": 396946,
-      "sha256": "7effdcdd892624651e40cb43092f4c6186ab092d09ad623564e8db03fea2f3d3",
+      "bytes": 396945,
+      "sha256": "32969a09c90ee83cd463a039cc606962dd4e947dc088890c3fd0fe22c161cf47",
       "kind": "data",
-      "sourceTime": "2026-12-12T16:04:14Z",
-      "decodedBytes": 396946,
-      "decodedSha256": "7effdcdd892624651e40cb43092f4c6186ab092d09ad623564e8db03fea2f3d3"
+      "sourceTime": "2026-12-12T17:26:07Z",
+      "decodedBytes": 396945,
+      "decodedSha256": "32969a09c90ee83cd463a039cc606962dd4e947dc088890c3fd0fe22c161cf47"
     },
     {
       "path": "huayu-basemap-sample.png",
