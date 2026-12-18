@@ -27,7 +27,6 @@ jobs:
     timeout-minutes: 300
     env:
       OGF_SNAPSHOT_URL: ${{ inputs.snapshot_url }}
-      HX_STAGE: ${{ runner.temp }}/huaxia-national
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -48,6 +47,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          HX_STAGE="$RUNNER_TEMP/huaxia-national"
           mkdir -p "$HX_STAGE"
           if [[ -z "$OGF_SNAPSHOT_URL" ]]; then
             curl --fail --location --proto '=https' --proto-redir '=https' --retry 2 --max-time 120 \
@@ -63,7 +63,7 @@ jobs:
           filename="$(basename "$OGF_SNAPSHOT_URL")"
           curl --fail --location --proto '=https' --proto-redir '=https' --retry 2 --retry-delay 20 --max-time 7200 \
             -o "$HX_STAGE/$filename" "$OGF_SNAPSHOT_URL"
-          printf 'HX_PBF=%s\n' "$HX_STAGE/$filename" >> "$GITHUB_ENV"
+          printf 'HX_STAGE=%s\nHX_PBF=%s\n' "$HX_STAGE" "$HX_STAGE/$filename" >> "$GITHUB_ENV"
       - name: Extract Huaxia and verify the nationwide catalogue
         shell: bash
         run: |
