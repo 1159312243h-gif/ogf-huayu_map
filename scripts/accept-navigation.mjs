@@ -43,7 +43,7 @@ for(const area of current.regionCoverage){
         for(const id of [a,b]){
           const [lat,lng]=packet.nodes[id];
           if(lng<w||lng>e||lat<s||lat>n||huaxiaTile(lat,lng,14).join("/")!==packet.tiles[0].id)continue;
-          if(!samples.length||core.distanceMeters(samples[0],{lat,lng})>180)samples.push({lat,lng});
+          if(!samples.length||core.distanceMeters({lat:samples[0].lat,lon:samples[0].lng},{lat,lon:lng})>180)samples.push({lat,lng});
           if(samples.length>=20)break;
         }
         if(samples.length>=20)break;
