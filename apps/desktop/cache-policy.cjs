@@ -1,7 +1,7 @@
 (function(root){
  "use strict";
- const data=new Set(["transit-preload.json","transit-relations.json","station-access.json","airports.json","railway-routing.json","railway-connections.json","terrain-preload.json.gz","terrain-preload-manifest.json","brand-catalog.json","brand-search-index.json","huaxia-admin-catalog.json","brand-logos.json","app-releases.json"]);
- function dataFile(name){return data.has(name)||/^(terrain-preload-chunks|terrain-render-cache)\/[a-z0-9-]+\.json\.gz$/.test(name);}
+ const data=new Set(["transit-preload.json","transit-relations.json","station-access.json","airports.json","railway-routing.json","railway-connections.json","terrain-preload.json.gz","terrain-preload-manifest.json","brand-catalog.json","brand-search-index.json","huaxia-admin-catalog.json","navigation-pilot.json","navigation-index.json","brand-logos.json","app-releases.json"]);
+ function dataFile(name){return data.has(name)||/^navigation\/(?:roads|transit)-[a-z0-9-]+\.json$/.test(name)||/^(terrain-preload-chunks|terrain-render-cache)\/[a-z0-9-]+\.json\.gz$/.test(name);}
  function publicFile(name){return typeof name==="string"&&name.length<240&&!name.startsWith("/")&&!name.includes("\\")&&!name.includes("%")&&!name.split("/").some(p=>!p||p==="."||p===".."||p.startsWith(".")||p.startsWith("_")||/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:[.]|$)/i.test(p))&&/^[a-zA-Z0-9_./-]+$/.test(name)&&!/([-/]server|\.env|\.sql|\.toml)/.test(name)&&name!=="package.json"&&name!=="updater-jwks.json"&&name!=="desktop-assets.json"&&/\.(?:html|js|css|json|gz|svg|png|webp|jpg|glb|txt|md|webmanifest)$/.test(name);}
  function manifest(m){
   if(m?.schema!=="huayu-desktop-assets-v1"||m.runtime!==1||!/^\d+\.\d+\.\d+$/.test(m.version)||!Array.isArray(m.files)||m.files.length<2||m.files.length>512||!/^[a-f0-9]{64}$/.test(m.revision))throw Error("程序资源清单不兼容");

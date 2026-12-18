@@ -2,7 +2,7 @@
   "schema": "huayu-desktop-assets-v1",
   "runtime": 1,
   "version": "9.0.3",
-  "revision": "40ef1990e95cc593acbeeb3ed89afbec64761b80206c9ab13131473c65278f52",
+  "revision": "6d0b8a032bb7e407c8c7c13ab9c7b159f27bc2fc3dd5bcef88dffb60e18b0201",
   "files": [
     {
       "path": "BUILDING_MODEL_VERSION.md",
@@ -30,8 +30,8 @@
     },
     {
       "path": "admin-catalog.js",
-      "bytes": 6674,
-      "sha256": "432aa396a0f2ee3d12d8a22d6c0724ea6945d127842f9b6fa07c7b3245fdec26",
+      "bytes": 6751,
+      "sha256": "aa2222c2b72b4436a2e3d97be2f5889adac7033490890c345b7ec7d4aca3d2f6",
       "kind": "code"
     },
     {
@@ -51,14 +51,14 @@
     },
     {
       "path": "app-cache-policy.js",
-      "bytes": 2477,
-      "sha256": "e2002ddbd6b2450987d969d198db324d3e0a6f6b6274fd302a2be21dbf804830",
+      "bytes": 2588,
+      "sha256": "de9ba72bbfa6f74a5320e55fe1d0f1a986884a0bae59992e610cb4fc11a3b441",
       "kind": "code"
     },
     {
       "path": "app-cache-version.js",
       "bytes": 93,
-      "sha256": "abf1afa37110d826e8e6c350d31d278e482f9cfe8f7b6214d18108a02238917c",
+      "sha256": "1235fb257cacbcaa88e3a0d9a708413500644445298df8c9c056a67902cbf1c4",
       "kind": "code"
     },
     {
@@ -114,8 +114,8 @@
     },
     {
       "path": "app.js",
-      "bytes": 1903235,
-      "sha256": "e87740dc57ae5c1d55254ee776bf0b25d396596ac9cb333f70248f7d690c09d5",
+      "bytes": 1993090,
+      "sha256": "bc2c2c48d96b499ad2113cfca91fe19efd44c1555f00b2cc7cddf7619e7d97f1",
       "kind": "code"
     },
     {
@@ -330,8 +330,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 229354,
-      "sha256": "45225492cc67a1459a437637069279cbf326fc2be4c69e7a041220e66fd75e61",
+      "bytes": 233358,
+      "sha256": "0cf9f184419b594cf0cdfccb78a5520fa347ed70dd5e8d88ed3965f70bce37ec",
       "kind": "code"
     },
     {
@@ -366,8 +366,8 @@
     },
     {
       "path": "map-agent-contract.js",
-      "bytes": 15049,
-      "sha256": "10b0d6812e4bf0e6559e0decafca93a740a3eccefb9002f881bf22e22cc041a2",
+      "bytes": 15282,
+      "sha256": "6cf1b1338feb19964117ac4e22f9a2618b47bc10488c66c8888a8b1c58b089fd",
       "kind": "code"
     },
     {
@@ -378,8 +378,8 @@
     },
     {
       "path": "map-agent-tools.js",
-      "bytes": 13592,
-      "sha256": "0a2b38ee3cfd30067bd90f8b156d121a6706546b663a348fe3e3b8b1a63b86ce",
+      "bytes": 13703,
+      "sha256": "a5e888a6fb65192d29211d1945df37cb5be94da9fe856a809a3dc5f3af2a6b7d",
       "kind": "code"
     },
     {
@@ -527,6 +527,159 @@
       "kind": "code"
     },
     {
+      "path": "navigation-index.json",
+      "bytes": 4491,
+      "sha256": "a6b99d300bcfdafe64677f2cbf5800bb57bc8fb9d0df41214129d558bbfdc1c4",
+      "kind": "data",
+      "sourceTime": null,
+      "decodedBytes": 4491,
+      "decodedSha256": "a6b99d300bcfdafe64677f2cbf5800bb57bc8fb9d0df41214129d558bbfdc1c4"
+    },
+    {
+      "path": "navigation-pilot.json",
+      "bytes": 2493516,
+      "sha256": "86af348557d1db67ccd6b52afbb33b734c42e78e31e251d002de1d133cdd83dd",
+      "kind": "data",
+      "sourceTime": "2026-12-16T14:29:18.000Z",
+      "decodedBytes": 2493516,
+      "decodedSha256": "86af348557d1db67ccd6b52afbb33b734c42e78e31e251d002de1d133cdd83dd"
+    },
+    {
+      "path": "navigation/roads-14658-7062-fce1c97d9cff1f1d.json",
+      "bytes": 273956,
+      "sha256": "fce1c97d9cff1f1d73b9d8900b78d6ee858b0a736a40ffc01990e1f1b65b31fb",
+      "kind": "data",
+      "sourceTime": "2026-12-16T14:29:18.000Z",
+      "decodedBytes": 273956,
+      "decodedSha256": "fce1c97d9cff1f1d73b9d8900b78d6ee858b0a736a40ffc01990e1f1b65b31fb"
+    },
+    {
+      "path": "navigation/roads-14659-7059-f42c3b8a6d53b6f9.json",
+      "bytes": 350752,
+      "sha256": "f42c3b8a6d53b6f9f779eb391d99462530950294638ca275d40a363c0608f677",
+      "kind": "data",
+      "sourceTime": "2026-12-16T15:16:11.000Z",
+      "decodedBytes": 350752,
+      "decodedSha256": "f42c3b8a6d53b6f9f779eb391d99462530950294638ca275d40a363c0608f677"
+    },
+    {
+      "path": "navigation/roads-14660-7059-ed4808b43033d0a0.json",
+      "bytes": 491015,
+      "sha256": "ed4808b43033d0a037286dcada52e725b21387e577125df443bb4994a581512d",
+      "kind": "data",
+      "sourceTime": "2026-12-17T12:32:04.000Z",
+      "decodedBytes": 491015,
+      "decodedSha256": "ed4808b43033d0a037286dcada52e725b21387e577125df443bb4994a581512d"
+    },
+    {
+      "path": "navigation/roads-14660-7061-eeffb46d10922b86.json",
+      "bytes": 613534,
+      "sha256": "eeffb46d10922b862ab17dc403bec9d5120f19f6fde9c14e7d247d5dcf25019c",
+      "kind": "data",
+      "sourceTime": "2026-12-17T12:32:04.000Z",
+      "decodedBytes": 613534,
+      "decodedSha256": "eeffb46d10922b862ab17dc403bec9d5120f19f6fde9c14e7d247d5dcf25019c"
+    },
+    {
+      "path": "navigation/roads-14660-7062-7a2f3141f61bd392.json",
+      "bytes": 971466,
+      "sha256": "7a2f3141f61bd3921e3c1911bfcd56a0e45357687043be9545f99ebe7e2359a8",
+      "kind": "data",
+      "sourceTime": "2026-12-17T12:32:04.000Z",
+      "decodedBytes": 971466,
+      "decodedSha256": "7a2f3141f61bd3921e3c1911bfcd56a0e45357687043be9545f99ebe7e2359a8"
+    },
+    {
+      "path": "navigation/roads-14942-7620-bb037033c98b8d18.json",
+      "bytes": 76893,
+      "sha256": "bb037033c98b8d18b9fea8579cbf6365f2c378b1dc1a3c37f669f4c1d48a4e62",
+      "kind": "data",
+      "sourceTime": "2026-12-17T14:18:23.000Z",
+      "decodedBytes": 76893,
+      "decodedSha256": "bb037033c98b8d18b9fea8579cbf6365f2c378b1dc1a3c37f669f4c1d48a4e62"
+    },
+    {
+      "path": "navigation/roads-14944-7616-527cf6dcc81701db.json",
+      "bytes": 165756,
+      "sha256": "527cf6dcc81701db047886ef45159f45569a25cd2f8ac39da9ca9a2ece96fd55",
+      "kind": "data",
+      "sourceTime": "2026-12-17T14:21:22.000Z",
+      "decodedBytes": 165756,
+      "decodedSha256": "527cf6dcc81701db047886ef45159f45569a25cd2f8ac39da9ca9a2ece96fd55"
+    },
+    {
+      "path": "navigation/roads-14947-7618-452a0144884bdc23.json",
+      "bytes": 277690,
+      "sha256": "452a0144884bdc23fbc20a5e394b7cd3f6574b32dff1ba56debcfe9f82cbf939",
+      "kind": "data",
+      "sourceTime": "2026-12-17T14:21:22.000Z",
+      "decodedBytes": 277690,
+      "decodedSha256": "452a0144884bdc23fbc20a5e394b7cd3f6574b32dff1ba56debcfe9f82cbf939"
+    },
+    {
+      "path": "navigation/roads-14949-7618-788da05b5e31dec4.json",
+      "bytes": 94372,
+      "sha256": "788da05b5e31dec49c58f8035e24500e398b6985d3b8222bdb06a12579e5ee96",
+      "kind": "data",
+      "sourceTime": "2026-12-17T14:58:44.000Z",
+      "decodedBytes": 94372,
+      "decodedSha256": "788da05b5e31dec49c58f8035e24500e398b6985d3b8222bdb06a12579e5ee96"
+    },
+    {
+      "path": "navigation/roads-14950-7618-ff5561875646e943.json",
+      "bytes": 14878,
+      "sha256": "ff5561875646e943f93dcb994dd57f626b347c7ce1fb517e4127092f393451a3",
+      "kind": "data",
+      "sourceTime": "2026-12-17T14:58:44.000Z",
+      "decodedBytes": 14878,
+      "decodedSha256": "ff5561875646e943f93dcb994dd57f626b347c7ce1fb517e4127092f393451a3"
+    },
+    {
+      "path": "navigation/roads-14952-7617-51a07652c1190ad7.json",
+      "bytes": 27976,
+      "sha256": "51a07652c1190ad7a3e5754660ff80a3cf5d5ed6a794875920b89878f2c7b1b5",
+      "kind": "data",
+      "sourceTime": "2026-12-17T14:58:44.000Z",
+      "decodedBytes": 27976,
+      "decodedSha256": "51a07652c1190ad7a3e5754660ff80a3cf5d5ed6a794875920b89878f2c7b1b5"
+    },
+    {
+      "path": "navigation/roads-14953-7617-46073091a8ea6fd4.json",
+      "bytes": 29156,
+      "sha256": "46073091a8ea6fd4ee6b502d29e4d69b515a73c90a2a46ea15da30076f78b234",
+      "kind": "data",
+      "sourceTime": "2026-12-17T15:04:59.000Z",
+      "decodedBytes": 29156,
+      "decodedSha256": "46073091a8ea6fd4ee6b502d29e4d69b515a73c90a2a46ea15da30076f78b234"
+    },
+    {
+      "path": "navigation/roads-14954-7617-22304bb11ee812ac.json",
+      "bytes": 77697,
+      "sha256": "22304bb11ee812ace48daa38de43782132d93db4072d188f87fafffd7e9e6593",
+      "kind": "data",
+      "sourceTime": "2026-12-17T14:58:44.000Z",
+      "decodedBytes": 77697,
+      "decodedSha256": "22304bb11ee812ace48daa38de43782132d93db4072d188f87fafffd7e9e6593"
+    },
+    {
+      "path": "navigation/roads-14955-7617-f86c2a65ad029851.json",
+      "bytes": 74895,
+      "sha256": "f86c2a65ad029851a9cffc6b022d250ee346a31872c0f34d495629dc338395bb",
+      "kind": "data",
+      "sourceTime": "2026-12-17T14:58:44.000Z",
+      "decodedBytes": 74895,
+      "decodedSha256": "f86c2a65ad029851a9cffc6b022d250ee346a31872c0f34d495629dc338395bb"
+    },
+    {
+      "path": "navigation/roads-15153-7518-c5a28971490ed379.json",
+      "bytes": 277263,
+      "sha256": "c5a28971490ed37934742b6d73a15b1bebd4f805c44bfadf4f93eb43958bc3c8",
+      "kind": "data",
+      "sourceTime": "2026-12-17T14:21:22.000Z",
+      "decodedBytes": 277263,
+      "decodedSha256": "c5a28971490ed37934742b6d73a15b1bebd4f805c44bfadf4f93eb43958bc3c8"
+    },
+    {
       "path": "overlay-bounds.js",
       "bytes": 11083,
       "sha256": "18dc69a90581e561dd10f965918f6524cb97ecd071a8e46dbfdae847b1a6e0a8",
@@ -609,8 +762,8 @@
     },
     {
       "path": "styles.css",
-      "bytes": 107742,
-      "sha256": "a6540ca5ce962881c023312fb79bd141687a0a906fa606a2c728ae82606ed708",
+      "bytes": 108131,
+      "sha256": "74c5e8cce96dac8bfac4857a88fbebfe8b12fb51fa994ddfdf6b1d44bbd7f952",
       "kind": "code"
     },
     {

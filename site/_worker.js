@@ -1,3 +1,4 @@
+import {serveHuaxiaNavigation} from "./huaxia-navigation-server.js";
   function trafficRegionQueries(ids,b) {
     const LIMITS={regions:4};
     if(!Array.isArray(ids)||!ids.length||ids.length>LIMITS.regions||ids.some(id=>!Number.isSafeInteger(id)||id<=0)
@@ -3704,6 +3705,7 @@ export default {
     if (url.pathname === "/api/traffic-region") return fetchTrafficRegion(request, context);
     const personalResponse = await handlePersonalApi(request, environment);
     if (personalResponse) return personalResponse;
+    if (url.pathname.startsWith("/api/huaxia-navigation/")) return serveHuaxiaNavigation(request,environment);
     if (url.pathname === "/api/administrative") return administrativeQueries.handle(request);
     if (url.pathname === "/api/features") return fetchFeatureData(request);
     if (url.pathname === "/api/coastline") return fetchCoastline(request);

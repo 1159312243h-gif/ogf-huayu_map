@@ -33,11 +33,11 @@
         return {query,items:results.slice(0,8).map(refFor),limit:8,complete:false,source:"OpenGeofiction 地名及设施索引"};
       },
       locate_place:async({ref},ctx)=>{guard(ctx);const selected=await atlas.selectAgentPlace(resolve(ref),{signal:ctx.signal});guard(ctx);if(selected===false)throw Error("地点定位已被新的选择取代");return {status:"located",handoff:true,message:"已定位并打开物体详情。"};},
-      prepare_navigation:async({originRef,destinationRef,mode,departureAt},ctx)=>{
+      prepare_navigation:async({originRef,destinationRef,mode,departureAt,transitMode,includeUrbanRail,sort},ctx)=>{
         const origin=resolve(originRef),destination=resolve(destinationRef);guard(ctx);
         if(departureAt&&(!/^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:\d{2})$/u.test(departureAt)||!Number.isFinite(Date.parse(departureAt))))throw Error("出发时间须为含时区的 ISO 时间");
-        atlas.prepareAgentNavigation(origin,destination,mode,{departureAt});
-        return {status:"draft",handoff:true,message:"导航起终点已填好，请在导航页开始规划；尚未计算路线。"};
+        const transit = atlas.prepareAgentNavigation(origin,destination,mode,{departureAt,transitMode,includeUrbanRail,sort});
+        return {status:"draft",handoff:true,...(transit ? {transit} : {}),message:"导航表单已填好，请在导航页开始规划；尚未计算路线。"};
       },
       search_shared_info:async({query},ctx)=>{
         const data=await json("/api/feature-info/search?q="+encodeURIComponent(query),ctx);

@@ -134,6 +134,15 @@
 /airports.json
   Cache-Control: public, max-age=300, must-revalidate
 
+/navigation-index.json
+  Cache-Control: public, max-age=0, must-revalidate
+
+/navigation/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/navigation-pilot.json
+  Cache-Control: public, max-age=0, must-revalidate
+
 /station-access.json
   Cache-Control: public, max-age=300, must-revalidate
 

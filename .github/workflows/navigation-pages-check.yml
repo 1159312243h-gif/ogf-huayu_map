@@ -1,0 +1,32 @@
+name: Check navigation on Pages
+on:
+  push:
+    branches: [codex/navigation-pages-release]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/check-navigation-pages.mjs
+      - run: npm run verify
+      - run: npm run test:data-update
+      - run: npm run data:update:check
+      - run: npm run check:data
+      - uses: cloudflare/wrangler-action@v3
+        id: preview
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy site --project-name=ogf-atlas --branch=navigation-preview --no-bundle --commit-dirty=true
+      - name: Read back four regions through deployed Worker
+        env:
+          PREVIEW: ${{ steps.preview.outputs.deployment-url }}
+        run: |
+          test -n "$PREVIEW"
+          node scripts/check-navigation-pages.mjs "$PREVIEW"

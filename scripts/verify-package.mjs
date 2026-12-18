@@ -1559,6 +1559,18 @@ assert.equal(pavilionTagsTest.status, 0, `亭子明确标签与普通建筑分�
 const buildingColorsTest = await runCheck([path.join(root, "scripts", "test-building-colors.mjs")]);
 assert.equal(buildingColorsTest.status, 0, `建筑颜色标签与模型保留回归失败：${buildingColorsTest.stderr}`);
 const transitDisplayTest = await runCheck([path.join(root, "scripts", "test-transit-display.mjs")]);
+const groundNavigationTest = await runCheck([path.join(root, "scripts", "test-ground-navigation.mjs")]);
+assert.equal(groundNavigationTest.status, 0, "地面道路与接驳连续性回归失败");
+const navigationPilotTest = await runCheck([path.join(root, "scripts", "test-navigation-pilot.mjs")]);
+assert.equal(navigationPilotTest.status, 0, "预构建导航索引与批量接驳回归失败");
+const navigationRegionsTest = await runCheck([path.join(root, "scripts", "test-navigation-regions.mjs")]);
+assert.equal(navigationRegionsTest.status, 0, "跨地区道路分片回归失败");
+const navigationDataSourcesTest = await runCheck([path.join(root, "scripts", "test-navigation-data-sources.mjs")]);
+assert.equal(navigationDataSourcesTest.status, 0, "道路补查、公交独立更新与备份导入回归失败");
+const huaxiaNavigationTest = await runCheck([path.join(root, "scripts", "test-huaxia-navigation.mjs")]);
+assert.equal(huaxiaNavigationTest.status, 0, "华夏全国导航分区与数据验收回归失败");
+const transitRoutingTest = await runCheck([path.join(root, "scripts", "test-public-transit-routing.mjs")]);
+assert.equal(transitRoutingTest.status, 0, `公共交通候选、筛选与排序回归失败：${transitRoutingTest.stderr}`);
 const viewPerformanceTest = await runCheck([path.join(root, "scripts", "test-view-performance.mjs")]);
 assert.equal(viewPerformanceTest.status,0,`交通／地形性能等价回归失败：${viewPerformanceTest.stderr}`);
 assert.equal(transitDisplayTest.status, 0, `铁路站显示去重与交通缓存回归失败：${transitDisplayTest.stderr || transitDisplayTest.stdout}`);

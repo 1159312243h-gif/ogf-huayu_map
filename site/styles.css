@@ -1431,10 +1431,20 @@ select:focus-visible {
   border-bottom-color: #0e7c74;
 }
 
+.public-transit-options {
+  display: grid;
+  gap: 5px;
+  margin-top: 10px;
+}
+
+.public-transit-modes,
 .multimodal-options {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 5px;
+}
+
+.multimodal-options {
   margin-top: 10px;
 }
 
@@ -3903,39 +3913,26 @@ button.popup-route:focus-visible .popup-route-arrow {
   box-shadow: var(--shadow);
 }
 
-.map-status {
-  position: absolute;
-  z-index: 620;
-  bottom: 26px;
-  left: 88px;
-  min-height: 30px;
-  display: flex;
+#map .leaflet-bottom.leaflet-right {
+  left: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 7px;
-  padding: 5px 10px;
-  color: #465156;
-  background: rgba(255, 255, 255, 0.94);
-  border-radius: 4px;
-  box-shadow: var(--shadow);
-  font-size: 11px;
-}
-
-.status-dot {
-  width: 7px;
-  height: 7px;
-  background: var(--teal);
-  border-radius: 50%;
+  gap: 8px;
 }
 
 .map-coordinates.leaflet-control {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
   width: 304px;
-  max-width: calc(100vw - 20px);
+  max-width: calc(100% - 10px);
   height: 30px;
   display: grid;
   grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
   gap: 8px;
-  margin: 0 10px 8px 0;
+  margin: 0 10px 0 0;
   padding: 5px 8px;
   color: #465156;
   background: rgba(255, 255, 255, 0.94);
@@ -3962,12 +3959,6 @@ button.popup-route:focus-visible .popup-route-arrow {
 .coordinate-value {
   color: #283236;
   font-variant-numeric: tabular-nums;
-}
-
-.status-separator {
-  width: 1px;
-  height: 13px;
-  background: var(--line);
 }
 
 .map-tool + .map-tool {
@@ -4034,6 +4025,12 @@ button.popup-route:focus-visible .popup-route-arrow {
   border-radius: 0 0 4px 4px !important;
 }
 
+#map .leaflet-control-attribution {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  justify-self: end;
+}
+
 .leaflet-control-attribution {
   padding: 4px 7px !important;
   color: #4f595e;
@@ -4041,9 +4038,10 @@ button.popup-route:focus-visible .popup-route-arrow {
   font-size: 10px !important;
 }
 
-.leaflet-control-scale {
-  margin-bottom: 68px !important;
-  margin-left: 88px !important;
+#map .leaflet-control-scale {
+  grid-column: 1;
+  grid-row: 1;
+  margin-left: 88px;
 }
 
 .leaflet-control-scale-line {
@@ -4272,25 +4270,28 @@ button.popup-route:focus-visible .popup-route-arrow {
     max-width: calc(100% - 92px);
   }
 
-  .map-status {
-    display: none;
-  }
-
   .leaflet-control-zoom {
     margin-top: 108px !important;
     margin-right: 10px !important;
   }
 
+  #map .leaflet-bottom.leaflet-right {
+    bottom: calc(64px + var(--app-safe-bottom, 0px));
+  }
+
   .leaflet-control-attribution {
-    margin-bottom: 64px !important;
     max-width: calc(100% - 16px);
     white-space: normal;
     line-height: 1.25;
   }
 
-  .leaflet-control-scale {
-    margin-bottom: 72px !important;
-    margin-left: 10px !important;
+  #map .leaflet-control-scale {
+    margin-left: max(10px, var(--app-safe-left, 0px));
+  }
+
+  .map-coordinates.leaflet-control {
+    margin-right: max(10px, var(--app-safe-right, 0px));
+    max-width: calc(100% - max(10px, var(--app-safe-right, 0px)));
   }
 
   .toast {
@@ -4299,6 +4300,20 @@ button.popup-route:focus-visible .popup-route-arrow {
 }
 
 @media (max-width: 390px) {
+  .map-coordinates.leaflet-control {
+    grid-template-columns: 2em repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    padding: 3px 5px;
+    font-size: 10px;
+  }
+
+  .coordinate-field {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    line-height: 12px;
+  }
+
   .search-form input {
     padding-left: 12px;
     font-size: 14px;

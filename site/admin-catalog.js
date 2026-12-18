@@ -59,7 +59,8 @@
     accept(value){
       validate(value);
       if(Date.parse(value.readAt)>this.now()+60000)throw Error("清单读取时间无效");
-      if(this.current&&Date.parse(value.readAt)<Date.parse(this.current.readAt))return this.current;
+      if(this.current&&(Date.parse(value.readAt)<Date.parse(this.current.readAt)
+        ||Date.parse(value.sourceTime)<Date.parse(this.current.sourceTime)))return this.current;
       if(this.current&&value.total<this.current.total*.6)throw Error("行政区数量异常缩减，保留完整旧清单");
       this.current=value;
       try{const text=JSON.stringify(value);if(text.length<=2*1024*1024)this.storage?.setItem(KEY,text);}catch{}
