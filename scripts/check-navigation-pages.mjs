@@ -5,7 +5,7 @@ import {huaxiaTile} from "./build-huaxia-navigation.mjs";
 const origin=process.argv[2];
 async function get(key){
   const req=new Request((origin||"https://local.example")+"/api/huaxia-navigation/"+key);
-  const response=origin?await fetch(req):await serveHuaxiaNavigation(req,{});
+  const response=origin?await fetch(req):await serveHuaxiaNavigation(req,{ASSETS:{fetch}});
   assert.equal(response.status,200,key);
   return response.json();
 }

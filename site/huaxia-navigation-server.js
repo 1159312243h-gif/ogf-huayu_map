@@ -15,6 +15,7 @@ export async function serveHuaxiaNavigation(request,environment) {
     if(Number(match[3])>=limit||Number(match[4])>=limit)return new Response("Navigation tile not found",{status:404});
   }
   const bucket=environment.HUAXIA_NAVIGATION;
+  if(!bucket&&!environment.ASSETS)return new Response('Navigation storage unavailable',{status:404});
 
   try{
     const object=bucket ? await bucket.get(name) : await readPagesObject(name,match);
