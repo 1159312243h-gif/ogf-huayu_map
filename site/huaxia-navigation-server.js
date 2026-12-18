@@ -18,7 +18,7 @@ export async function serveHuaxiaNavigation(request,environment) {
   if(!bucket&&!environment.ASSETS)return new Response('Navigation storage unavailable',{status:404});
 
   try{
-    const object=bucket ? await bucket.get(name) : await readPagesObject(name,match);
+    const object=bucket ? await bucket.get(name) : await readPagesObject(name,match,request,environment.ASSETS);
     if(!object||object.size>MAX_BYTES)return new Response("Navigation asset not found",{status:404});
     const headers=new Headers({
       "Content-Type":"application/json; charset=utf-8",
@@ -36,15 +36,15 @@ export async function serveHuaxiaNavigation(request,environment) {
   }
 }
 
-// This deployment contains only the checked navigation dataset.
-const pagesOrigin="https://97f87db0.ogf-atlas.pages.dev";
 const pagesGeneration="hx-20261217000011-07eb7277cdf10b4a";
 const directoryCache=new Map();
 
-async function readPagesObject(name,match){
+async function readPagesObject(name,match,request,assets){
+  const pagesOrigin=new URL(request.url).origin+"/navigation-data";
+  const get=(url,options)=>assets.fetch(new Request(url,options));
   const base=pagesOrigin+"/"+pagesGeneration+"/";
   if(name==="current.json"){
-    const response=await fetch(pagesOrigin+"/current.json",{redirect:"error"});
+    const response=await get(pagesOrigin+"/current.json",{redirect:"error"});
     if(!response.ok)throw Error("Missing navigation metadata");
     const current=await response.json();
     if(current.generation!==pagesGeneration)throw Error("Unexpected navigation generation");
@@ -57,7 +57,7 @@ async function readPagesObject(name,match){
   const key=(Number(x)>>shift)+"-"+(Number(y)>>shift);
   let directory=directoryCache.get(key);
   if(!directory){
-    const response=await fetch(base+key+".json",{redirect:"error"});
+    const response=await get(base+key+".json",{redirect:"error"});
     if(response.status===404)return null;
     if(!response.ok)throw Error("Directory read failed");
     directory=await response.json();
@@ -68,7 +68,7 @@ async function readPagesObject(name,match){
   const [file,start,length,hash]=directory[name];
   if(![file,start,length].every(n=>Number.isSafeInteger(n)&&n>=0)||!length||length>24*1024*1024)
     throw Error("Invalid packed tile");
-  const response=await fetch(base+file+".bin",{redirect:"error",headers:{Range:"bytes="+start+"-"+(start+length-1)}});
+  const response=await get(base+file+".bin",{redirect:"error",headers:{Range:"bytes="+start+"-"+(start+length-1)}});
   if(!response.ok)throw Error("Pack read failed");
   const bytes=new Uint8Array(await response.arrayBuffer());
   const compressed=response.status===206?bytes:bytes.subarray(start,start+length);

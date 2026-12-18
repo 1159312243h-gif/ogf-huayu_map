@@ -225,6 +225,9 @@ jobs:
           npm run test:data-update
           npm run data:update:check
           npm run check:data
+      - name: Attach verified navigation packs to the Pages deployment
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        run: node scripts/stage-navigation-pages.mjs
       - uses: cloudflare/wrangler-action@v3
         if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
         with:

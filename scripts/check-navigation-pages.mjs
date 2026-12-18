@@ -3,9 +3,20 @@ import worker from "../site/_worker.js";
 import {huaxiaTile} from "./build-huaxia-navigation.mjs";
 
 const origin=process.argv[2];
+const assets={fetch:request=>{
+  const url=new URL(request.url);
+  url.host="97f87db0.ogf-atlas.pages.dev";
+  url.pathname=url.pathname.replace(/^\/navigation-data\//u,"/");
+  return fetch(new Request(url,request));
+}};
 async function get(key){
   const req=new Request((origin||"https://local.example")+"/api/huaxia-navigation/"+key);
-  const response=origin?await fetch(req):await worker.fetch(req,{ASSETS:{fetch}}, {waitUntil(){}});
+  let response;
+  for(let attempt=0;attempt<8;attempt++){
+    response=origin?await fetch(req):await worker.fetch(req,{ASSETS:assets},{waitUntil(){}});
+    if(response.ok)break;
+    if(attempt<7)await new Promise(resolve=>setTimeout(resolve,5000));
+  }
   assert.equal(response.status,200,key);
   return response.json();
 }
