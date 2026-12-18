@@ -159,7 +159,6 @@
           </div>
         </form>
         <div class="map-chips" aria-label="地图功能">
-          <button class="map-chip is-active" type="button" data-action="home"><i data-lucide="landmark" aria-hidden="true"></i>上京都</button>
           <button class="map-chip" type="button" data-action="search"><i data-lucide="search" aria-hidden="true"></i>地名搜索</button>
           <button class="map-chip" type="button" data-action="directions"><i data-lucide="route" aria-hidden="true"></i>道路导航</button>
           <button class="map-chip" type="button" data-action="transit"><i data-lucide="train-front" aria-hidden="true"></i>公共交通</button>
@@ -773,16 +772,37 @@
               <button class="mode-button is-active" type="button" data-mode="driving" aria-pressed="true"><i data-lucide="car-front" aria-hidden="true"></i>驾车</button>
               <button class="mode-button" type="button" data-mode="walking" aria-pressed="false"><i data-lucide="person-standing" aria-hidden="true"></i>步行</button>
               <button class="mode-button" type="button" data-mode="cycling" aria-pressed="false"><i data-lucide="bike" aria-hidden="true"></i>骑行</button>
-              <button class="mode-button" type="button" data-mode="transit" aria-pressed="false"><i data-lucide="bus-front" aria-hidden="true"></i>公交地铁</button>
+              <button class="mode-button" type="button" data-mode="taxi" aria-pressed="false"><i data-lucide="car-front" aria-hidden="true"></i>打车</button>
+              <button class="mode-button" type="button" data-mode="transit" aria-pressed="false"><i data-lucide="bus-front" aria-hidden="true"></i>公共交通</button>
               <button class="mode-button" type="button" data-mode="rail" aria-pressed="false"><i data-lucide="train-front" aria-hidden="true"></i>铁路</button>
-              <button class="mode-button" type="button" data-mode="airport" aria-pressed="false"><i data-lucide="plane" aria-hidden="true"></i>机场接驳</button>
+              <button class="mode-button" type="button" data-mode="airport" aria-pressed="false"><i data-lucide="plane" aria-hidden="true"></i>飞机</button>
             </div>
-            <div id="multimodal-options" class="multimodal-options" role="group" aria-label="路线偏好" hidden>
+            <label id="cycling-profile" hidden>骑行车辆<select id="cycling-road-profile"><option value="cycling">自行车</option><option value="ebike">电动车</option><option value="motorcycle">摩托车</option></select></label>
+            <div id="road-sort-options" class="multimodal-options" role="group" aria-label="道路路线排序">
+              <button class="route-preference is-active" type="button" data-road-sort="fastest" aria-pressed="true">最快</button>
+              <button class="route-preference" type="button" data-road-sort="cheapest" aria-pressed="false">最省钱</button>
+              <button class="route-preference" type="button" data-road-sort="shortest" aria-pressed="false">减少绕行</button>
+              <button class="route-preference" type="button" data-road-sort="signals" aria-pressed="false">红绿灯少</button>
+              <button class="route-preference" type="button" data-road-sort="shade" aria-pressed="false">阴凉路段多</button>
+            </div>
+            <div id="public-transit-options" class="public-transit-options" hidden>
+              <div class="public-transit-modes" role="group" aria-label="公共交通方式">
+                <button class="route-preference is-active" type="button" data-public-transit-mode="default" aria-pressed="true">默认</button>
+                <button class="route-preference" type="button" data-public-transit-mode="mixed" aria-pressed="false">公交＋地铁</button>
+                <button class="route-preference" type="button" data-public-transit-mode="metro" aria-pressed="false">只坐地铁</button>
+                <button class="route-preference" type="button" data-public-transit-mode="bus" aria-pressed="false">只坐公交</button>
+              </div>
+              <label id="urban-rail-option" class="rail-inference-option">
+                <input id="urban-rail-toggle" type="checkbox" checked />加入城铁
+              </label>
+            </div>
+            <div id="multimodal-options" class="multimodal-options" role="group" aria-label="路线排序" hidden>
               <button class="route-preference is-active" type="button" data-route-preference="recommended" aria-pressed="true">推荐</button>
               <button class="route-preference" type="button" data-route-preference="fastest" aria-pressed="false">最快</button>
               <button class="route-preference" type="button" data-route-preference="cheapest" aria-pressed="false" title="按统一费用模型比较，非运营方报价">省钱（估算）</button>
               <button class="route-preference" type="button" data-route-preference="few-transfers" aria-pressed="false">换乘最少</button>
               <button class="route-preference" type="button" data-route-preference="less-walking" aria-pressed="false">步行最少</button>
+              <button class="route-preference" type="button" data-route-preference="next-departure" aria-pressed="false" hidden>邻近出发时间</button>
             </div>
             <div id="connector-options" class="connector-options" hidden>
               <span class="connector-options-label">接驳</span>
@@ -790,9 +810,16 @@
                 <button class="route-preference is-active" type="button" data-connector-mode="auto" aria-pressed="true">自动</button>
                 <button class="route-preference" type="button" data-connector-mode="walking" aria-pressed="false"><i data-lucide="person-standing" aria-hidden="true"></i>步行</button>
                 <button class="route-preference" type="button" data-connector-mode="cycling" aria-pressed="false"><i data-lucide="bike" aria-hidden="true"></i>骑行</button>
+                <button class="route-preference" type="button" data-connector-mode="ebike" aria-pressed="false">电动车</button>
                 <button class="route-preference" type="button" data-connector-mode="taxi" aria-pressed="false"><i data-lucide="car-front" aria-hidden="true"></i>打车</button>
+                <button class="route-preference" type="button" data-connector-mode="driving" aria-pressed="false" hidden>驾车</button>
               </div>
             </div>
+            <label id="air-ground-option" hidden>机场接驳<select id="air-ground-mode">
+              <option value="auto">默认</option><option value="walking">步行</option><option value="cycling">自行车</option>
+              <option value="ebike">电动车</option><option value="taxi">打车</option><option value="driving">驾车</option>
+              <option value="transit">公共交通</option><option value="rail">铁路</option>
+            </select></label>
             <label id="rail-inference-option" class="rail-inference-option" hidden title="仅在本站连接短断点及落花规划段；未确认列车运营。关闭后仅使用真实 OGF 路网。">
               <input type="checkbox" data-inferred-rail checked />推定铁路连接（含规划段）
             </label>
@@ -1193,8 +1220,12 @@
             <summary><span>导航、车站与线路图<small>起终点、出行偏好、线路筛选与导出</small></span></summary>
             <div class="help-topic-content">
               <details class="help-step"><summary>规划出行</summary><div>
-              <p>打开“导航”，选择驾车、步行、骑行、公交地铁、铁路或机场接驳。起终点可输入地名、输入“纬度,经度”、点击准星在地图上选点，或从收藏选择；中间的交换按钮可对调起终点。点击“开始规划”后查看候选方案、路线和分步说明。</p>
-              <p>组合出行可按推荐、最快、省钱、换乘最少或步行最少比较，并选择自动、步行、骑行或打车接驳。步行、骑行使用已有道路几何估算，时间和费用也为估算。铁路选项中的“推定铁路连接（含规划段）”表示未经确认的连接，可关闭；“允许公交地铁接驳”单独控制市内接驳。</p>
+              <p>打开“导航”，选择驾车、步行、骑行、公交地铁、铁路或机场接驳。起终点可输入地名、输入“纬度,经度”、点击准星在地图上选点，或从收藏选择；中间的交换按钮可对调起终点。点击“开始规划”后查看候选方案、路线和分步说明。驾车、步行、骑行和各类接驳均沿相应可通行的道路或通道规划。地图选点偏离道路时，路线从已吸附的道路位置开始或结束。没有连续路网时会提示无法接通。</p>
+              <p>公共交通可选默认（含轮渡）、公交＋地铁、只坐地铁或只坐公交。默认和组合模式可设置“加入城铁”，两种单一方式均用步行接驳。最多显示 10 种可核验方案，按推荐、用时、估算费用、换乘或步行距离排序。</p>
+              <p>道路可按最快、估算费用、距离、已标注信号灯和已标注遮阴路段比较。骑行可选自行车、电动车或摩托车。只有摩托车可在限行许可时进入高速。打车费和高速通行费按模型估算。</p>
+              <p>铁路和飞机可按邻近出发时间排序。飞机优先匹配共享直达或可接续的一次中转航班，缺少班次时给出机场间的直飞估算。机场还可选公共交通和铁路接驳。</p>
+              <p>铁路和飞机优先使用已公布票价。普速缺价时参照中国国内成人硬座基价，高铁和动车缺价时显示票价未知。航班缺价时逐段按国内普通航线经济舱指导基准及成人民航发展基金估算。</p>
+              <p>推荐综合估算耗时、换乘次数、全程步行和费用。组合模式可选择自动、步行、骑行或打车接驳。公交地铁的耗时与票价依据可用数据估算；缺少可用线路时，方案可能少于 10 种。道路较慢时先显示已核验的方案，其他方案核验完成后会重新排序。铁路中的“推定铁路连接（含规划段）”可关闭，“允许公交地铁接驳”单独控制市内接驳。</p>
               </div></details><details class="help-step"><summary>查看线路与车站</summary><div>
               <p>“线路”页下方可按名称搜索公交或轨道线路、筛选类型，查看线路走向和站点。主地图开启交通图层后，可点击车站查看所属线路；是否显示公交站、普通铁路等由交通筛选控制。</p>
               </div></details><details class="help-step"><summary>城市铁路与轨道交通网</summary><div>
@@ -1473,7 +1504,6 @@
         <i data-lucide="crosshair" aria-hidden="true"></i><span id="pick-message">请在地图上选择位置</span><button id="cancel-pick" type="button">取消</button>
       </div>
 
-      <div class="map-status" aria-label="地图数据状态"><span class="status-dot" aria-hidden="true"></span><span>上京都</span><span class="status-separator" aria-hidden="true"></span><span id="basemap-status">华域标准</span></div>
       <div id="map-coordinates" class="map-coordinates" role="group" aria-label="鼠标位置，WGS 84 经纬度" title="鼠标位置 · WGS 84 (EPSG:4326)">
         <span id="coordinate-source" class="coordinate-source">鼠标</span>
         <span class="coordinate-field"><span>经度</span><span id="coordinate-longitude" class="coordinate-value">—</span></span>
