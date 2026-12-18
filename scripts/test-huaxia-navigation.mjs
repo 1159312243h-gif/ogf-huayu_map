@@ -58,6 +58,7 @@ for(const [i,[lat,lon]] of pts.entries()){
   ]});
   checks.push(records.map(({lat,lon})=>({lat,lng:lon})));
 }
+ways.push({type:"way",id:8123,nodes:[nodes[0].id],tags:{highway:"service"}});
 // A likely bus line with a missing member must not certify coverage.
 routes[2].members.push({type:"way",ref:912345,role:""});
 const off=[{type:"node",id:7000,lat:11,lon:151,tags:{}},{type:"node",id:7001,lat:11.001,lon:151,tags:{}}];
@@ -67,6 +68,13 @@ try {
   const build=await buildHuaxiaNavigation({elements:[...nodes,...off,...ways,outsideRoad,...routes],geometry,
     sourceTime:"2026-12-17T12:00:00Z",output:temp,sourceDigest:"fixture"});
   assert.equal(build.countryRelation,28652);
+  assert.equal(build.singleNodeRoadCount,1);
+  const report=JSON.parse(await fs.readFile(path.join(temp,"coverage.json"),"utf8"));
+  assert.deepEqual(report.singleNodeRoads,[8123]);
+  await assert.rejects(buildHuaxiaNavigation({
+    elements:[nodes[0],{type:"way",id:8124,nodes:[nodes[0].id,99999],tags:{highway:"service"}}],
+    geometry,sourceTime:"2026-12-17T12:00:00Z",output:path.join(temp,"incomplete"),sourceDigest:"fixture"
+  }),/Incomplete road 8124 missing node 99999/u);
   assert.equal(build.roadTiles,8);
   assert.ok(build.indexRegions>=4);
   assert.ok(build.transitRegions>0);

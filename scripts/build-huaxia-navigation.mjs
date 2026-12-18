@@ -97,7 +97,7 @@ export async function buildHuaxiaNavigation({elements,geometry,sourceTime,output
   };
   try{
     let read=0,phase=0;
-    const unmappedTransit=[];
+    const unmappedTransit=[], singleNodeRoads=[];
     db.exec("BEGIN");
     for await(const e of elements){
       const currentPhase={node:0,way:1,relation:2}[e.type];
@@ -111,8 +111,13 @@ export async function buildHuaxiaNavigation({elements,geometry,sourceTime,output
         if(requestedRoads(e.tags)){
           const points=e.nodes.map(id=>node(id));
           if(points.some(p=>p?.inside)){
-            if(e.nodes.length<2||points.some(p=>!p))throw Error("Road with incomplete original nodes "+e.id);
-            for(const p of points)if(p.inside)addRoadTile.run(...huaxiaTile(p.lat,p.lon,ROAD_Z),e.id);
+            if(e.nodes.length===1){
+              singleNodeRoads.push(e.id);
+            }else{
+              const missing=points.findIndex(point=>!point);
+              if(missing!==-1)throw Error("Incomplete road "+e.id+" missing node "+e.nodes[missing]);
+              for(const p of points)if(p.inside)addRoadTile.run(...huaxiaTile(p.lat,p.lon,ROAD_Z),e.id);
+            }
           }
         }
       }else if(e.type==="relation"){
@@ -209,9 +214,9 @@ export async function buildHuaxiaNavigation({elements,geometry,sourceTime,output
         roadDataAtCenter:Boolean(region?.roads.includes(pairKey(x,y)))};
     });
     const current={format:1,countryRelation:HUAXIA_RELATION,generation,sourceTime:source,scopeBounds:scope.bounds,
-      sourceObjects:read,roadTiles:roads,roadOccurrences,roadTilesWithoutSupportedAccess:nonRoutingTiles.length,transitRegions:transit,transitUnlocatedIncomplete:unmappedTransit.length,
+      sourceObjects:read,singleNodeRoadCount:singleNodeRoads.length,roadTiles:roads,roadOccurrences,roadTilesWithoutSupportedAccess:nonRoutingTiles.length,transitRegions:transit,transitUnlocatedIncomplete:unmappedTransit.length,
       transitRegionsIncomplete:omittedTransit.length,transitBoundaryLimited:boundaryLimitedTransit.length,indexRegions:manifests.size,roadZoom:ROAD_Z,transitZoom:TRANSIT_Z,indexZoom:CAT_Z};
-    await fs.writeFile(path.join(output,"coverage.json"),JSON.stringify({...current,provinceSamples,omittedTransit,nonRoutingTiles,unmappedTransit,boundaryLimitedTransit},null,2)+"\n");
+    await fs.writeFile(path.join(output,"coverage.json"),JSON.stringify({...current,singleNodeRoads,provinceSamples,omittedTransit,nonRoutingTiles,unmappedTransit,boundaryLimitedTransit},null,2)+"\n");
     await fs.writeFile(path.join(output,"objects.json"),JSON.stringify(ledger,null,2)+"\n");
     await fs.writeFile(path.join(output,"current.json"),JSON.stringify(current)+"\n",{flag:"wx"});
     return current;
