@@ -1,10 +1,16 @@
 export const HUAXIA_RELATION = 28652;
+export const NAVIGATION_AREAS = [
+  {id:HUAXIA_RELATION,name:"华夏"},
+  {id:478412,name:"龙川市"},
+  {id:426157,name:"汤海共和国"},
+  {id:305055,name:"卡达赫"}
+];
 const opposite = role => role === "inner" ? "outer" : "inner";
 const objectKey = (type,id) => type+":"+id;
 
-export function huaxiaBoundaryMembers(root, find) {
-  if(root?.type!=="relation" || root.id!==HUAXIA_RELATION || root.tags?.boundary!=="administrative")
-    throw Error("Expected official Huaxia boundary relation 28652");
+export function huaxiaBoundaryMembers(root, find, expectedId=HUAXIA_RELATION) {
+  if(root?.type!=="relation" || root.id!==expectedId || !NAVIGATION_AREAS.some(area=>area.id===expectedId) || root.tags?.boundary!=="administrative")
+    throw Error("Expected official administrative boundary relation "+expectedId);
   const outer=[],inner=[];
   const visit=(relation, flip, seen)=>{
     if(seen.has(relation.id))throw Error("Cyclic Huaxia boundary relation");

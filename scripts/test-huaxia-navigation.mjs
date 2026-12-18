@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import vm from "node:vm";
 import {buildHuaxiaNavigation,huaxiaTile} from "./build-huaxia-navigation.mjs";
-import {huaxiaBoundaryMembers,huaxiaBoundaryGeometry,prepareHuaxiaScope} from "./lib/huaxia-boundary.mjs";
+import {NAVIGATION_AREAS,huaxiaBoundaryMembers,huaxiaBoundaryGeometry,prepareHuaxiaScope} from "./lib/huaxia-boundary.mjs";
 import {serveHuaxiaNavigation} from "../site/huaxia-navigation-server.js";
 import {routingContext} from "./build-navigation-pilot.mjs";
 import {verifyHuaxiaNavigationBundle,promoteHuaxiaNavigationBundle} from "./verify-huaxia-navigation.mjs";
@@ -65,7 +65,14 @@ const off=[{type:"node",id:7000,lat:11,lon:151,tags:{}},{type:"node",id:7001,lat
 const outsideRoad={type:"way",id:7999,nodes:[7000,7001],tags:{highway:"primary"}};
 const temp=await fs.mkdtemp(path.join(os.tmpdir(),"huaxia-nation-check-"));
 try {
-  const build=await buildHuaxiaNavigation({elements:[...nodes,...off,...ways,outsideRoad,...routes],geometry,
+  const areas=NAVIGATION_AREAS.map((area,i)=>({
+    ...area,geometry:{type:"MultiPolygon",coordinates:[geometry.coordinates[i]]}
+  }));
+  assert.deepEqual(areas.map(area=>area.id),[28652,478412,426157,305055]);
+  for(const area of areas){
+    assert.deepEqual(huaxiaBoundaryMembers({...rel,id:area.id},()=>null,area.id),selected);
+  }
+  const build=await buildHuaxiaNavigation({areas,elements:[...nodes,...off,...ways,outsideRoad,...routes],geometry,
     sourceTime:"2026-12-17T12:00:00Z",output:temp,sourceDigest:"fixture"});
   assert.equal(build.countryRelation,28652);
   assert.equal(build.singleNodeRoadCount,1);
@@ -76,6 +83,9 @@ try {
     geometry,sourceTime:"2026-12-17T12:00:00Z",output:path.join(temp,"incomplete"),sourceDigest:"fixture"
   }),/Incomplete road 8124 missing node 99999/u);
   assert.equal(build.roadTiles,8);
+  assert.deepEqual(build.regionCoverage.map(region=>region.roadTiles),[2,2,2,2]);
+  assert.ok(build.regionCoverage[2].incompleteTransit>0);
+  assert.ok(build.regionCoverage[1].transitRegions>0);
   assert.ok(build.indexRegions>=4);
   assert.ok(build.transitRegions>0);
   assert.ok(build.transitRegionsIncomplete>0);

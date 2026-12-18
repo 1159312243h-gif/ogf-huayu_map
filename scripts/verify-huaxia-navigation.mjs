@@ -15,6 +15,14 @@ export async function verifyHuaxiaNavigationBundle(root) {
   if(Object.keys(current).some(key=>!same(current[key],coverage[key])))throw Error("Coverage report disagrees with the generation pointer");
   if(!Array.isArray(objects)||objects.length!==current.roadTiles+current.transitRegions+current.indexRegions)
     throw Error("Missing objects in national data inventory");
+  if(current.regionCoverage){
+    const ids=new Set();
+    for(const region of current.regionCoverage){
+      if(ids.has(region.id)||!Number.isSafeInteger(region.roadTiles)||region.roadTiles<1||region.roadTiles>current.roadTiles)
+        throw Error("Invalid navigation coverage for "+region.id);
+      ids.add(region.id);
+    }
+  }
   const paths=new Set(),road=new Set(),transit=new Set(),index=new Set(),indexedRoads=new Set(),indexedTransit=new Set();
   let bytes=0;
   const pattern=/^hx-\d{14}-[a-f0-9]{16}\/(road|transit|index)\/(\d{1,5})\/(\d{1,5})\.json$/u;

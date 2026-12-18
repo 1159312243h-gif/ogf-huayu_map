@@ -9,7 +9,7 @@ import {spawn} from "node:child_process";
 import {tmpdir} from "node:os";
 import {buildNavigationPilot,makeNavigationPilotTransit,routingContext} from "./build-navigation-pilot.mjs";
 import {parseOgfOpl,countedOgfPacket,backupTimestampFromFilename} from "./import-navigation-backup.mjs";
-import {huaxiaBoundaryMembers,huaxiaBoundaryGeometry,prepareHuaxiaScope,HUAXIA_RELATION} from "./lib/huaxia-boundary.mjs";
+import {huaxiaBoundaryMembers,huaxiaBoundaryGeometry,prepareHuaxiaScope,HUAXIA_RELATION,NAVIGATION_AREAS} from "./lib/huaxia-boundary.mjs";
 
 const ROAD_Z=14, TRANSIT_Z=10, CAT_Z=8, TRANSIT_PAD=0.064;
 const hash=bytes=>createHash("sha256").update(bytes).digest("hex");
@@ -29,13 +29,19 @@ const transitRoute=e=>e?.type==="relation"&&e.tags?.type==="route"&&["bus","ferr
 const transitParent=e=>e?.type==="relation"&&["route_master","collection"].includes(e.tags?.type);
 
 export async function buildHuaxiaNavigation({elements,geometry,sourceTime,output,
-  dbPath=":memory:",supplements=[],admin=[],sourceDigest=""}) {
+  areas=[{...NAVIGATION_AREAS[0],geometry}],dbPath=":memory:",supplements=[],admin=[],sourceDigest=""}) {
   if(!Number.isFinite(Date.parse(sourceTime)))throw Error("Official OGF backup source timestamp required");
   if(Date.parse(sourceTime)>Date.now()+300000)throw Error("OGF backup date is in the future");
   const source=new Date(sourceTime).toISOString(), scope=prepareHuaxiaScope(geometry);
+  const regions=areas.map(({id,name,geometry},i)=>({
+    id,name,mask:1<<i,scope:prepareHuaxiaScope(geometry),roads:new Set(),transit:new Set()
+  }));
+  const recordTile=(mask,kind,key)=>{
+    for(const region of regions)if(region.mask & mask)region[kind].add(key);
+  };
   const compiler=await fs.readFile(new URL("./build-navigation-pilot.mjs",import.meta.url));
   const application=await fs.readFile(new URL("../site/app.js",import.meta.url));
-  const version=hash(JSON.stringify([geometry,sourceDigest,hash(compiler),hash(application),
+  const version=hash(JSON.stringify([geometry,areas.map(area=>area.id),sourceDigest,hash(compiler),hash(application),
     hash(await fs.readFile(new URL(import.meta.url)))]));
   const generation="hx-"+source.slice(0,19).replace(/\D/g,"")+"-"+version.slice(0,16);
   // Outputs stay outside the Pages program bundle. The current pointer is
@@ -104,7 +110,8 @@ export async function buildHuaxiaNavigation({elements,geometry,sourceTime,output
       if(currentPhase===undefined||currentPhase<phase)throw Error("OGF extract is not ordered by object type");
       phase=currentPhase;
       if(e.type==="node"){
-        const inside=scope.contains(e.lat,e.lon)?1:0;
+        let inside=0;
+        for(const region of regions)if(region.scope.contains(e.lat,e.lon))inside|=region.mask;
         addNode.run(e.id,inside,e.lat,e.lon,JSON.stringify(e));
       }else if(e.type==="way"){
         addWay.run(e.id,JSON.stringify(e));
@@ -116,7 +123,11 @@ export async function buildHuaxiaNavigation({elements,geometry,sourceTime,output
             }else{
               const missing=points.findIndex(point=>!point);
               if(missing!==-1)throw Error("Incomplete road "+e.id+" missing node "+e.nodes[missing]);
-              for(const p of points)if(p.inside)addRoadTile.run(...huaxiaTile(p.lat,p.lon,ROAD_Z),e.id);
+              for(const p of points)if(p.inside){
+                const [x,y]=huaxiaTile(p.lat,p.lon,ROAD_Z);
+                addRoadTile.run(x,y,e.id);
+                recordTile(p.inside,"roads",pairKey(x,y));
+              }
             }
           }
         }
@@ -131,7 +142,11 @@ export async function buildHuaxiaNavigation({elements,geometry,sourceTime,output
             if(!p?.inside)return;
             const [left,top]=huaxiaTile(p.lat+TRANSIT_PAD,p.lon-TRANSIT_PAD,TRANSIT_Z);
             const [right,bottom]=huaxiaTile(p.lat-TRANSIT_PAD,p.lon+TRANSIT_PAD,TRANSIT_Z);
-            for(let x=left;x<=right;x++)for(let y=top;y<=bottom;y++)keys.add(pairKey(x,y));
+            for(let x=left;x<=right;x++)for(let y=top;y<=bottom;y++){
+              const key=pairKey(x,y);
+              keys.add(key);
+              recordTile(p.inside,"transit",key);
+            }
           };
           for(const m of e.members) {
             if(m.type==="node")addPoint(node(m.ref));
@@ -213,7 +228,18 @@ export async function buildHuaxiaNavigation({elements,geometry,sourceTime,output
       return {id:e.id,name:e.tags.name,pointInBoundary:scope.contains(e.center.lat,e.center.lon),
         roadDataAtCenter:Boolean(region?.roads.includes(pairKey(x,y)))};
     });
-    const current={format:1,countryRelation:HUAXIA_RELATION,generation,sourceTime:source,scopeBounds:scope.bounds,
+    const skippedRoads=new Set(nonRoutingTiles);
+    const skippedTransit=new Set(omittedTransit.map(entry=>entry.id));
+    const regionCoverage=regions.map(({id,name,scope,roads,transit})=>({
+      id,name,bounds:scope.bounds,
+      roadTiles:[...roads].filter(key=>!skippedRoads.has(key)).length,
+      transitRegions:[...transit].filter(key=>!skippedTransit.has(key)).length,
+      incompleteTransit:[...transit].filter(key=>skippedTransit.has(key)).length
+    }));
+    for(const region of regionCoverage){
+      if(!region.roadTiles)throw Error("No routable roads for "+region.name+" "+region.id);
+    }
+    const current={format:1,countryRelation:HUAXIA_RELATION,generation,sourceTime:source,scopeBounds:scope.bounds,regionCoverage,
       sourceObjects:read,singleNodeRoadCount:singleNodeRoads.length,roadTiles:roads,roadOccurrences,roadTilesWithoutSupportedAccess:nonRoutingTiles.length,transitRegions:transit,transitUnlocatedIncomplete:unmappedTransit.length,
       transitRegionsIncomplete:omittedTransit.length,transitBoundaryLimited:boundaryLimitedTransit.length,indexRegions:manifests.size,roadZoom:ROAD_Z,transitZoom:TRANSIT_Z,indexZoom:CAT_Z};
     await fs.writeFile(path.join(output,"coverage.json"),JSON.stringify({...current,singleNodeRoads,provinceSamples,omittedTransit,nonRoutingTiles,unmappedTransit,boundaryLimitedTransit},null,2)+"\n");
@@ -233,7 +259,8 @@ const runOsmium=(args,{capture=false}={})=>new Promise((resolve,reject)=>{
 });
 async function readBoundary(input,temp){
   const list=path.join(temp,"boundary-members.txt"),target=path.join(temp,"boundary-piece.osm.pbf");
-  let more=[HUAXIA_RELATION],objects=new Map(), ids;
+  let more=NAVIGATION_AREAS.map(area=>area.id);
+  const objects=new Map();
   const inspected=new Set();
   while(more.length){
     await fs.writeFile(list,more.map(id=>"r"+id).join("\n")+"\n");
@@ -249,11 +276,16 @@ async function readBoundary(input,temp){
     }
     more=[...new Set(pending)].filter(id=>!inspected.has(id));
   }
-  ids=huaxiaBoundaryMembers(objects.get("relation:"+HUAXIA_RELATION),(type,id)=>objects.get(type+":"+id));
-  await fs.writeFile(list,[...new Set([...ids.outer,...ids.inner])].map(id=>"w"+id).join("\n")+"\n");
+  const groups=NAVIGATION_AREAS.map(({id,name})=>{
+    const relation=objects.get("relation:"+id);
+    console.log("Navigation boundary",id,relation.tags.name,relation.tags.admin_level);
+    const members=huaxiaBoundaryMembers(relation,(type,ref)=>objects.get(type+":"+ref),id);
+    return {id,name,members};
+  });
+  await fs.writeFile(list,[...new Set(groups.flatMap(({members})=>[...members.outer,...members.inner]))].map(id=>"w"+id).join("\n")+"\n");
   await runOsmium(["getid","-r","--id-file",list,"-O","-o",target,input]);
   for(const [key,value] of parseOgfOpl(await runOsmium(["cat",target,"-f","opl"],{capture:true})))objects.set(key,value);
-  return huaxiaBoundaryGeometry(ids,objects);
+  return groups.map(({id,name,members})=>({id,name,geometry:huaxiaBoundaryGeometry(members,objects)}));
 }
 
 async function* oplObjects(input){
@@ -282,7 +314,9 @@ if(typeof process!=="undefined"&&process.argv[1]&&path.resolve(process.argv[1])=
   const sourceTime=new Date(Math.min(...sourceTimes)).toISOString();
   const temp=await fs.mkdtemp(path.join(tmpdir(),"huaxia-nav-"));
   try {
-    const geometry=await readBoundary(input,temp),polygon=path.join(temp,"huaxia.geojson");
+    const areas=await readBoundary(input,temp);
+    const geometry={type:"MultiPolygon",coordinates:areas.flatMap(area=>area.geometry.coordinates)};
+    const polygon=path.join(temp,"huaxia.geojson");
     const country=path.join(temp,"huaxia.osm.pbf"),dbPath=path.join(temp,"navigation.sqlite");
     await fs.writeFile(polygon,JSON.stringify({type:"Feature",properties:{},geometry}));
     await runOsmium(["extract","-s","smart","-S","types=route,route_master",
@@ -291,7 +325,7 @@ if(typeof process!=="undefined"&&process.argv[1]&&path.resolve(process.argv[1])=
     const admin=JSON.parse(await fs.readFile(new URL("../site/huaxia-admin-catalog.json",import.meta.url),"utf8"));
     const checksum=createHash("sha256");
     for await(const chunk of createReadStream(input))checksum.update(chunk);
-    const result=await buildHuaxiaNavigation({elements:oplObjects(country),geometry,sourceTime,output:path.resolve(output),dbPath,sourceDigest:checksum.digest("hex"),
+    const result=await buildHuaxiaNavigation({elements:oplObjects(country),geometry,areas,sourceTime,output:path.resolve(output),dbPath,sourceDigest:checksum.digest("hex"),
       supplements:services.busRouteWaySupplements||[],admin:admin.elements||[]});
     console.log(JSON.stringify(result,null,2));
   }finally{
