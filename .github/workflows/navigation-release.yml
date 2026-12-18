@@ -8,6 +8,7 @@ permissions:
   actions: read
 jobs:
   verify:
+    environment: production
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -32,7 +33,14 @@ jobs:
           node scripts/test-huaxia-navigation.mjs
           node scripts/test-ground-navigation.mjs
           node scripts/test-public-transit-routing.mjs
+          node scripts/pack-navigation-pages.mjs national nav-static
       - uses: actions/upload-artifact@v4
         with:
           name: accepted-routes
           path: accepted-routes.json
+      - name: Upload checked data to isolated Pages deployment
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy nav-static --project-name=ogf-atlas --branch=navigation-data-hx-07eb7277 --commit-dirty=true
