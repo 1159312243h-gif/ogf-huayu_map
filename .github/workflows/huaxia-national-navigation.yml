@@ -1,0 +1,89 @@
+name: Build and verify Huaxia national navigation
+
+on:
+  push:
+    branches: ["codex/huaxia-national-build"]
+    paths:
+      - ".github/workflows/huaxia-national-navigation.yml"
+      - "scripts/build-huaxia-navigation.mjs"
+      - "scripts/verify-huaxia-navigation.mjs"
+      - "scripts/lib/huaxia-boundary.mjs"
+  workflow_dispatch:
+    inputs:
+      snapshot_url:
+        description: Optional dated OpenGeofiction backup URL. Blank selects the latest dated archive.
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: huaxia-national-navigation
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      OGF_SNAPSHOT_URL: ${{ inputs.snapshot_url }}
+      HX_STAGE: ${{ runner.temp }}/huaxia-national
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check nationwide navigation code
+        run: |
+          node scripts/test-huaxia-navigation.mjs
+          node scripts/test-navigation-data-sources.mjs
+          node scripts/test-navigation-regions.mjs
+          node scripts/test-ground-navigation.mjs
+          node scripts/test-public-transit-routing.mjs
+      - name: Install Osmium
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y osmium-tool
+      - name: Download the official OGF source
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$HX_STAGE"
+          if [[ -z "$OGF_SNAPSHOT_URL" ]]; then
+            curl --fail --location --proto '=https' --proto-redir '=https' --retry 2 --max-time 120 \
+              'https://data.opengeofiction.net/backups/' -o "$HX_STAGE/index.html"
+            filename="$(node --input-type=module -e 'import fs from "node:fs"; const s=fs.readFileSync(process.argv[1],"utf8");const names=[...s.matchAll(/href="([0-9]{8}_[0-9]{6}UTC_ogf-planet(?:-[a-z]+)?\.osm\.pbf)"/gu)].map(r=>r[1]).sort();if(!names.length) throw Error("No dated OGF PBF backups");console.log(names.at(-1));' "$HX_STAGE/index.html")"
+            OGF_SNAPSHOT_URL="https://data.opengeofiction.net/backups/$filename"
+          fi
+          official_pattern='^https://data\.opengeofiction\.net/backups/[0-9]{8}_[0-9]{6}UTC_ogf-planet(-[a-z]+)?\.osm\.pbf$'
+          if [[ ! "$OGF_SNAPSHOT_URL" =~ $official_pattern ]]; then
+            echo "::error::Expected a dated archive from the official OpenGeofiction backup directory."
+            exit 1
+          fi
+          filename="$(basename "$OGF_SNAPSHOT_URL")"
+          curl --fail --location --proto '=https' --proto-redir '=https' --retry 2 --retry-delay 20 --max-time 7200 \
+            -o "$HX_STAGE/$filename" "$OGF_SNAPSHOT_URL"
+          printf 'HX_PBF=%s\n' "$HX_STAGE/$filename" >> "$GITHUB_ENV"
+      - name: Extract Huaxia and verify the nationwide catalogue
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/build-huaxia-navigation.mjs "$HX_PBF" "$HX_STAGE/data"
+          node scripts/verify-huaxia-navigation.mjs "$HX_STAGE/data" | tee "$HX_STAGE/verification.json"
+      - name: Record coverage and artifact identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          tar -C "$HX_STAGE/data" -czf "$HX_STAGE/huaxia-navigation.tar.gz" .
+          sha256sum "$HX_STAGE/huaxia-navigation.tar.gz" > "$HX_STAGE/huaxia-navigation.tar.gz.sha256"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: huaxia-national-navigation
+          compression-level: 0
+          path: |
+            ${{ runner.temp }}/huaxia-national/verification.json
+            ${{ runner.temp }}/huaxia-national/data/coverage.json
+            ${{ runner.temp }}/huaxia-national/data/current.json
+            ${{ runner.temp }}/huaxia-national/huaxia-navigation.tar.gz
+            ${{ runner.temp }}/huaxia-national/huaxia-navigation.tar.gz.sha256
