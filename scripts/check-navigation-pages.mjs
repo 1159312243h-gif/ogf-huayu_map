@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import {serveHuaxiaNavigation} from "../site/huaxia-navigation-server.js";
+import worker from "../site/_worker.js";
 import {huaxiaTile} from "./build-huaxia-navigation.mjs";
 
 const origin=process.argv[2];
 async function get(key){
   const req=new Request((origin||"https://local.example")+"/api/huaxia-navigation/"+key);
-  const response=origin?await fetch(req):await serveHuaxiaNavigation(req,{ASSETS:{fetch}});
+  const response=origin?await fetch(req):await worker.fetch(req,{ASSETS:{fetch}}, {waitUntil(){}});
   assert.equal(response.status,200,key);
   return response.json();
 }
