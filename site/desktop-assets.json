@@ -1,7 +1,7 @@
 {
   "schema": "huayu-desktop-assets-v1",
   "runtime": 1,
-  "version": "9.0.3",
+  "version": "9.0.4",
   "revision": "6d0b8a032bb7e407c8c7c13ab9c7b159f27bc2fc3dd5bcef88dffb60e18b0201",
   "files": [
     {
@@ -99,12 +99,12 @@
     },
     {
       "path": "app-releases.json",
-      "bytes": 3040,
-      "sha256": "82f63e8f17ea868327ec5cb8172f25527d5f8aede63a7cc566cb86177c5c9f1a",
+      "bytes": 3082,
+      "sha256": "840493871f553a751cae4c96b39784c0bd6d707aeada1ecce18bfb3c8c4f1876",
       "kind": "data",
-      "sourceTime": "2026-11-23T03:46:52.414Z",
-      "decodedBytes": 3040,
-      "decodedSha256": "82f63e8f17ea868327ec5cb8172f25527d5f8aede63a7cc566cb86177c5c9f1a"
+      "sourceTime": "2026-12-19T09:32:43.709Z",
+      "decodedBytes": 3082,
+      "decodedSha256": "840493871f553a751cae4c96b39784c0bd6d707aeada1ecce18bfb3c8c4f1876"
     },
     {
       "path": "app-sw.js",
