@@ -1,0 +1,74 @@
+name: Publish verified Huayu 9.0.4 previews
+on:
+  push:
+    branches: [codex/apps-9-0-4]
+    paths: [.github/workflows/publish-apps-904.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  packages:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BUILD_RUN: "50470419322"
+      SOURCE_SHA: "459293b574a22e9ca503bb637c5e30ce0e5a2f93"
+      RELEASE_TAG: "apps-v9.0.4-preview.1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - name: Validate exact successful build and repository identity
+        run: |
+          node --input-type=module <<'NODE'
+          const id=process.env.BUILD_RUN,sha=process.env.SOURCE_SHA,repo=process.env.GITHUB_REPOSITORY;
+          if(!/^\d+$/u.test(id)||!/^apps-v\d+\.\d+\.\d+-preview\.\d+$/u.test(process.env.RELEASE_TAG)||!/^[a-f0-9]{40}$/u.test(sha)||repo!=="1159312243h-gif/ogf-huayu_map")throw Error("Invalid publish scope");
+          const get=async path=>{const r=await fetch("https://api.github.com/repos/"+repo+path,{headers:{Authorization:"Bearer "+process.env.GH_TOKEN,Accept:"application/vnd.github+json"}});if(!r.ok)throw Error("Build lookup failed");return r.json();};
+          const run=await get("/actions/runs/"+id),workflow=await get("/actions/workflows/"+run.workflow_id),jobs=await get("/actions/runs/"+id+"/jobs");
+          if(run.head_sha!==sha||run.head_repository.full_name!==repo||run.head_branch!=="codex/apps-9-0-4"||run.conclusion!=="success"||workflow.path!==".github/workflows/app-build.yml"||run.status!=="completed")throw Error("Build identity mismatch");
+          for(const pattern of [/^checks$/u,/^android$/u,/^desktop .*Windows-x64/u,/^desktop .*Linux-x64/u,/^desktop .*macOS/u]){
+            const matches=jobs.jobs.filter(job=>pattern.test(job.name));
+            if(matches.length!==1||matches[0].conclusion!=="success")throw Error("Required build has not passed");
+          }
+          console.log("Verified native source commit and all required platform jobs");
+          NODE
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: "50470419322"
+          github-token: ${{ github.token }}
+          path: native-artifacts
+      - name: Hash complete application files and prepare download index
+        run: node scripts/index-native-packages.mjs native-artifacts native-release "$RELEASE_TAG" "$SOURCE_SHA"
+      - name: Require all five packages
+        run: |
+          node -e 'const files=require("./native-release/app-releases.json").items; for (const ext of [".exe",".dmg",".apk",".deb",".AppImage"]) if(files.filter(f=>f.filename.endsWith(ext)).length!==1) throw Error(ext)'
+      - name: Record navigation coverage and Android signing compatibility
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const file="native-release/app-releases.json";
+          const manifest=JSON.parse(fs.readFileSync(file,"utf8"));
+          manifest.items.find(item=>item.platform==="android").signing="开发测试签名与 9.0.3 不同，重装前请备份本地数据";
+          fs.writeFileSync(file,JSON.stringify(manifest,null,2)+"\n");
+          fs.appendFileSync("native-release/RELEASE_NOTES.md","\n四地导航已接入华夏、龙川市、汤海共和国和卡达赫的在线路网分片。首次读取分片需要联网。\n\nAndroid 9.0.4 与 9.0.3 测试包的签名不同，无法直接覆盖安装。卸载会清除本地应用数据，请先备份并确认所需数据已同步。\n");
+          console.log("RELEASE_INDEX="+JSON.stringify(manifest));
+          NODE
+      - name: Reuse only an identical verified draft
+        id: existing
+        run: node scripts/verify-native-release.mjs native-release/app-releases.json --probe
+      - name: Create a new draft and upload complete packages
+        if: steps.existing.outputs.exists != 'true'
+        run: gh release create "$RELEASE_TAG" native-release/* --target "$SOURCE_SHA" --prerelease --draft --title "华域地图应用测试版 9.0.4" --notes-file native-release/RELEASE_NOTES.md
+      - name: Verify remote file sizes, SHA-256 digests and exact tag
+        run: node scripts/verify-native-release.mjs native-release/app-releases.json
+      - name: Publish verified application release
+        run: node scripts/verify-native-release.mjs native-release/app-releases.json --publish
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Huayu-verified-download-index
+          path: |
+            native-release/app-releases.json
+            native-release/SHA256SUMS.txt
+          if-no-files-found: error
