@@ -46,7 +46,7 @@ async function readPagesObject(name,match,request,assets){
   const get=(url,options)=>assets.fetch(new Request(url,options));
   const base=pagesOrigin+"/"+pagesGeneration+"/";
   if(name==="current.json"){
-    const response=await get(pagesOrigin+"/current.json",{redirect:"error"});
+    const response=await get(pagesOrigin+"/current.json",{redirect:"manual"});
     if(!response.ok)throw Error("Missing navigation metadata");
     const current=await response.json();
     if(current.generation!==pagesGeneration)throw Error("Unexpected navigation generation");
@@ -59,7 +59,7 @@ async function readPagesObject(name,match,request,assets){
   const key=(Number(x)>>shift)+"-"+(Number(y)>>shift);
   let directory=directoryCache.get(key);
   if(!directory){
-    const response=await get(base+key+".json",{redirect:"error"});
+    const response=await get(base+key+".json",{redirect:"manual"});
     if(response.status===404)return null;
     if(!response.ok)throw Error("Directory read failed");
     directory=await response.json();
@@ -70,7 +70,7 @@ async function readPagesObject(name,match,request,assets){
   const [file,start,length,hash]=directory[name];
   if(![file,start,length].every(n=>Number.isSafeInteger(n)&&n>=0)||!length||length>24*1024*1024)
     throw Error("Invalid packed tile");
-  const response=await get(base+file+".bin",{redirect:"error",headers:{Range:"bytes="+start+"-"+(start+length-1)}});
+  const response=await get(base+file+".bin",{redirect:"manual",headers:{Range:"bytes="+start+"-"+(start+length-1)}});
   if(!response.ok)throw Error("Pack read failed");
   const bytes=new Uint8Array(await response.arrayBuffer());
   const compressed=response.status===206?bytes:bytes.subarray(start,start+length);
