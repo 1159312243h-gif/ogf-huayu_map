@@ -1,0 +1,38 @@
+name: Verify clients 9.0.5
+on:
+  push:
+    branches: [codex/check-app-data-1]
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: a9b5ee9e9dab1f43d09b261e3a616ee07b552e50
+          fetch-depth: 20
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build native update support and validate
+        run: |
+          git fetch --depth=1 origin 019d457fc35548b631555b41c852705ff6017c93
+          git diff --binary f32c38d098ed0dd75e66844214327b4e9cacd6cf 019d457fc35548b631555b41c852705ff6017c93 -- apps docs scripts site/app-platform.js site/index.html site/map-agent-contract.js | git apply --index
+          node scripts/prepare-apps.mjs
+          npm run agent:sync
+          npm run manifest:update
+          node scripts/test-app-clients.mjs
+          node scripts/prepare-desktop.mjs --check
+          npm run verify
+          npm run test:data-update
+          npm run data:update:check
+          npm run check:data
+      - name: Save only the verified fix
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps docs scripts site release/SHA256.txt
+          git diff --cached --check
+          git commit -m "Add native application update checks, verified downloads and installer handoff in 9.0.5"
+          git push origin HEAD:refs/heads/codex/clients-905-data-1
