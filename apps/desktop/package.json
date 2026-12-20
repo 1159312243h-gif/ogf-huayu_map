@@ -1,6 +1,6 @@
 {
   "name": "huayu-atlas-desktop",
-  "version": "9.0.4",
+  "version": "9.0.5",
   "private": true,
   "description": "华域地图桌面应用",
   "author": {
@@ -26,6 +26,7 @@
     "asar": true,
     "files": [
       "main.cjs",
+      "package-update.cjs",
       "preload.cjs",
       "offline.html",
       "app.json",

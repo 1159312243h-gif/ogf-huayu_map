@@ -1,8 +1,8 @@
 {
   "name": "华域地图",
   "id": "dev.huayu.atlas",
-  "version": "9.0.4",
-  "versionCode": 90004,
+  "version": "9.0.5",
+  "versionCode": 90005,
   "origin": "https://ogf-atlas.pages.dev",
   "startUrl": "https://ogf-atlas.pages.dev/?app=native",
   "onlineRequired": true

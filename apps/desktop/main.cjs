@@ -15,7 +15,9 @@ app.whenReady().then(async()=>{
   const local=await new LocalClient({origin,bundle:path.join(__dirname,"renderer"),
     directory:path.join(app.getPath("userData"),"local-client"),offline:smoke,
     fetch:(request,options)=>isolated.fetch(request,{...options,bypassCustomProtocolHandlers:true})}).init();
-  await isolated.protocol.handle("https",request=>local.handle(request).catch(()=>new Response("网络资源暂不可用",{status:503})));
+  let updates;
+  await isolated.protocol.handle("https",request=>updates&&trusted(request.url)&&new URL(request.url).pathname==="/api/desktop-update"
+    ? updates.handle(request) : local.handle(request).catch(()=>new Response("网络资源暂不可用",{status:503})));
   isolated.setPermissionCheckHandler((_contents,permission,requestingOrigin)=>
     trusted(requestingOrigin)&&permission==="clipboard-sanitized-write");
   isolated.setPermissionRequestHandler((contents,permission,callback)=>
@@ -53,11 +55,12 @@ app.whenReady().then(async()=>{
     console.log(JSON.stringify({check:"native-desktop-local-offline-startup",passed,startupMs:Date.now()-began,snapshot,...result}));
     app.exit(passed?0:1);
   }else{
+    updates=require("./package-update.cjs").create({app,window,dialog:require("electron").dialog,local,version:config.version});
     await window.loadURL(config.startUrl).catch(()=>{});
-    const updateTimer=setTimeout(()=>{if(window?.isFocused())void local.checkForUpdate();},10000);
-    const checkTimer=setInterval(()=>{if(window?.isFocused()&&!window.isMinimized())void local.checkForUpdate();},300000);
+    const updateTimer=setTimeout(()=>{if(window?.isFocused())updates.start();},10000);
+    const checkTimer=setInterval(()=>{if(window?.isFocused()&&!window.isMinimized())updates.start();},300000);
     updateTimer.unref();checkTimer.unref();
-    window.on("focus",()=>{if(Date.now()-local.lastUpdateAttempt>=300000)void local.checkForUpdate();});
+    window.on("focus",()=>{if(Date.now()-local.lastUpdateAttempt>=300000)updates.start();});
     app.on("before-quit",()=>{clearTimeout(updateTimer);clearInterval(checkTimer);});
   }
 });
