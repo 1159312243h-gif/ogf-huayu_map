@@ -1,0 +1,17 @@
+name: Launch approved client workflow
+on:
+  push:
+    branches: [codex/launch-905-publish1]
+permissions:
+  actions: write
+  contents: read
+jobs:
+  launch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start client workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$GITHUB_REPOSITORY" = "1159312243h-gif/ogf-huayu_map"
+          gh workflow run app-publish.yml --repo "$GITHUB_REPOSITORY" --ref main -f build_run=50633798016 -f source_sha=f5b9b4f78ce15e6cb78622a0023ec0392fee4cf6 -f release_tag=apps-v9.0.5-preview.1 -f publish=true
