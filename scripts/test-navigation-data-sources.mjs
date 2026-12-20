@@ -80,7 +80,7 @@ try {
   assert.equal(manifest.transit[x+"/"+y].sha256,fixture.sha256);
   assert.ok(manifest.tiles[x+"/"+y]);
   const source=await fs.readFile(new URL("../site/app.js",import.meta.url),"utf8");
-  for(const name of ["navigationRegionTiles","loadNavigationRegionCatalog","loadNavigationTransitPack","loadRegionalNavigation","loadNavigationPilot"]){
+  for(const name of ["navigationRegionTiles","loadNavigationRegionCatalog","loadNavigationTransitPack","loadRegionalNavigation","loadNavigationPilot","mergeTransitBusRoutingPacket"]){
     const match=source.match(new RegExp("  (?:async )?function "+name+"\\([^]*?\\n  \\}","u"));
     assert.ok(match,name);
     vm.runInContext(match[0],core);
@@ -99,6 +99,24 @@ try {
   assert.equal(snapshot.transit.batches[0].elements.find(e=>e.id===60).tags.ref,"X1");
   assert.equal(await core.loadNavigationPilot(endpoints,false),null);
   assert.equal(fetched.length,2);
+const items=snapshot.transit.batches[0].elements;
+const bounds=snapshot.transit.batches[0].bounds;
+const network={stops:[]};
+Object.assign(core,{
+  transitBusRoutingElements:new Map(),stationConnectorCache:new Map(),
+  collectTransitNetwork(received,extent,withBus){
+    assert.equal(received,items);
+    assert.equal(extent,bounds);
+    assert.equal(withBus,true);
+    return {stops:[{id:"fixture"}]};
+  },
+  mergeTransitDisplaySources:(_network,packet)=>packet.stops,
+  mergeTransitStops:stops=>stops,
+  invalidateTransitRoutingCaches(){}
+});
+core.mergeTransitBusRoutingPacket(network,items,bounds);
+assert.equal(network.stops[0].id,"fixture");
+assert.equal(core.transitBusRoutingElements.get("relation:60").tags.ref,"X1");
 }finally{
   if(path.dirname(root)===os.tmpdir()&&path.basename(root).startsWith("huayu-source-check-"))await fs.rm(root,{recursive:true,force:true});
 }

@@ -2,7 +2,7 @@
   "schema": "huayu-desktop-assets-v1",
   "runtime": 1,
   "version": "9.0.4",
-  "revision": "6d0b8a032bb7e407c8c7c13ab9c7b159f27bc2fc3dd5bcef88dffb60e18b0201",
+  "revision": "24ce03f12473470782b3ce2e8e285b575e4315f59750455cd65677afd3f88e0b",
   "files": [
     {
       "path": "BUILDING_MODEL_VERSION.md",
@@ -58,7 +58,7 @@
     {
       "path": "app-cache-version.js",
       "bytes": 93,
-      "sha256": "1235fb257cacbcaa88e3a0d9a708413500644445298df8c9c056a67902cbf1c4",
+      "sha256": "4767c525a50c7d363d833f9399aa47535c3c319f3219760f59949503b4abf28e",
       "kind": "code"
     },
     {
@@ -114,8 +114,8 @@
     },
     {
       "path": "app.js",
-      "bytes": 1993090,
-      "sha256": "bc2c2c48d96b499ad2113cfca91fe19efd44c1555f00b2cc7cddf7619e7d97f1",
+      "bytes": 1993073,
+      "sha256": "9556d6f11ae8c50a7919278f27a0472c6b1f979e29fdbae6553809d5fba474c0",
       "kind": "code"
     },
     {

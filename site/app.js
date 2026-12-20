@@ -5303,7 +5303,7 @@
       if (item.type === "relation" && item.tags?.type === "route_master" && !item.tags.route
         && (!item.tags.route_master || item.tags.route_master === "bus")) item.tags.route = "bus";
     });
-    const busNetwork = collectTransitNetwork(payload.elements || [], unionBounds, true);
+    const busNetwork = collectTransitNetwork(items, unionBounds, true);
     items.forEach((item) => { transitBusRoutingElements.set(`${item.type}:${item.id}`, item); });
     stationConnectorCache.clear();
     network.displayStops = mergeTransitDisplaySources(network, busNetwork);
