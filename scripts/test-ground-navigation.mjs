@@ -4,7 +4,7 @@ import vm from "node:vm";
 
 const app = await readFile(new URL("../site/app.js", import.meta.url), "utf8");
 const context = vm.createContext({
-  ROAD_ENDPOINT_SNAP_METERS:25, ROAD_CONNECTION_SNAP_METERS:3,
+  ROAD_ENDPOINT_SNAP_METERS:Infinity, ROAD_CONNECTION_SNAP_METERS:3,
   WALKING_SPEED_KMH:4.5, CYCLING_SPEED_KMH:15, ROUTING_URL:"https://routing.example", OVERPASS_URL:"https://roads.example",
   setTimeout, clearTimeout, queueMicrotask, AbortSignal, huayuLiveBasemapTileRevision:0, stationAccessData:null, multimodalWaysById:new Map(), GROUND_ROAD_CHECK_MS:500, GROUND_ROAD_READ_MS:24000, GROUND_ROAD_SNAPSHOT_TTL_MS:120000, HUAYU_LIVE_BASEMAP_SNAPSHOT_CACHE_MS:10800000, groundRoadSnapshots:new Map(),
   huayuLiveBasemapSharedTileCache:new Map(),
@@ -351,3 +351,23 @@ context.resumeGroundSearchOnTile(tile,changed);
 await new Promise(resolve=>setTimeout(resolve,350));
 assert.equal(resumed,1,"fresh data coalesces into a single recovery attempt");
 assert.equal(context.pendingRoadRecovery,null);
+
+assert.match(app,/const ROAD_ENDPOINT_SNAP_METERS = Infinity;/);
+for (const mode of ["walking","cycling","driving"]) {
+  const graph=context.indexNavigationRoadGraph(context.buildNavigationRoadGraph([west,east],mode));
+  for (const lon of [-0.00055,-0.035]) {
+    const route=context.findNavigationRoadRoute(graph,endpoint(lon,0.001),endpoint(0,0.003),mode);
+    assert.ok(route.endpointOffsets[0]>60);
+    assert.ok(route.geometry.coordinates.every(([x])=>Math.abs(x)<1e-9));
+    assert.equal(context.findNavigationRoadRoute(graph,endpoint(lon,0.001),endpoint(0,0.003),mode,{from:3}),null);
+  }
+}
+assert.ok(context.verifiedDrivingRoadRoute(validDriving,origin,endpoint(0.01,0.001),{},[{}, {location:[0.008,0.001]}]));
+for(const style of ["huayu-style","huayu-night-style"]){
+  const {layers}=JSON.parse(await readFile(new URL("../site/"+style+".json",import.meta.url),"utf8"));
+  const county=layers.find(l=>l.id==="huayu-place-city-admin-level-6");
+  for(const id of ["place-town","place-village","huayu-place-suburb"]){
+    const child=layers.find(l=>l.id===id);
+    assert.ok(county.minzoom<child.minzoom && layers.indexOf(county)>layers.indexOf(child));
+  }
+}

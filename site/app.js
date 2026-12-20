@@ -48,7 +48,7 @@
       kind: "vector",
       family: "huayu",
       theme: "day",
-      url: "./huayu-style.json?v=23",
+      url: "./huayu-style.json?v=24",
       credit: ' · Schema <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>',
     },
     "huayu-night": {
@@ -56,7 +56,7 @@
       kind: "vector",
       family: "huayu",
       theme: "night",
-      url: "./huayu-night-style.json?v=9",
+      url: "./huayu-night-style.json?v=10",
       credit: ' · Schema <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>',
     },
     "huayu-satellite": {
@@ -64,7 +64,7 @@
       kind: "vector",
       family: "huayu",
       theme: "satellite",
-      url: "./huayu-style.json?v=23",
+      url: "./huayu-style.json?v=24",
       credit: ' · 华域模拟卫星（OGF 地物生成，非实拍影像）',
     },
     vector: {
@@ -238,7 +238,7 @@
   // A station platform or an unmarked rail frontage can be a few blocks from
   // the selected point. If no mapped pedestrian topology exists, do not let
   // the car router turn that short station access into a large driving loop.
-  const ROAD_ENDPOINT_SNAP_METERS = 25;
+  const ROAD_ENDPOINT_SNAP_METERS = Infinity;
   const ROAD_CONNECTION_SNAP_METERS = 3;
   const GROUND_ROAD_CHECK_MS = 52000;
   const GROUND_ROAD_READ_MS = 24000;
@@ -3626,7 +3626,8 @@
       });
     }
     const longitudeScale = Math.cos(Math.min(90, maxLatitude) * Math.PI / 180) * 111320;
-    return { nodes, adjacency, segments, maxSpeed, longitudeScale, consistentNodes, snaps: new Map() };
+    const conflicts = ways.conflicts?.filter(way => roadFallbackWayAllowed(way.tags, mode));
+    return { nodes, adjacency, segments, maxSpeed, longitudeScale, consistentNodes, conflicts, snaps: new Map() };
   }
 
   function navigationRoadComponents(graph) {
@@ -3683,16 +3684,32 @@
     const latMargin = (limit + 0.000001) / 111320;
     const lonMargin = latMargin / Math.cos(point.lat * Math.PI / 180);
     const candidates = [];
-    for (const segment of segments) {
-      const { first, second } = segment;
+    let bestDistance = limit;
+    const scan = (roads) => {
+      for (const segment of roads) {
+        const { first, second } = segment;
       if (Math.min(first.lat, second.lat) > point.lat + latMargin || Math.max(first.lat, second.lat) < point.lat - latMargin
         || Math.min(first.lon, second.lon) > point.lon + lonMargin || Math.max(first.lon, second.lon) < point.lon - lonMargin) continue;
       const projection = projectPointToTransitSegment(point, first, second);
-      if (projection.distance <= limit) candidates.push({ segment, projection });
+      if (projection.distance <= limit && projection.distance <= bestDistance + 3) {
+        candidates.push({ segment, projection });
+        bestDistance = Math.min(bestDistance, projection.distance);
+      }
+      }
+    };
+    scan(segments);
+    // A 3x3 neighbourhood covers at least one cell width in every direction.
+    const covered = graph.segmentCellSize * 111320 * Math.cos(point.lat * Math.PI / 180);
+    if (graph.segmentCells && bestDistance + 3 > covered) {
+      candidates.length = 0;
+      scan(graph.segments);
     }
     candidates.sort((a, b) => a.projection.distance - b.projection.distance);
     const nearest = candidates[0]?.projection.distance;
-    const snaps = candidates.slice(0, 8).filter(({projection}) => projection.distance <= nearest + 3);
+    // Never jump past a road lost to conflicting versions of a shared node.
+    const missing = graph.conflicts?.some(way => way.geometry.some((p,i) => i > 0
+      && projectPointToTransitSegment(point,way.geometry[i-1],p).distance + 3 < nearest));
+    const snaps = missing ? [] : candidates.slice(0, 8).filter(({projection}) => projection.distance <= nearest + 3);
     graph.snaps.set(key, snaps);
     if (graph.snaps.size > 512) graph.snaps.delete(graph.snaps.keys().next().value);
     return snaps;
@@ -3822,7 +3839,7 @@
     return find();
   }
 
-  function verifiedDrivingRoadRoute(route, origin, destination, limits) {
+  function verifiedDrivingRoadRoute(route, origin, destination, limits, waypoints) {
     const points = route?.geometry?.coordinates;
     if (route?.geometry?.type !== "LineString" || !Array.isArray(points) || points.length < 2
       || !points.every((point) => Array.isArray(point) && Number.isFinite(point[0]) && Number.isFinite(point[1]))
@@ -3831,6 +3848,13 @@
     const endpointOffsets = [distanceTo(origin, points[0]), distanceTo(destination, points.at(-1))];
     if (endpointOffsets[0] > (limits.from ?? ROAD_ENDPOINT_SNAP_METERS)
       || endpointOffsets[1] > (limits.to ?? ROAD_ENDPOINT_SNAP_METERS)) return null;
+    // Large provider offsets need a matching snapped waypoint, never an arbitrary truncated line.
+    for (const [i, point] of [points[0], points.at(-1)].entries()) {
+      if (endpointOffsets[i] <= 25) continue;
+      const location = waypoints?.[i]?.location;
+      if (!Array.isArray(location) || !Number.isFinite(location[0]) || !Number.isFinite(location[1])
+        || distanceTo({lng:location[0],lat:location[1]},point) > 3) return null;
+    }
     return { ...route, endpointOffsets };
   }
 
@@ -3839,7 +3863,7 @@
     try {
       const payload = await fetchJson(ROUTING_URL + "/route/v1/driving/" + points + "?overview=full&geometries=geojson&steps=true&alternatives=true",
         signal ? 10000 : 15000, { signal });
-      const routes = (payload.routes || []).map((route) => verifiedDrivingRoadRoute(route, origin, destination, limits)).filter(Boolean);
+      const routes = (payload.routes || []).map((route) => verifiedDrivingRoadRoute(route, origin, destination, limits, payload.waypoints)).filter(Boolean);
       return routes.length ? { ...routes[0], providerAlternatives: routes.slice(1) } : null;
     } catch { return null; }
   }
@@ -4559,6 +4583,7 @@
     const chosen = new Map();
     const covered = [];
     const nodes = new Map();
+    const conflicts = [];
     const ordered = sources.slice().sort((a,b) => (b.sourceTime || 0) - (a.sourceTime || 0));
     for (const source of ordered) {
       for (const way of source.ways) {
@@ -4572,13 +4597,19 @@
         if (way.nodes.some((node, i) => {
           const known = nodes.get(String(node));
           return known && (known.lat !== way.geometry[i].lat || known.lon !== way.geometry[i].lon);
-        })) continue;
+        })) {
+          conflicts.push(way);
+          continue;
+        }
         chosen.set(id, way);
         way.nodes.forEach((node,i) => nodes.set(String(node), way.geometry[i]));
       }
       if (source.complete && source.bounds) covered.push({bounds:source.bounds, time:source.sourceTime});
     }
-    return { ways:[...chosen.values()], graphs:new Map() };
+    const ways = [...chosen.values()];
+    // Keep rejected geometry only as evidence that the local network is incomplete.
+    Object.defineProperty(ways, "conflicts", {value: conflicts.filter(way => !chosen.has(String(way.id)))});
+    return { ways, graphs:new Map() };
   }
 
   function navigationWaysFromBasemap(boxes) {
