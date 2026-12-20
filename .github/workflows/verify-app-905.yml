@@ -1,0 +1,59 @@
+name: Verify 9.0.5 download index
+on:
+  push:
+    branches: [codex/check-downloads-905-2]
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f5b9b4f78ce15e6cb78622a0023ec0392fee4cf6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check published assets and integrity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download apps-v9.0.5-preview.1 -p app-releases.json -D "$RUNNER_TEMP" --repo "$GITHUB_REPOSITORY"
+          node scripts/verify-native-release.mjs "$RUNNER_TEMP/app-releases.json" --published
+          node -e 'const m=require(process.argv[1]);if(m.release!=="apps-v9.0.5-preview.1"||m.sourceSha!=="f5b9b4f78ce15e6cb78622a0023ec0392fee4cf6"||m.items.length!==5||m.items.some(i=>i.version!=="9.0.5")||m.items.find(i=>i.platform==="android")?.applicationId!=="dev.huayu.atlas.preview")throw Error("Unexpected package list");' "$RUNNER_TEMP/app-releases.json"
+          cp "$RUNNER_TEMP/app-releases.json" site/app-releases.json
+          node <<'JS'
+          const fs=require('node:fs'),p='site/app-platform.js',s=fs.readFileSync(p,'utf8');
+          const start=s.indexOf('          const r=await root.fetch("/app-releases.json"'),end=s.indexOf('          if(desktop||nativeAndroid){',start);
+          const check=s.slice(start,end);
+          if(start<0||end<0||!s.includes("await reg?.update();"))throw Error("unexpected UI");
+          const updated=s.slice(0,start)+'          el("state").textContent="正在检查更新…";\n          if(desktop||nativeAndroid){\n'+check.trimEnd().split('\n').map(x=>'  '+x).join('\n')+s.slice(end+'          if(desktop||nativeAndroid){'.length);
+          fs.writeFileSync(p,updated.replace('            await reg?.update();',`            if(!reg){
+                        const r=await root.fetch("/desktop-assets.json",{cache:"no-store"});
+                        if(!r.ok)throw Error();
+                        const m=await r.json();
+                        if(m.schema!=="huayu-desktop-assets-v1")throw Error();
+                        el("state").textContent="线上地图程序 "+m.version+"，刷新网页可重新加载。";
+                        return;
+                      }
+                      if(reg.active&&!reg.installing&&!reg.waiting)await reg.update();
+                      const installing=reg.installing;
+                      if(installing)installing.addEventListener("statechange",()=>{
+                        if(installing.state==="installed")el("state").textContent=reg.active?"新版已就绪，请关闭所有华域窗口后重新打开。":"地图缓存已准备好。";
+                        if(installing.state==="activated")el("state").textContent="地图缓存已准备好。";
+                        if(installing.state==="redundant")el("state").textContent="缓存准备未完成，当前网页仍可使用。";
+                      });`));
+          JS
+          npm run manifest:update
+          npm run verify
+          npm run test:data-update
+          npm run data:update:check
+          npm run check:data
+      - name: Save verified release index
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/app-platform.js site/app-releases.json site/app-cache-version.js site/desktop-assets.json release/SHA256.txt
+          git diff --cached --check
+          git commit -m "Publish verified 9.0.5 packages and avoid duplicate cache updates on first launch"
+          git push origin HEAD:refs/heads/codex/verified-downloads-905-2
