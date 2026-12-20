@@ -122,16 +122,31 @@
           try{display(await callNative("update",{command:action}));return;}catch{}
         }
         if(action==="check"){
-          const r=await root.fetch("/app-releases.json",{headers:{"X-Huayu-Cache-Network":"1"},cache:"no-store"});
-          if(!r.ok)throw Error();
-          const m=await r.json(),v=m.items.find(i=>i.platform===platform)?.version;
-          const old=root.huayuDesktop?.version;
+          el("state").textContent="正在检查更新…";
           if(desktop||nativeAndroid){
+            const r=await root.fetch("/app-releases.json",{headers:{"X-Huayu-Cache-Network":"1"},cache:"no-store"});
+            if(!r.ok)throw Error();
+            const m=await r.json(),v=m.items.find(i=>i.platform===platform)?.version;
+            const old=root.huayuDesktop?.version;
             display({version:old||"旧版 Android",latest:v,notes:m.notes,phase:"manual"});
             if(nativeAndroid)el("resource").textContent="测试版独立安装，请勿卸载旧版。本地数据不会迁移。";
           }else{
             const reg=await root.navigator.serviceWorker?.getRegistration();
-            await reg?.update();
+            if(!reg){
+              const r=await root.fetch("/desktop-assets.json",{cache:"no-store"});
+              if(!r.ok)throw Error();
+              const m=await r.json();
+              if(m.schema!=="huayu-desktop-assets-v1")throw Error();
+              el("state").textContent="线上地图程序 "+m.version+"，刷新网页可重新加载。";
+              return;
+            }
+            if(reg.active&&!reg.installing&&!reg.waiting)await reg.update();
+            const installing=reg.installing;
+            if(installing)installing.addEventListener("statechange",()=>{
+              if(installing.state==="installed")el("state").textContent=reg.active?"新版已就绪，请关闭所有华域窗口后重新打开。":"地图缓存已准备好。";
+              if(installing.state==="activated")el("state").textContent="地图缓存已准备好。";
+              if(installing.state==="redundant")el("state").textContent="缓存准备未完成，当前网页仍可使用。";
+            });
             el("state").textContent=reg?.waiting?"新版已就绪，请关闭所有华域窗口后重新打开。":reg?.installing?"正在准备新版，完成后重新打开。":"已检查网页更新，重新打开可加载可用版本。";
           }
         }
