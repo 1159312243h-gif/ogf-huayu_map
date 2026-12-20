@@ -1,0 +1,17 @@
+name: Launch approved client workflow
+on:
+  push:
+    branches: [codex/launch-905-build1]
+permissions:
+  actions: write
+  contents: read
+jobs:
+  launch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start client workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$GITHUB_REPOSITORY" = "1159312243h-gif/ogf-huayu_map"
+          gh workflow run app-build.yml --repo "$GITHUB_REPOSITORY" --ref main -f build_ios=false
