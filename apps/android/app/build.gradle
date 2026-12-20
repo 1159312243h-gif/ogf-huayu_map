@@ -3,7 +3,7 @@ android {
     namespace 'dev.huayu.atlas'
     compileSdk 35
     buildFeatures { buildConfig true }
-    defaultConfig { applicationId 'dev.huayu.atlas'; minSdk 26; targetSdk 35; versionCode 90004; versionName '9.0.4' }
+    defaultConfig { applicationId 'dev.huayu.atlas.preview'; minSdk 26; targetSdk 35; versionCode 90005; versionName '9.0.5' }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     buildTypes { release { minifyEnabled false } }
 }

@@ -81,7 +81,75 @@
   }
   root.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;render();});
   root.addEventListener("appinstalled",()=>{installPrompt=null;report("华域地图已安装");render();});
+  function setupUpdates(){
+    const box=doc.getElementById("software-update");
+    if(!box)return;
+    const el=id=>doc.getElementById("update-"+id);
+    const labels={idle:"等待检查",checking:"正在检查新版…",downloading:"正在下载安装包",ready:"安装包已核验",available:"有新版可下载",manual:"请从下载页安装新版",current:"安装包已是最新版本",failed:"更新未完成，当前版本仍可使用",incompatible:"安装包标识或签名不兼容，请保留原应用。"};
+    const resources={"ready-on-restart":"地图程序已就绪，重启后启用",checking:"正在核验地图程序","kept-current":"更新未完成，已保留原程序",current:"地图程序已是最新版本"};
+    let running=false,next="",last="",timer=0;
+    const nativeDesktop=desktop&&root.huayuDesktop?.nativeUpdates;
+    const nativeAndroid=android?.postMessage;
+    function display(s){
+      el("version").textContent="当前 "+s.version+(s.latest?" · 最新 "+s.latest:"");
+      el("state").textContent=labels[s.phase]||"等待检查";
+      el("notes").textContent=s.notes||"9.0.5 · 新增更新检查与进度提示，改进道路吸附和区县标注。";
+      el("resource").textContent=resources[s.resources]||"";
+      const busy=s.phase==="downloading",checking=s.resources==="checking";
+      const progress=el("progress");
+      progress.hidden=!busy&&!checking;
+      if(busy){progress.value=s.percent;el("state").textContent+=" "+s.percent+"%";}
+      else if(checking&&s.total){progress.value=100*s.verified/s.total;el("resource").textContent+=" "+s.verified+"/"+s.total;}
+      else progress.removeAttribute("value");
+      next=s.phase==="ready"?"install":s.phase==="available"?"download":s.resources==="ready-on-restart"?"restart":"";
+      el("apply").hidden=!next;
+      el("apply").textContent=({install:"安装新版",download:"下载安装包",restart:"立即重启更新"})[next]||"";
+      el("check").disabled=busy||s.phase==="checking"||checking;
+      el("link").hidden=!["manual","incompatible"].includes(s.phase);
+      if(["available","ready","manual"].includes(s.phase)&&last!==s.phase){report("华域地图 "+s.latest+" · "+labels[s.phase]+"，请打开设置");last=s.phase;}
+      if(busy||checking||s.phase==="checking")timer=root.setTimeout(()=>run("status"),800);
+    }
+    async function run(action){
+      if(running)return;
+      root.clearTimeout(timer);running=true;
+      try{
+        if(nativeDesktop){
+          const r=await root.fetch("/api/desktop-update?action="+action,{method:"POST",headers:{"X-Huayu-Update":"1"},cache:"no-store"});
+          if(!r.ok)throw Error();
+          display(await r.json());return;
+        }
+        if(nativeAndroid){
+          try{display(await callNative("update",{command:action}));return;}catch{}
+        }
+        if(action==="check"){
+          const r=await root.fetch("/app-releases.json",{headers:{"X-Huayu-Cache-Network":"1"},cache:"no-store"});
+          if(!r.ok)throw Error();
+          const m=await r.json(),v=m.items.find(i=>i.platform===platform)?.version;
+          const old=root.huayuDesktop?.version;
+          if(desktop||nativeAndroid){
+            display({version:old||"旧版 Android",latest:v,notes:m.notes,phase:"manual"});
+            if(nativeAndroid)el("resource").textContent="测试版独立安装，请勿卸载旧版。本地数据不会迁移。";
+          }else{
+            const reg=await root.navigator.serviceWorker?.getRegistration();
+            await reg?.update();
+            el("state").textContent=reg?.waiting?"新版已就绪，请关闭所有华域窗口后重新打开。":reg?.installing?"正在准备新版，完成后重新打开。":"已检查网页更新，重新打开可加载可用版本。";
+          }
+        }
+      }catch{el("state").textContent="检查失败，请联网后重试。当前版本可以继续使用。";el("check").disabled=false;}
+      finally{running=false;}
+    }
+    el("check").onclick=()=>run("check");
+    el("apply").onclick=()=>{if(next)void run(next);};
+    if(nativeDesktop||nativeAndroid){
+      void run("status");
+      if(nativeAndroid)root.setTimeout(()=>run("check"),10000);
+      const interval=root.setInterval(()=>{if(!doc.hidden&&(nativeAndroid||!box.closest("[hidden]")))void run(nativeAndroid?"check":"status");},nativeAndroid?300000:4000);
+      root.addEventListener("pagehide",()=>{root.clearInterval(interval);root.clearTimeout(timer);},{once:true});
+    }else if(desktop)void run("check");
+    else el("version").textContent="网页版 · 9.0.5";
+  }
   function init(){
+    setupUpdates();
     doc.getElementById("app-install")?.addEventListener("click",()=>{void install().catch(()=>report("安装未完成，请使用浏览器安装菜单"));});
     render();
     if(!desktop&&root.isSecureContext&&"serviceWorker" in root.navigator){

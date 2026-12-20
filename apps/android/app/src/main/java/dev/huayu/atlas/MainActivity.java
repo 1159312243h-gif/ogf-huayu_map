@@ -16,6 +16,7 @@ import java.util.*;
 public class MainActivity extends Activity {
     private static final String ORIGIN = "https://ogf-atlas.pages.dev";
     private static final String START = ORIGIN + "/?app=native";
+    private final PackageUpdate updates=new PackageUpdate(this);
     private WebView web;
     private LocalAssets local;
     private LinearLayout layout;
@@ -146,6 +147,7 @@ public class MainActivity extends Activity {
         String id=message.optString("id"), action=message.optString("action");
         try {
             if (!trusted(web.getUrl())) throw new IOException();
+            if ("update".equals(action)) {reply(reply,id,true,updates.command(message.optString("command")),null);return;}
             if ("begin".equals(action)) {
                 if (exportFile!=null) {reply(reply,id,false,null,"请先完成当前文件保存");return;}
                 expected=message.getLong("size");
@@ -208,5 +210,5 @@ public class MainActivity extends Activity {
     @Override protected void onResume(){super.onResume();if(web!=null)web.onResume();}
     @Override protected void onSaveInstanceState(Bundle state) {web.saveState(state);super.onSaveInstanceState(state);}
     @Override public void onBackPressed() {if(web.canGoBack())web.goBack();else super.onBackPressed();}
-    @Override protected void onDestroy() {cancelExport();if(fileInput!=null)fileInput.onReceiveValue(null);web.destroy();super.onDestroy();}
+    @Override protected void onDestroy() {updates.close();cancelExport();if(fileInput!=null)fileInput.onReceiveValue(null);web.destroy();super.onDestroy();}
 }
