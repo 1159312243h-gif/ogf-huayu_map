@@ -1,0 +1,129 @@
+name: Verify nearest road and county labels
+on:
+  push:
+    branches: [codex/verify-road-label-2]
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 06937af67b49d914896f4633d3ab1de39a074e1d
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check routing and place hierarchy
+        run: |
+          node --input-type=module <<'JS'
+          import fs from "node:fs";
+          import assert from "node:assert/strict";
+          const change=(path,before,after)=>{
+            const source=fs.readFileSync(path,"utf8");
+            assert.equal(source.split(before).length,2);
+            fs.writeFileSync(path,source.replace(before,()=>after));
+          };
+          const app="site/app.js";
+          change(app,"const ROAD_ENDPOINT_SNAP_METERS = 25;", "const ROAD_ENDPOINT_SNAP_METERS = Infinity;");
+          change(app,"const candidates = [];\n    for (const segment of segments) {\n      const { first, second } = segment;",`const candidates = [];
+              let bestDistance = limit;
+              const scan = (roads) => {
+                for (const segment of roads) {
+                  const { first, second } = segment;`);
+          change(app,`      if (projection.distance <= limit) candidates.push({ segment, projection });
+              }
+              candidates.sort((a, b) => a.projection.distance - b.projection.distance);`,`      if (projection.distance <= limit && projection.distance <= bestDistance + 3) {
+                  candidates.push({ segment, projection });
+                  bestDistance = Math.min(bestDistance, projection.distance);
+                }
+                }
+              };
+              scan(segments);
+              // A 3x3 neighbourhood covers at least one cell width in every direction.
+              const covered = graph.segmentCellSize * 111320 * Math.cos(point.lat * Math.PI / 180);
+              if (graph.segmentCells && bestDistance + 3 > covered) {
+                candidates.length = 0;
+                scan(graph.segments);
+              }
+              candidates.sort((a, b) => a.projection.distance - b.projection.distance);`);
+          change(app,"function verifiedDrivingRoadRoute(route, origin, destination, limits)","function verifiedDrivingRoadRoute(route, origin, destination, limits, waypoints)");
+          change(app,"    return { ...route, endpointOffsets };",`    // Large provider offsets need a matching snapped waypoint, never an arbitrary truncated line.
+              for (const [i, point] of [points[0], points.at(-1)].entries()) {
+                if (endpointOffsets[i] <= 25) continue;
+                const location = waypoints?.[i]?.location;
+                if (!Array.isArray(location) || !Number.isFinite(location[0]) || !Number.isFinite(location[1])
+                  || distanceTo({lng:location[0],lat:location[1]},point) > 3) return null;
+              }
+              return { ...route, endpointOffsets };`);
+          change(app,"verifiedDrivingRoadRoute(route, origin, destination, limits)).filter","verifiedDrivingRoadRoute(route, origin, destination, limits, payload.waypoints)).filter");
+          for(const name of ["huayu-style","huayu-night-style"]){
+            const path="site/"+name+".json";
+            const style=JSON.parse(fs.readFileSync(path));
+            const layer=id=>style.layers.find(l=>l.id===id);
+            const county=layer("huayu-place-city-admin-level-6");
+            county.minzoom=8;
+            county.layout["text-variable-anchor"]=["center","top","bottom","left","right"];
+            county.layout["text-radial-offset"]=0.55;
+            layer("place-town").minzoom=9;
+            layer("place-village").minzoom=10;
+            fs.writeFileSync(path,JSON.stringify(style)+"\n");
+          }
+          fs.writeFileSync(app,fs.readFileSync(app,"utf8").replaceAll("huayu-style.json?v=23","huayu-style.json?v=24").replaceAll("huayu-night-style.json?v=9","huayu-night-style.json?v=10"));
+          const test="scripts/test-ground-navigation.mjs";
+          change(test,"ROAD_ENDPOINT_SNAP_METERS:25","ROAD_ENDPOINT_SNAP_METERS:Infinity");
+          fs.appendFileSync(test,`
+          assert.match(app,/const ROAD_ENDPOINT_SNAP_METERS = Infinity;/);
+          for (const mode of ["walking","cycling","driving"]) {
+            const graph=context.indexNavigationRoadGraph(context.buildNavigationRoadGraph([west,east],mode));
+            for (const lon of [-0.00055,-0.035]) {
+              const route=context.findNavigationRoadRoute(graph,endpoint(lon,0.001),endpoint(0,0.003),mode);
+              assert.ok(route.endpointOffsets[0]>60);
+              assert.ok(route.geometry.coordinates.every(([x])=>Math.abs(x)<1e-9));
+              assert.equal(context.findNavigationRoadRoute(graph,endpoint(lon,0.001),endpoint(0,0.003),mode,{from:3}),null);
+            }
+          }
+          assert.ok(context.verifiedDrivingRoadRoute(validDriving,origin,endpoint(0.01,0.001),{},[{}, {location:[0.008,0.001]}]));
+          for(const style of ["huayu-style","huayu-night-style"]){
+            const {layers}=JSON.parse(await readFile(new URL("../site/"+style+".json",import.meta.url),"utf8"));
+            const county=layers.find(l=>l.id==="huayu-place-city-admin-level-6");
+            for(const id of ["place-town","place-village","huayu-place-suburb"]){
+              const child=layers.find(l=>l.id===id);
+              assert.ok(county.minzoom<child.minzoom && layers.indexOf(county)>layers.indexOf(child));
+            }
+          }
+          `);
+          const note="导航起终点按出行方式就近匹配已加载路网中的可通行道路，取消固定25米上限。站点及换乘仍须核验，偏移不画作可通行路线。标准与深夜底图从第8级显示区县，第9级显示乡镇和街道，第10级显示村庄，区县标注优先避让。";
+          fs.appendFileSync("docs/MAP_RULES_ZH.md","\n"+note+"\n");
+          fs.appendFileSync("docs/MAP_AGENT_ZH.md","\nprepare_navigation 继续调用导航表单。"+note+"\n");
+          change("site/map-agent-contract.js","将两个已查询地点填入现有导航。","将两个已查询地点填入现有导航。起终点就近匹配可通行道路，站点和换乘仍须核验。");
+          change(app,"const ordered = sources.slice().sort((a,b) => (b.sourceTime || 0) - (a.sourceTime || 0));","const conflicts = [];\n    const ordered = sources.slice().sort((a,b) => (b.sourceTime || 0) - (a.sourceTime || 0));");
+          change(app,"        })) continue;\n        chosen.set(id, way);","        })) {\n          conflicts.push(way);\n          continue;\n        }\n        chosen.set(id, way);");
+          change(app,"return { ways:[...chosen.values()], graphs:new Map() };",`const ways = [...chosen.values()];
+              // Keep rejected geometry only as evidence that the local network is incomplete.
+              Object.defineProperty(ways, "conflicts", {value: conflicts.filter(way => !chosen.has(String(way.id)))});
+              return { ways, graphs:new Map() };`);
+          change(app,"return { nodes, adjacency, segments, maxSpeed, longitudeScale, consistentNodes, snaps: new Map() };",`const conflicts = ways.conflicts?.filter(way => roadFallbackWayAllowed(way.tags, mode));
+              return { nodes, adjacency, segments, maxSpeed, longitudeScale, consistentNodes, conflicts, snaps: new Map() };`);
+          change(app,"    const snaps = candidates.slice(0, 8).filter(({projection}) => projection.distance <= nearest + 3);",`    // Never jump past a road lost to conflicting versions of a shared node.
+              const missing = graph.conflicts?.some(way => way.geometry.some((p,i) => i > 0
+                && projectPointToTransitSegment(point,way.geometry[i-1],p).distance + 3 < nearest));
+              const snaps = missing ? [] : candidates.slice(0, 8).filter(({projection}) => projection.distance <= nearest + 3);`);
+          JS
+          npm run agent:sync
+          node scripts/test-ground-navigation.mjs
+          npm run manifest:update
+          node scripts/test-navigation-data-sources.mjs
+          node scripts/test-public-transit-routing.mjs
+          npm run verify
+          npm run test:data-update
+          npm run data:update:check
+          npm run check:data
+      - name: Save only the verified fix
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/app.js site/app-cache-version.js site/desktop-assets.json release/SHA256.txt scripts/test-ground-navigation.mjs site/huayu*style.json site/map-agent-contract.js site/_worker.js docs/MAP_RULES_ZH.md docs/MAP_AGENT_ZH.md
+          git diff --cached --check
+          git commit -m "Snap endpoints to nearest permitted roads and prioritize county names"
+          git push origin HEAD:refs/heads/codex/road-label-2
