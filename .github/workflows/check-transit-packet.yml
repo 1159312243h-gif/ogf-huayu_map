@@ -1,0 +1,64 @@
+name: Verify public transit packet merge
+on:
+  push:
+    branches: [codex/verify-transit-packet-904]
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8e10b9080a0a06ad4af61a7a2d505ad93c861476
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Fix packet handling and test the snapshot path
+        run: |
+          node --input-type=module <<'JS'
+          import fs from "node:fs";
+          import assert from "node:assert/strict";
+          const change=(path,before,after)=>{
+            const source=fs.readFileSync(path,"utf8");
+            assert.equal(source.split(before).length,2);
+            fs.writeFileSync(path,source.replace(before,()=>after));
+          };
+          change("site/app.js","collectTransitNetwork(payload.elements || [], unionBounds, true)","collectTransitNetwork(items, unionBounds, true)");
+          const test="scripts/test-navigation-data-sources.mjs";
+          change(test,'"loadRegionalNavigation","loadNavigationPilot"','"loadRegionalNavigation","loadNavigationPilot","mergeTransitBusRoutingPacket"');
+          change(test,'  assert.equal(fetched.length,2);',`  assert.equal(fetched.length,2);
+            const items=snapshot.transit.batches[0].elements;
+            const bounds=snapshot.transit.batches[0].bounds;
+            const network={stops:[]};
+            Object.assign(core,{
+              transitBusRoutingElements:new Map(),stationConnectorCache:new Map(),
+              collectTransitNetwork(received,extent,withBus){
+                assert.equal(received,items);
+                assert.equal(extent,bounds);
+                assert.equal(withBus,true);
+                return {stops:[{id:"fixture"}]};
+              },
+              mergeTransitDisplaySources:(_network,packet)=>packet.stops,
+              mergeTransitStops:stops=>stops,
+              invalidateTransitRoutingCaches(){}
+            });
+            core.mergeTransitBusRoutingPacket(network,items,bounds);
+            assert.equal(network.stops[0].id,"fixture");
+            assert.equal(core.transitBusRoutingElements.get("relation:60").tags.ref,"X1");`.replaceAll("\n  ","\n"));
+          JS
+          npm run manifest:update
+          node scripts/test-navigation-data-sources.mjs
+          node scripts/test-public-transit-routing.mjs
+          npm run verify
+          npm run test:data-update
+          npm run data:update:check
+          npm run check:data
+      - name: Save only the verified fix
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/app.js site/app-cache-version.js site/desktop-assets.json release/SHA256.txt scripts/test-navigation-data-sources.mjs
+          git diff --cached --check
+          git commit -m "Use supplied bus elements for snapshot and live route planning"
+          git push origin HEAD:refs/heads/codex/transit-packet-fix-904
