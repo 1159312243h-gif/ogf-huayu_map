@@ -166,6 +166,20 @@ async function run() {
     const source={...original,role:"station"};
     if(!knownSources.has(key(source)))refs.push(source);
   }
+  // Freight rules outlive individual map nodes. A missing rule target still
+  // needs the same official 410 / changed-tag evidence as a current station.
+  const services = JSON.parse(fs.readFileSync(root+"transit-services.json","utf8"));
+  const checkedIds = new Set(refs.map(key));
+  for (const rule of services.railOperatingRules || []) {
+    for (const id of rule.nonPassengerStationIds || []) {
+      const station = ref(id);
+      if (!station || station.type !== "node") throw Error("Invalid freight station reference: " + id);
+      if (!checkedIds.has(key(station))) {
+        refs.push({...station,role:"station"});
+        checkedIds.add(key(station));
+      }
+    }
+  }
   const result = await verifySources(refs,{onBatch:progress=>console.log(JSON.stringify(progress))});
   reconcile(preload,relations,result);
   assertReconciled(preload,relations);
