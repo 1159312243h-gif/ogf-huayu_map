@@ -1,0 +1,33 @@
+name: Inspect public transit source evidence
+on:
+  push:
+    branches: [codex/transit-points-evidence]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: transit-data-refresh-52069982752
+          github-token: ${{ github.token }}
+          run-id: 52069982752
+          path: source
+      - run: |
+          python - <<'PY'
+          import json, pathlib
+          for file in pathlib.Path("source").rglob("transit-*.json"):
+            data=json.loads(file.read_text())
+            print(file.name)
+            for s in data.get("snapshots",[]):
+              n=s.get("network",{})
+              for k in ["stops","displayStops"]:
+                print(s["id"],k,[t[:16] for t in n.get(k,[]) if str(t[0])=="446869821" or "津川南" in t[5] or str(t[10])=="446869821"])
+              for e in s.get("elements",[]):
+                if e.get("id")==446869821 or "津川南"==e.get("tags",{}).get("name"):
+                  print(str(e)[:430])
+            p=data.get("currentSourceVerification",{})
+            print([e for e in p.get("officialChecks",[]) if e.get("id")==446869821])
+          PY
