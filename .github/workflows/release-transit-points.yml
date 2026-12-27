@@ -1,0 +1,70 @@
+name: Release verified point stations after source recovery
+on:
+  push:
+    branches: [codex/release-transit-points-e1]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  wait-refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 135
+    steps:
+      - name: Require a validated full national data commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          test "$GITHUB_REPOSITORY" = "1159312243h-gif/ogf-huayu_map"
+          while true; do
+            if info=$(gh api "repos/$GITHUB_REPOSITORY/actions/jobs/161109880213"); then
+              jq -e '.run_id == 52103021426 and .name == "refresh"' <<<"$info" >/dev/null
+              if jq -e '[.steps[]|select((.name == "Rebuild and validate all generated data" or .name == "Validate refreshed data" or .name == "Commit verified repairs and changed data") and .conclusion == "success")]|length==3' <<<"$info" >/dev/null; then
+                exit 0
+              fi
+              if [[ $(jq -r .status <<<"$info") == completed ]]; then
+                echo "::error::Full generation failed to validate or commit; keeping previous site"
+                exit 1
+              fi
+            fi
+            sleep 90
+          done
+  publish:
+    needs: wait-refresh
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Apply only the checked client changes on fresh data
+        run: |
+          set -eo pipefail
+          git fetch --depth=2 origin b651934912b973c6d77e34ae855d351c098d2729
+          git diff --binary 4388bacafd73d567e2ed7df14e670d7a9aff0253 b651934912b973c6d77e34ae855d351c098d2729 -- site/app.js site/map-agent-contract.js site/index.html scripts/test-transit-display.mjs scripts/lib/transit-display-acceptance.mjs docs/MAP_RULES_ZH.md docs/MAP_AGENT_ZH.md | git apply --index
+          git diff --cached --name-only | grep -Fx site/app.js
+          npm run agent:sync
+          npm run manifest:update
+          node scripts/test-transit-display.mjs
+          npm run verify
+          npm run test:data-update
+          npm run data:update:check
+          npm run check:data
+      - name: Fast-forward only if main did not change and dispatch the production workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/_worker.js site/app-cache-version.js site/desktop-assets.json release/SHA256.txt
+          git diff --cached --check
+          git diff --exit-code -- site docs scripts release/SHA256.txt
+          git commit -m "Display one service line and count only point stations in the metro view"
+          git push origin HEAD:main
+          gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main
