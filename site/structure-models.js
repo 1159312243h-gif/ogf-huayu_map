@@ -242,6 +242,7 @@
             shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nvec4 huayuTag=vHuayuHeight>0.0 && vHuayuRoof.a>0.5 ? vHuayuRoof : vHuayuWall; diffuseColor.rgb=mix(diffuseColor.rgb,huayuTag.rgb,huayuTag.a);');
           };
           material.customProgramCacheKey=()=>"huayu-structure-colors-v2-material";
+          root.HuayuModelAppearance?.bind(material, this.options.night);
         });
         const mesh=new T.InstancedMesh(geometry,materials.length===1 ? materials[0] : materials,batch.length);mesh.frustumCulled=false;
         this.resources.push(geometry,...materials);this.meshes.push({mesh,batch,asset});

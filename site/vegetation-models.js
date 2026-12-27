@@ -262,6 +262,8 @@
       const trunkMaterial = new T.MeshLambertMaterial({color: this.options.night ? "#6b6254" : "#8c7860"});
       const crownMaterial = new T.MeshLambertMaterial({color: "#ffffff"});
       this.resources = [trunkGeometry, crownGeometry, trunkMaterial, crownMaterial];
+      root.HuayuModelAppearance?.bind(trunkMaterial, this.options.night);
+      root.HuayuModelAppearance?.bind(crownMaterial, this.options.night);
       this.meshes = [];
       for (const garden of [false, true]) {
         const batch = trees.filter(t => t.garden === garden);
@@ -278,6 +280,7 @@
         for(const piece of asset.pieces) {
           const materials=[piece.material].flat().map(material=>material.clone());
           materials.forEach(material=>{material.depthTest=true;material.depthWrite=!material.transparent;});
+          materials.forEach(material => root.HuayuModelAppearance?.bind(material, this.options.night));
           this.resources.push(...materials);
           const mesh=new T.InstancedMesh(piece.geometry,materials.length===1 ? materials[0] : materials,subset.length);
           mesh.frustumCulled=false;(garden ? this.gardenGroup : this.woodGroup).add(mesh);

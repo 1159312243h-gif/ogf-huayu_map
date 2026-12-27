@@ -240,6 +240,7 @@
     uniform vec3 wallLightColor;
     uniform float wallLightIntensity;
     uniform float wallVerticalGradient;
+    uniform float whiteWall;
     attribute vec3 position;
     attribute vec3 normal;
     attribute vec3 color;
@@ -247,7 +248,8 @@
     varying vec3 wallColor;
     void main() {
       gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      float colorValue = dot(color, vec3(0.2126, 0.7152, 0.0722));
+      vec3 baseColor = whiteWall > 0.0 ? vec3(whiteWall) : color;
+      float colorValue = dot(baseColor, vec3(0.2126, 0.7152, 0.0722));
       float directional = clamp(dot(normal, wallLightPosition), 0.0, 1.0);
       directional = mix(1.0-wallLightIntensity, max(1.0-colorValue+wallLightIntensity, 1.0), directional);
       if (normal.y != 0.0) {
@@ -257,7 +259,7 @@
           mix(0.7,0.98,1.0-wallLightIntensity), 1.0);
         directional *= mix(1.0, topShade, wallVerticalGradient);
       }
-      wallColor = clamp((color+vec3(0.03))*directional*wallLightColor,
+      wallColor = clamp((baseColor+vec3(0.03))*directional*wallLightColor,
         mix(vec3(0.0),vec3(0.3),vec3(1.0)-wallLightColor),vec3(1.0));
     }`;
   const WALL_FRAGMENT_SHADER = `
@@ -393,6 +395,9 @@
         return;
       }
       if (!this.renderer || this.failed) return;
+      // Tiles first meshed in white mode sampled a neutral native wall.
+      // Re-evaluate gables once the restored color expression is active.
+      if (this.builtInWhite && root.HuayuModelAppearance?.getMode() === "color") this.dirty = true;
       if (this.elevationDirty && !this.dirty && this.mesh
         && this.terrainActive === Boolean(this.map.getTerrain?.())
         && this.items.every((item, index) => this.elevation(item) === this.elevations?.[index])) {
@@ -433,6 +438,7 @@
         .scale(new T.Vector3(this.scale, -this.scale, this.scale));
       const batches = {roof:[], wall:[]}, color = new T.Color();
       const elevations = [];
+      this.builtInWhite = root.HuayuModelAppearance?.getMode() === "white";
       const nativePaint = this.map.style?.getLayer?.(this.options.buildingLayer)?.paint;
       for (const item of this.items) {
         const feature = item.feature, properties = feature.properties || {};
@@ -497,8 +503,9 @@
       const material = this.material || new T.MeshLambertMaterial({vertexColors: true, side: T.DoubleSide,
         polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
       material.depthTest = true; material.depthWrite = true;
+      root.HuayuModelAppearance?.bind(material, this.options.night);
       this.wallMaterial ||= new T.RawShaderMaterial({vertexShader:WALL_VERTEX_SHADER,fragmentShader:WALL_FRAGMENT_SHADER,
-        side:T.DoubleSide,uniforms:{wallLightPosition:{value:new T.Vector3()},wallLightColor:{value:new T.Vector3(1,1,1)},
+        side:T.DoubleSide,uniforms:{whiteWall:root.HuayuModelAppearance?.wall(this.options.night) || {value:0},wallLightPosition:{value:new T.Vector3()},wallLightColor:{value:new T.Vector3(1,1,1)},
           wallLightIntensity:{value:.5},wallVerticalGradient:{value:1},wallOpacity:{value:1}},
         blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,depthTest:true,depthWrite:true});
       if(this.mesh)this.scene.remove(this.mesh);

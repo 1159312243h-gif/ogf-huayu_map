@@ -2,7 +2,7 @@
   "schema": "huayu-desktop-assets-v1",
   "runtime": 1,
   "version": "9.0.5",
-  "revision": "b9136a2942b0c452aeb1f2884219136a6b4816b971b7bbf6fbb74cdbfc62fedc",
+  "revision": "74e5eedfd660a5ae57c099334fbe57809bfb7e8e81e139cbf4763306327b1b97",
   "files": [
     {
       "path": "BUILDING_MODEL_VERSION.md",
@@ -58,7 +58,7 @@
     {
       "path": "app-cache-version.js",
       "bytes": 93,
-      "sha256": "591f65194e8b4b58e0d3999ac37dd4304b3e316cab6411f0da8106ca8a2130c9",
+      "sha256": "471e06e4e954b703d21c273aaebfa3e8fb76cd7b50e070a4bc55679d89a9a205",
       "kind": "code"
     },
     {
@@ -114,8 +114,8 @@
     },
     {
       "path": "app.js",
-      "bytes": 2001583,
-      "sha256": "aaa27f423a2ba379f8ba272bc531bf52582954ee3a5d4fdb2c991564909d8fc1",
+      "bytes": 2004187,
+      "sha256": "79aea1dabf827cd7b3d191e5d5a0c159457e578412ca50267feb9b5bdd9b9d04",
       "kind": "code"
     },
     {
@@ -231,14 +231,14 @@
     },
     {
       "path": "bridge-models.js",
-      "bytes": 73705,
-      "sha256": "789699d5c550efbdd2116a40719f22b0608a8def53c6729f4faa4a71ccb6c67c",
+      "bytes": 73780,
+      "sha256": "eaa7cfc99d0151a515d91b3ca165faee713c8d527a2e3d4f99f498428c6c30f4",
       "kind": "code"
     },
     {
       "path": "building-roofs.js",
-      "bytes": 31576,
-      "sha256": "7ee99b9f1daa39eda4927ba900c2f86b645508e7b693b707b9cb7803b804b0bf",
+      "bytes": 32146,
+      "sha256": "225f5aaf563d39a6ce00bc4fb06f837fade252a80e1689500d15b095bda40bfa",
       "kind": "code"
     },
     {
@@ -273,8 +273,8 @@
     },
     {
       "path": "facility-models.js",
-      "bytes": 39438,
-      "sha256": "1f20eb5260b04b3f724a8b2184bd49513e8117b0c8cb9c8f81e50ce65963b4c1",
+      "bytes": 39611,
+      "sha256": "f813cd204e2df0c4f8c2bcb2ec23af5e0e6276e97e15ff20cf0dcef4a58efc12",
       "kind": "code"
     },
     {
@@ -312,8 +312,8 @@
     },
     {
       "path": "huayu-night-style.json",
-      "bytes": 75192,
-      "sha256": "e6b3d91fb0662d2859ade79b6d7058ab0b370c2058c23f1dd6e18bf13a0086fb",
+      "bytes": 77298,
+      "sha256": "f11bb58c5052f7a1c8f71674c168b80399d542aafe1faa795bffe9b03bc696f1",
       "kind": "code"
     },
     {
@@ -324,14 +324,14 @@
     },
     {
       "path": "huayu-style.json",
-      "bytes": 75182,
-      "sha256": "03651df5bf13372a527ce86ad9144d67de9816c8ad3815f7c2576a5ceafaf177",
+      "bytes": 77288,
+      "sha256": "5b36c84f44315f49c6f2296d8c63b0c09fe05a4f80589af1ef5ea771aa3f3638",
       "kind": "code"
     },
     {
       "path": "index.html",
-      "bytes": 234763,
-      "sha256": "b1e0739e5a35949ead0ef06f2d06bdae17b937beaeca1ee5169dbde56f05ebe3",
+      "bytes": 236651,
+      "sha256": "2cf2072a0c29d0f8d92ef62cfc883471595662976a62f39ee8b29d69893034e5",
       "kind": "code"
     },
     {
@@ -366,8 +366,8 @@
     },
     {
       "path": "map-agent-contract.js",
-      "bytes": 15705,
-      "sha256": "b2f9435d111236fe4094a47393dae567e47605ec98cfb50985aa8e3145cb6b8f",
+      "bytes": 16159,
+      "sha256": "f69ccf5d8bdcb15bf31e09eb5ed95ea3b0a402693ada525bb7d494c2738f8f9a",
       "kind": "code"
     },
     {
@@ -378,8 +378,8 @@
     },
     {
       "path": "map-agent-tools.js",
-      "bytes": 13703,
-      "sha256": "a5e888a6fb65192d29211d1945df37cb5be94da9fe856a809a3dc5f3af2a6b7d",
+      "bytes": 14247,
+      "sha256": "c10780bbb56826159c4ea61d26020ff2a96f7615f7f364a6ba4b5b451ef91641",
       "kind": "code"
     },
     {
@@ -416,6 +416,12 @@
       "path": "maplibre-gl.js",
       "bytes": 1056837,
       "sha256": "45a9b07a9189ce56054c620a947ccf41e291e58c95e9b61533b740aaa65ee5cb",
+      "kind": "code"
+    },
+    {
+      "path": "model-appearance.js",
+      "bytes": 3010,
+      "sha256": "356669834eea862f71c957dc1691a445ae143f7e4f2ddd3e8528817f4d5d359c",
       "kind": "code"
     },
     {
@@ -692,6 +698,12 @@
       "kind": "code"
     },
     {
+      "path": "perspective-view.js",
+      "bytes": 5584,
+      "sha256": "5275d527b68225d357b348c2659d69304d49d3615fbc6fbe05f3df136a113bf8",
+      "kind": "code"
+    },
+    {
       "path": "place-search.js",
       "bytes": 4084,
       "sha256": "4c47203efe1daca56e15682f678e5e0fd137e2aaaea984e032b9e5b679de5090",
@@ -756,8 +768,8 @@
     },
     {
       "path": "structure-models.js",
-      "bytes": 23155,
-      "sha256": "fb235230b1882992cfc5cc91b84a08714e351c2a0b25716e3b4d56a93abdea31",
+      "bytes": 23228,
+      "sha256": "ccd3482afe0a34055efbadef526a7547ff6a1d293067ee69454cdb4680a101af",
       "kind": "code"
     },
     {
@@ -1644,8 +1656,8 @@
     },
     {
       "path": "vegetation-models.js",
-      "bytes": 23094,
-      "sha256": "eb3d5b02734b3c691e08562d75cb39af478a7785c664bfd721209caf9dc47fd7",
+      "bytes": 23346,
+      "sha256": "219369ced14366690f2615cc82d686aec9be2736bf1562175a3f9560d9e06eb8",
       "kind": "code"
     },
     {

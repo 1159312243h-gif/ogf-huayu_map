@@ -21,10 +21,20 @@
     const handlers={
       get_capabilities:async()=>({version:contract.version,panels:contract.panels,tools:contract.tools.map(({name,description,effect})=>({name,description,effect}))}),
       get_app_status:async()=>{if(!root.HuayuApp)throw Error("应用适配模块尚未加载");return root.HuayuApp.status();},
+      set_perspective_labels:async({hidden},ctx)=>{
+        guard(ctx);
+        if(!root.HuayuPerspective)throw Error("矢量视角尚未加载");
+        return root.HuayuPerspective.setHidden(hidden);
+      },
+      set_model_appearance:async({mode},ctx)=>{
+        guard(ctx);
+        if(!root.HuayuModelAppearance)throw Error("三维模型配色模块尚未加载");
+        return root.HuayuModelAppearance.setMode(mode);
+      },
       get_map_context:async()=>{
         const view=atlas.getDatasetContext?.(),camera=view?.perspective&&view.vector||atlas.map;
         const c=camera.getCenter(),b=camera.getBounds(),f=atlas.getSelectedFeature();
-        return {center:{lat:c.lat,lng:c.lng},zoom:camera.getZoom()+(view?.perspective?1:0),perspective:Boolean(view?.perspective),bounds:[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()],
+        return {hidePerspectiveText:root.HuayuPerspective?.getHidden(),modelAppearance:root.HuayuModelAppearance?.getMode(),center:{lat:c.lat,lng:c.lng},zoom:camera.getZoom()+(view?.perspective?1:0),perspective:Boolean(view?.perspective),bounds:[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()],
           selected:f?refFor({osm_type:f.type,osm_id:f.id,name:f.label,lat:f.lat,lon:f.lng}):null,
           attachment:getFile()?{name:getFile().name,size:getFile().size,contentSentToModel:false}:null};
       },

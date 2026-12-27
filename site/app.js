@@ -48,7 +48,7 @@
       kind: "vector",
       family: "huayu",
       theme: "day",
-      url: "./huayu-style.json?v=24",
+      url: "./huayu-style.json?v=25",
       credit: ' · Schema <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>',
     },
     "huayu-night": {
@@ -56,7 +56,7 @@
       kind: "vector",
       family: "huayu",
       theme: "night",
-      url: "./huayu-night-style.json?v=10",
+      url: "./huayu-night-style.json?v=11",
       credit: ' · Schema <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>',
     },
     "huayu-satellite": {
@@ -64,7 +64,7 @@
       kind: "vector",
       family: "huayu",
       theme: "satellite",
-      url: "./huayu-style.json?v=24",
+      url: "./huayu-style.json?v=25",
       credit: ' · 华域模拟卫星（OGF 地物生成，非实拍影像）',
     },
     vector: {
@@ -937,6 +937,11 @@
     "waterway-other", "waterway-other-intermittent", "waterway-stream-canal",
     "waterway-stream-canal-intermittent", "waterway_river", "waterway-river-intermittent",
     "water", "water-intermittent",
+    "tunnel-service-track-casing", "tunnel-minor-casing", "tunnel-secondary-casing",
+    "tunnel-tertiary-casing", "tunnel-trunk-casing", "tunnel-primary-casing",
+    "tunnel-motorway-casing", "tunnel-path", "tunnel-service-track",
+    "tunnel-minor", "tunnel-secondary", "tunnel-tertiary",
+    "tunnel-trunk", "tunnel-primary", "tunnel-motorway",
     "highway-motorway-link-casing", "highway-link-casing", "highway-minor-casing",
     "highway-secondary-tertiary-casing", "highway-primary-casing", "highway-trunk-casing",
     "highway-motorway-casing", "highway-path", "highway-motorway-link", "highway-link",
@@ -1351,6 +1356,7 @@
         const glMap = layer.getMaplibreMap();
         vectorMap = glMap;
         installVectorCameraCoverageBounds(glMap);
+        window.HuayuPerspective.install(glMap, isHuayuBasemapId(id));
         if (isHuayuBasemapId(id)) {
           onStyleImageMissing = (event) => addHuayuPoiImage(glMap, event.id);
           glMap.on("styleimagemissing", onStyleImageMissing);
@@ -1952,6 +1958,18 @@
   elements.boundaryLevelsButton.addEventListener("click", loadAdministrativeLevelCatalog);
   elements.huaxiaAdminCatalogLoad.addEventListener("click", loadHuaxiaAdministrativeCatalog);
   document.getElementById("huaxia-admin-catalog-refresh").addEventListener("click", loadHuaxiaAdministrativeCatalog);
+  const modelAppearanceField = document.getElementById("setting-model-appearance");
+  modelAppearanceField.value = window.HuayuModelAppearance.getMode();
+  modelAppearanceField.addEventListener("change", () => window.HuayuModelAppearance.setMode(modelAppearanceField.value));
+  window.addEventListener("huayu-model-appearance-change", ({detail}) => {
+    modelAppearanceField.value = detail.mode;
+    const glMap = currentVectorBasemap();
+    if (glMap?.style) {
+      syncHuayuModelOcclusion(glMap);
+      glMap.triggerRepaint();
+    }
+    if (!detail.saved) showToast("设置仅在本次打开中生效，浏览器未允许保存");
+  });
   const renderSettingFields = {
     treeModel: document.getElementById("setting-tree-model"),
     vegetationDensity: document.getElementById("setting-vegetation-density"),
@@ -1971,6 +1989,8 @@
   }
   document.getElementById("reset-render-settings").addEventListener("click", () => {
     window.HuayuModelOptions?.reset();
+    window.HuayuModelAppearance.setMode("color");
+    window.HuayuPerspective.setHidden(false);
     window.HuayuVegetation.setPreferences(window.HuayuVegetation.DEFAULTS);
     window.HuayuBridgeModels.setPreferences(window.HuayuBridgeModels.DEFAULTS);
     window.HuayuSunlight.setPreferences(window.HuayuSunlight.DEFAULTS);
@@ -2227,6 +2247,13 @@
     applyVectorCameraControls();
   });
   elements.vectorCameraReset.addEventListener("click", () => exitVectorPerspectiveMode());
+  const vectorHideText = document.getElementById("vector-hide-text");
+  vectorHideText.checked = window.HuayuPerspective.getHidden();
+  vectorHideText.addEventListener("change", () => window.HuayuPerspective.setHidden(vectorHideText.checked));
+  window.addEventListener("huayu-perspective-labels", ({detail}) => {
+    vectorHideText.checked = detail.hidden;
+    if (!detail.saved) showToast("当前浏览器未允许保存，仅在本次打开时生效");
+  });
   elements.vectorPitch.addEventListener("input", applyVectorCameraControls);
   elements.vectorBearing.addEventListener("input", applyVectorCameraControls);
   elements.closeMapView.addEventListener("click", hideMapViewMenu);
@@ -23056,8 +23083,10 @@
     const layerOrder = glMap?.getLayersOrder?.();
     const orderSignature = layerOrder?.join("|");
     const modelOpacity = state?.satellite ? 0 : 1;
-    if (state && orderSignature && state.orderSignature === orderSignature
-      && state.models?.every(id => glMap.getPaintProperty(id, "fill-extrusion-opacity") === modelOpacity)) {
+    const mode = globalThis.HuayuModelAppearance?.getMode();
+    if (state && state.modelMode === mode && orderSignature && state.orderSignature === orderSignature
+      && state.models?.every(id => glMap.getPaintProperty(id, "fill-extrusion-opacity") === modelOpacity
+        && (mode !== "white" || state.satellite || globalThis.HuayuModelAppearance.isNeutral(glMap, id, state.night)))) {
       if (state.satellite) {
         state.syncing = true;
         try { syncHuayuSatelliteSurfaces(glMap, state); syncHuayuSatelliteAnnotations(glMap, state); }
@@ -23082,6 +23111,7 @@
         if (!layer) continue;
         if (layer.type === "fill-extrusion") {
           models.push(id);
+          globalThis.HuayuModelAppearance?.paint(glMap, id, state?.night, satellite);
           // Solids must not show roads or farther models through their faces.
           // Keep holes, roof bases and model heights in the actual geometry.
           const opacity = satellite ? 0 : 1;
@@ -23151,6 +23181,7 @@
       }
       if (state) {
         state.orderSignature = order.join("|");
+        state.modelMode = mode;
         state.models = models.filter(id => (definitions.get(id) || glMap.getLayer(id))?.type === "fill-extrusion");
       }
     } finally {
@@ -23160,7 +23191,7 @@
 
   function activateHuayuModelOcclusion(glMap) {
     if (huayuModelOcclusionStates.has(glMap)) return;
-    const state = {syncing: false, satellite: Boolean(huayuOverlayPalette(glMap).satellite),
+    const state = {syncing: false, satellite: Boolean(huayuOverlayPalette(glMap).satellite), night: Boolean(huayuOverlayPalette(glMap).night),
       onStyleData: () => syncHuayuModelOcclusion(glMap)};
     huayuModelOcclusionStates.set(glMap, state);
     // Sources and model layers arrive asynchronously and may be reinserted on
@@ -28679,6 +28710,27 @@
         20, roadColorAtZoom("#edf1ef")];
     const roadLayerOrder = ["case", ["all", ["==", ["get", "bridge"], 1],
       ["==", ["get", "layerExplicit"], 0], ["==", ["get", "layer"], 0]], 1, ["get", "layer"]];
+    // Only the two edges are dashed. Draw the tunnel below surface roads so
+    // that intersections don't imply a connection to the underground way.
+    const tunnelFilter = ["all", ["==", ["get", "renderKind"], "road"], ["==", ["get", "tunnel"], 1]];
+    const tunnelLayout = { "line-cap": "butt", "line-join": "round", "line-sort-key": roadLayerOrder };
+    addLayer({
+      id: HUAYU_LIVE_BASEMAP_LAYERS.tunnelCasing,
+      type: "line", source: HUAYU_LIVE_BASEMAP_SOURCE, minzoom: huayuLiveBasemapMinimumZoom(),
+      filter: tunnelFilter, layout: tunnelLayout,
+      paint: {
+        "line-color": roadCasingColor, "line-opacity": palette.satellite ? 0.36 : 0.94,
+        "line-gap-width": roadWidth,
+        "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.55, 15, 0.9, 18, 1.35, 20, 1.8],
+        "line-dasharray": [4, 3],
+      },
+    }, roadBeforeId);
+    addLayer({
+      id: HUAYU_LIVE_BASEMAP_LAYERS.tunnel,
+      type: "line", source: HUAYU_LIVE_BASEMAP_SOURCE, minzoom: huayuLiveBasemapMinimumZoom(),
+      filter: tunnelFilter, layout: tunnelLayout,
+      paint: { "line-color": roadColor, "line-width": roadWidth, "line-opacity": palette.satellite ? 0.44 : 0.78 },
+    }, roadBeforeId);
     addLayer({
       id: HUAYU_LIVE_BASEMAP_LAYERS.roadCasing,
       type: "line",
@@ -28703,29 +28755,6 @@
           "path", huayuSatelliteTextureImage(glMap, "ground", "#91886c"),
           huayuSatelliteTextureImage(glMap, "urban", palette.liveRoadMinor)]} : {}),
       },
-    }, roadBeforeId);
-    // Tunnel ways are intentionally separate from the surface-road filters.
-    // Keep a subdued dashed corridor so the loaded tunnel and its simulated
-    // flow remain locatable without pretending that underground cars are on
-    // the ground. Vehicle meshes still require a valid underground surface.
-    const tunnelFilter = ["all", ["==", ["get", "renderKind"], "road"], ["==", ["get", "tunnel"], 1]];
-    addLayer({
-      id: HUAYU_LIVE_BASEMAP_LAYERS.tunnelCasing,
-      type: "line",
-      source: HUAYU_LIVE_BASEMAP_SOURCE,
-      minzoom: huayuLiveBasemapMinimumZoom(),
-      filter: tunnelFilter,
-      layout: { "line-cap": "butt", "line-join": "round", "line-sort-key": roadLayerOrder },
-      paint: { "line-color": palette.night ? "#3f464a" : "#c3c7c5", "line-opacity": palette.satellite ? 0.22 : 0.88, "line-width": roadCasingWidth },
-    }, roadBeforeId);
-    addLayer({
-      id: HUAYU_LIVE_BASEMAP_LAYERS.tunnel,
-      type: "line",
-      source: HUAYU_LIVE_BASEMAP_SOURCE,
-      minzoom: huayuLiveBasemapMinimumZoom(),
-      filter: tunnelFilter,
-      layout: { "line-cap": "butt", "line-join": "round", "line-sort-key": roadLayerOrder },
-      paint: { "line-color": palette.night ? "#697276" : "#8d9697", "line-opacity": palette.satellite ? 0.28 : 0.9, "line-width": roadWidth, "line-dasharray": [1.2, 1.2] },
     }, roadBeforeId);
     const railwayWidthExpression = (hatching = false) => {
       const serviceStops = hatching
@@ -29074,7 +29103,7 @@
       || !state.snapshotTileKeys?.size) return false;
     const requiredLayers = [HUAYU_LIVE_BASEMAP_LAYERS.land, HUAYU_LIVE_BASEMAP_LAYERS.water,
       HUAYU_LIVE_BASEMAP_LAYERS.waterway, HUAYU_LIVE_BASEMAP_LAYERS.roadCasing,
-      HUAYU_LIVE_BASEMAP_LAYERS.road, HUAYU_LIVE_BASEMAP_LAYERS.tunnel,
+      HUAYU_LIVE_BASEMAP_LAYERS.road, HUAYU_LIVE_BASEMAP_LAYERS.tunnelCasing, HUAYU_LIVE_BASEMAP_LAYERS.tunnel,
       HUAYU_LIVE_BASEMAP_LAYERS.railway,
       HUAYU_LIVE_BASEMAP_LAYERS.treeTrunk, HUAYU_LIVE_BASEMAP_LAYERS.treeCanopy];
     if (requiredLayers.some((layerId) => !state.glMap.getLayer(layerId))) return false;
@@ -29604,8 +29633,8 @@
       const roadOnly = glMap.getZoom() < HUAYU_LIVE_BASEMAP_MIN_ZOOM || state.roadOverview;
       const majorRoadsOnly = state.activeTier !== "live" && state.snapshotTileKeys?.size
         && [...state.snapshotTileKeys].every(key => Number(key.split("/")[0]) === 13);
-      const omittedMinor = majorRoadsOnly && /^(highway-(minor|path)|highway-name-(minor|path))/u.test(layerId);
-      const replaced = nextEnabled && !omittedMinor && (!roadOnly || /^(highway-|bridge-)/u.test(layerId));
+      const omittedMinor = majorRoadsOnly && /^(highway-(minor|path)|highway-name-(minor|path)|tunnel-(minor|service-track|path))/u.test(layerId);
+      const replaced = nextEnabled && !omittedMinor && (!roadOnly || /^(highway-|bridge-|tunnel-)/u.test(layerId));
       const visibility = replaced ? "none" : state.publishedLayerVisibility.get(layerId);
       if (glMap.getLayoutProperty(layerId, "visibility") !== visibility) {
         glMap.setLayoutProperty(layerId, "visibility", visibility);
@@ -32102,7 +32131,7 @@
     if (transform) transform.setPitch(Math.min(glMap.getPitch(), building ? 65 : 50));
     const bounds = huayuAdministrativeQueryBounds(transform ? {getBounds:() => transform.getBounds()} : glMap);
     if (!bounds) return [];
-    const z = huayuLiveBuildingTileZoom(glMap), scale = 2 ** z;
+    const z = building && glMap.buildingZoom != null ? glMap.buildingZoom : huayuLiveBuildingTileZoom(glMap), scale = 2 ** z;
     const nw = huayuLiveBuildingTileAt(bounds.west, bounds.north, z);
     const se = huayuLiveBuildingTileAt(bounds.east, bounds.south, z);
     const center = glMap.getCenter();
@@ -32793,8 +32822,11 @@
       return;
     }
 
-    const tileZoom = huayuLiveBuildingTileZoom(glMap);
+    // Use larger complete building tiles at city scale. Keep the level
+    // independent of pitch and bearing so orbiting reuses the same cache.
+    const tileZoom = Math.min(huayuLiveBuildingTileZoom(glMap), glMap.getZoom() < 16 ? 14 : 15);
     state.detailView = huayuModelDetailView(glMap);
+    state.detailView.buildingZoom = tileZoom;
     const tiles = huayuModelDetailTiles(state.detailView,state,HUAYU_BUILDING_SOURCE_BYTES);
     const nextVisibleTileSignature = `${tileZoom}|${tiles.map((tile) => tile.key).sort().join(",")}`;
     const visibleTilesChanged = nextVisibleTileSignature !== state.visibleTileSignature;
@@ -35544,6 +35576,7 @@
     // At exactly 90 degrees an orbit centred on the ground puts the camera
     // on that same plane. Lift the camera target only when eye clearance is
     // exhausted; never change model or terrain elevations.
+    globalThis.HuayuPerspective?.stabilize(transform);
     const horizontal = transform.pitch > 85;
     this.setCenterClampedToGround(!horizontal);
     if (!horizontal) return {};
@@ -35574,7 +35607,8 @@
       && selectedBasemapId !== "huayu-satellite";
     elements.vectorCameraControls.hidden = !vectorSelected;
     const glMap = vectorPerspectiveActive ? vectorPerspectiveMap : null;
-    const pitch = glMap ? Math.round(glMap.getPitch()) : 0;
+    globalThis.HuayuPerspective?.sync(glMap);
+    const pitch = glMap ? Math.round(glMap.getPitch()*10)/10 : 0;
     const bearing = glMap ? normalizedVectorBearing(glMap.getBearing()) : 0;
     elements.appShell.classList.toggle("is-vector-horizon", vectorPerspectiveActive && pitch > 70);
     elements.vectorPitch.value = String(pitch);
@@ -36231,6 +36265,11 @@
       return;
     }
     if (!vectorPerspectiveActive && !enterVectorPerspectiveMode(pitch, bearing)) return;
+    const camera = vectorPerspectiveMap;
+    if (camera?.easeTo && pitch >= 75 && camera.getPitch() >= 70 && bearing === normalizedVectorBearing(camera.getBearing())) {
+      camera.easeTo({pitch, bearing, duration: 135, easing: t => t * (2 - t)});
+      return;
+    }
     vectorPerspectiveMap?.jumpTo?.({ pitch, bearing });
     syncHuayuCityWallPerspectiveLayers(vectorPerspectiveMap);
     syncHuayuWallPerspectiveLayers(vectorPerspectiveMap);

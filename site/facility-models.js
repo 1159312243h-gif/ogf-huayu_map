@@ -438,6 +438,7 @@
       const metal=new T.MeshLambertMaterial({color:this.options.night ? "#788895" : "#ece9dc"});
       const paint=new T.MeshLambertMaterial({color:this.options.night ? "#78979d" : "#6d9ba4"});
       const glass=new T.MeshLambertMaterial({color:this.options.night ? "#e3bd72" : "#68879b"});
+      for (const material of [metal, paint, glass]) root.HuayuModelAppearance?.bind(material, this.options.night);
       const cylinder=new T.CylinderGeometry(1,1,1,6).rotateX(Math.PI/2),box=new T.BoxGeometry(1,1,1),ring=new T.TorusGeometry(1,0.018,6,64).rotateX(Math.PI/2);
       this.resources=[metal,paint,glass,cylinder,box,ring];this.groups=[];
       for(const wheel of this.prepared.wheels) {
@@ -502,6 +503,7 @@
       this.facilityBatches=[];
       for(const [color,items] of batches){
         const material=new T.MeshLambertMaterial({color}),mesh=new T.InstancedMesh(box,material,items.length);
+        root.HuayuModelAppearance?.bind(material, night);
         mesh.frustumCulled=false;this.resources.push(material);this.scene.add(mesh);this.facilityBatches.push({mesh,items});
       }
     }

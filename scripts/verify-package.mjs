@@ -57,7 +57,7 @@ for (const file of files) {
 
 for (const required of ["transport-timetable-core.js","transport-timetable-server.js","transport-timetable-navigation.js","transport-timetables.js","_routes.json","updater-jwks.json","transit-station-data.js","transit-template-core.js","transit-templates.js","transit-templates.css","transit-template-references.json","brand-management.js","brand-management-server.js","brand-logo-core.js","brand-logo-cache.js","brand-logo-server.js","brand-logos.js","brand-logos.css","brand-logos.json","map-agent-providers.js","map-agent-contract.js","map-agent-tools.js","map-agent-server.js","map-agent.js","_headers", "_worker.js", "app.js", "personal-data.js", "feature-info.js", "shared-datasets.js", "shared-dataset-core.js", "shared-dataset-theme.js", "shared-dataset-worker.js", "index.html", "huayu-style.json",
   "transit-preload.json", "transit-relations.json", "station-access.json", "railway-routing.json",
-  "terrain-preload.json.gz", "terrain-preload-manifest.json", "model-options.js", "model-assets.js", "building-roofs.js", "building-tiles.js",
+  "terrain-preload.json.gz", "terrain-preload-manifest.json", "model-appearance.js", "model-options.js", "model-assets.js", "building-roofs.js", "building-tiles.js",
   "bridge-models.js", "facility-models.js", "sunlight.js", "sunlight-shadows.js", "map-export.js", "feature-data.js", "saved-places.js", "overlay-bounds.js", "map-help.js",
   "coastline.js", "coastline-client.js", "coastline-worker.js", "vendor/polygon-clipping-0.15.7.js", "vendor/polygon-clipping-LICENSE.md",
   "brand-data.js", "brand-browser.js", "brand-browser.css", "brand-catalog.json", "brand-search-index.json", "place-search.js", "download-center.js",
@@ -1617,6 +1617,10 @@ const transitAtlasFilteringTest = await runCheck([path.join(root, "scripts", "te
 assert.equal(transitAtlasFilteringTest.status, 0, `线路图筛选复用与缓存失效回归失败：${transitAtlasFilteringTest.stderr}`);
 const transitAtlasSearchTest = await runCheck([path.join(root, "scripts", "test-transit-atlas-search.mjs")]);
 assert.equal(transitAtlasSearchTest.status, 0, `线路图城市搜索回归失败：${transitAtlasSearchTest.stderr}`);
+const perspectiveViewTest = await runCheck([path.join(root, "scripts", "test-perspective-view.mjs")]);
+assert.equal(perspectiveViewTest.status, 0, `三维视角回归失败：${perspectiveViewTest.stderr}`);
+const appearanceTest = await runCheck([path.join(root, "scripts", "test-model-appearance.mjs")]);
+assert.equal(appearanceTest.status, 0, `模型配色和隧道样式回归失败：${appearanceTest.stderr}`);
 const modelOcclusionTest = await runCheck([path.join(root, "scripts", "test-model-occlusion.mjs")]);
 assert.equal(modelOcclusionTest.status, 0, `模型遮挡回归失败：${modelOcclusionTest.stderr}`);
 const landOverlapOrderTest = await runCheck([path.join(root, "scripts", "test-land-overlap-order.mjs")]);

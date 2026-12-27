@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <link rel="preload" as="script" href="./leaflet.js" fetchpriority="high" />
-    <link rel="preload" as="script" href="./app.js?v=9.0-poi-labels-v2" fetchpriority="high" />
+    <link rel="preload" as="script" href="./app.js?v=9.0-poi-labels-v2-models1" fetchpriority="high" />
     <script async src="./map-startup.js?v=9.0-web-startup-v1"></script>
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href="./app-icons/icon-192.png" />
@@ -122,9 +122,14 @@
               <button id="vector-camera-reset" class="small-icon-button" type="button" aria-label="恢复俯视" data-tooltip="恢复俯视" disabled><i data-lucide="undo-2" aria-hidden="true"></i></button>
             </div>
           </header>
+          <label class="map-selection-option" for="vector-hide-text">
+            <span>三维视角隐藏文字</span>
+            <input id="vector-hide-text" type="checkbox" role="switch" />
+            <span class="map-selection-switch" aria-hidden="true"></span>
+          </label>
           <label class="vector-camera-slider" for="vector-pitch">
             <span>倾斜角</span><output id="vector-pitch-value" for="vector-pitch">0°</output>
-            <input id="vector-pitch" type="range" min="0" max="90" step="1" value="0" />
+            <input id="vector-pitch" type="range" min="0" max="90" step="0.1" value="0" />
           </label>
           <label class="vector-camera-slider" for="vector-bearing">
             <span>旋转角</span><output id="vector-bearing-value" for="vector-bearing">0°</output>
@@ -558,6 +563,16 @@
             <button type="button" id="update-check" class="text-button">检查更新</button>
             <button type="button" id="update-apply" hidden></button>
             <a id="update-link" href="https://ogf-atlas.pages.dev/apps#app-packages" target="_blank" rel="noopener" hidden>查看安装包</a>
+          </fieldset>
+          <fieldset class="render-settings-section" id="model-appearance-settings">
+            <legend>三维模型</legend>
+            <label class="render-setting-field" for="setting-model-appearance"><span>渲染配色</span>
+              <select id="setting-model-appearance" aria-describedby="model-appearance-note">
+                <option value="color">彩色渲染</option>
+                <option value="white">无色渲染（白模）</option>
+              </select>
+            </label>
+            <p id="model-appearance-note" class="model-options-summary">白模用灰白色呈现建筑、设施、树木和桥梁，保留光影。道路和文字仍按原配色显示。</p>
           </fieldset>
           <fieldset class="render-settings-section" id="sunlight-settings">
             <legend>光影与日照</legend>
@@ -1207,7 +1222,7 @@
               </div></details><details class="help-step"><summary>底图与叠加图层</summary><div>
               <p>打开工具栏中的“视图”（启用地形时显示“地形图”），选择华域标准、深夜、模拟卫星，或 OGF、地形、骑行等底图。华域模拟卫星由地图地物生成，并非实拍；可用“影像注记”控制地名。交通与地形可以分别开关，也可以同时显示；交通还可筛选地铁、电车、铁路和公交站。</p>
               </div></details><details class="help-step"><summary>倾斜与旋转</summary><div>
-              <p>在支持的矢量底图中，展开“矢量视角”，调整 0°–90° 倾斜角和旋转角，或使用倾斜预设；0° 为俯视，90° 为水平视角，“恢复俯视”回到平面。模拟卫星保持俯视。建筑、树木和桥梁的细节随比例和加载状态显示。大倾角优先加载附近精细建筑，远处或超出容量的区域保留基础建筑；移近后再补充细节，避免一次加载整个远景。</p>
+              <p>在支持的矢量底图中，展开“矢量视角”，调整 0°–90° 倾斜角和旋转角，或使用倾斜预设；0° 为俯视，90° 为水平视角，“恢复俯视”回到平面。勾选“三维视角隐藏文字”可收起地名、道路名及编号牌，保留独立图标。倾角支持 0.1° 微调，回到俯视会恢复文字。模拟卫星保持俯视。建筑、树木和桥梁的细节随比例和加载状态显示。大倾角优先加载附近精细建筑，远处或超出容量的区域保留基础建筑；移近后再补充细节，避免一次加载整个远景。</p>
               </div></details><details class="help-step"><summary>点击地图上的物体</summary><div>
               <p>开启“点击选择要素”，点击点、道路或面，查看坐标、轮廓与原始属性；重叠时从候选列表选择目标。地点可收藏、设为导航终点、分享，原始物体可“加入下载”。框选、测量或导航选点期间，点击优先完成当前操作。</p>
 
@@ -1329,6 +1344,10 @@
           <details id="help-render" class="help-topic" data-help-section>
             <summary><span>渲染设置与模型<small>植被、建筑屋顶、光影日照、桥梁和替代模型</small></span></summary>
             <div class="help-topic-content">
+              <details class="help-step"><summary>三维模型配色与隧道</summary><div>
+              <p>在设置 → 三维模型 → 渲染配色中切换彩色或无色白模。白模保留模型轮廓和光影，深夜底图使用深灰色。偏好保存在本机，恢复默认会切回彩色。模拟卫星的平面贴图保持原样。</p>
+              <p>公路隧道沿用相邻道路的等级配色和宽度，两侧虚线标记地下路段。交叉处地面道路显示在上方。</p>
+              </div></details>
               <details class="help-step"><summary>植被与恢复默认</summary><div>
               <p>“设置”可选择经典柱形、双层柱形或自然树冠，调整面状植被密度，单独开关花园花簇。经典样式中普通树木为单层圆柱，花园观赏树保留原先略有偏移的双层树冠；可选“双层柱形”的上下树冠居中对齐。偏好保存在当前浏览器；“恢复默认”恢复站点的原有模型与设置，不删除已经导入的本机文件。</p>
               </div></details><details class="help-step"><summary>建筑材质与屋顶</summary><div>
@@ -1553,16 +1572,18 @@
     <script defer src="./leaflet.js"></script>
     <script defer src="./lucide.min.js"></script>
     <script defer src="./terrain-perspective.js?v=7.1-huayu-model-options-v1"></script>
+    <script defer src="./model-appearance.js?v=1"></script>
+    <script defer src="./perspective-view.js?v=1"></script>
     <script defer src="./model-assets.js?v=7.1-huayu-model-options-v1"></script>
     <script defer src="./sunlight-shadows.js?v=7.5-roof-only-v1"></script>
     <script defer src="./sunlight.js?v=7.5-realtime-sunlight-v1"></script>
-    <script defer src="./vegetation-models.js?v=7.5-sunlight-v1"></script>
-    <script defer src="./facility-models.js?v=9.0-render-performance-v1"></script>
-    <script defer src="./structure-models.js?v=8.0-view-performance-v1"></script>
+    <script defer src="./vegetation-models.js?v=7.5-sunlight-v1-models1"></script>
+    <script defer src="./facility-models.js?v=9.0-render-performance-v1-models1"></script>
+    <script defer src="./structure-models.js?v=8.0-view-performance-v1-models1"></script>
     <script defer src="./model-options.js?v=7.1-huayu-model-options-v1"></script>
     <script defer src="./building-tiles.js?v=8.0-building-tiles-v1"></script>
-    <script defer src="./building-roofs.js?v=9.0-render-performance-v1"></script>
-    <script defer src="./bridge-models.js?v=8.0-auto-structure-lanes-v1"></script>
+    <script defer src="./building-roofs.js?v=9.0-render-performance-v1-models1"></script>
+    <script defer src="./bridge-models.js?v=8.0-auto-structure-lanes-v1-models1"></script>
     <script defer src="./map-export.js?v=8.0-building-tiles-v1"></script>
     <script defer src="./coastline-client.js?v=2"></script>
     <script defer src="./feature-data.js?v=7.1-transit-atlas-v2"></script>
@@ -1574,11 +1595,11 @@
     <script defer src="./saved-places.js?v=7.1-account-help-v1"></script>
     <script defer src="./brand-data.js?v=3"></script>
     <script defer src="./brand-logo-core.js?v=3"></script>
-    <script defer src="./map-agent-contract.js?v=9.0-provider-compat-v2"></script>
+    <script defer src="./map-agent-contract.js?v=9.0-provider-compat-v2-models1"></script>
     <script defer src="./map-agent-providers.js?v=9.0-provider-compat-v2"></script>
-    <script defer src="./map-agent-tools.js?v=9.0-simple-ui-v1"></script>
+    <script defer src="./map-agent-tools.js?v=9.0-simple-ui-v1-models1"></script>
     <script defer src="./transit-station-data.js?v=references-13"></script>
-    <script defer src="./app.js?v=9.0-poi-labels-v2"></script>
+    <script defer src="./app.js?v=9.0-poi-labels-v2-models1"></script>
     <script defer src="./traffic-surfaces.js?v=9.0-render-performance-v1"></script>
     <script defer src="./traffic-protocol.js?v=8.0-traffic-auto-render-v5"></script>
     <script defer src="./traffic-camera.js?v=8.0-auto-structure-lanes-v1"></script>

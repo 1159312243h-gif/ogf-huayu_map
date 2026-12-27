@@ -1167,6 +1167,7 @@
       const material = new T.MeshBasicMaterial({vertexColors: true, side: T.DoubleSide, depthTest: true, depthWrite: true,
         toneMapped: false});
       const mesh = new T.Mesh(geometry, material); mesh.frustumCulled = false;
+      root.HuayuModelAppearance?.bind(material, this.options.night, true);
       this.clearMesh(); this.mesh = mesh; this.transform = transform; this.scene.add(mesh);
     }
 
