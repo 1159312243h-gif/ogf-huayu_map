@@ -1,0 +1,23 @@
+name: Retire superseded data checkout before production upload
+on:
+  push:
+    branches: [codex/advance-transit-release-e1]
+permissions:
+  actions: write
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Only retire superseded checkout if full release is queued
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          test "$GITHUB_REPOSITORY" = "1159312243h-gif/ogf-huayu_map"
+          api="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$api/commits/main" --jq .sha)" = "0106dd6ee0e9b015551236a5ff60fc5ab40b92a2"
+          gh api "$api/actions/runs/52110186201" | jq -e '.status == "pending" and .name == "Deploy production" and .head_sha == "0106dd6ee0e9b015551236a5ff60fc5ab40b92a2" and .head_branch == "main"'
+          gh api "$api/actions/runs/52103021426/jobs" | jq -e '[.jobs[]|select(.status != "completed")|.id] == [161129805149] and any(.jobs[]; .id==161109880213 and any(.steps[]; .name=="Commit verified repairs and changed data" and .conclusion=="success"))'
+          gh api "$api/actions/jobs/161129805149" | jq -e '.name=="deploy" and .run_id==52103021426 and .status=="in_progress" and any(.steps[]; .name=="Run actions/checkout@v4" and .status=="in_progress" and (now-(.started_at|fromdateiso8601)>1100)) and any(.steps[]; .name=="Run cloudflare/wrangler-action@v3" and .started_at==null)'
+          gh api -X POST "$api/actions/runs/52103021426/cancel"
