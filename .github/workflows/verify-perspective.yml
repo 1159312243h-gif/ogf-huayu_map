@@ -1,0 +1,74 @@
+name: Verify and publish Huayu perspective and tunnel changes
+on:
+  push:
+    branches: [codex/huayu-perspective-1227]
+permissions:
+  contents: write
+  actions: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Apply only the requested view changes, preserving current navigation and all generated data
+        shell: bash
+        run: |
+          set -eo pipefail
+          git fetch --depth=2 origin 985e5c4799b59834f24bf824cff98e5b4dd9f758
+          git show 985e5c4799b59834f24bf824cff98e5b4dd9f758:perspective-changes.json > "$RUNNER_TEMP/view.json"
+          node <<'NODE'
+          const fs = require("node:fs"), assert = require("node:assert/strict");
+          const patches=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+"/view.json"));
+          const expected=["site/app.js","site/index.html","site/map-agent-contract.js","site/map-agent-tools.js","site/building-roofs.js","site/structure-models.js","site/facility-models.js","site/bridge-models.js","site/vegetation-models.js","site/huayu-style.json","site/huayu-night-style.json","scripts/verify-package.mjs","scripts/test-map-agent.mjs","docs/MAP_RULES_ZH.md","docs/MAP_AGENT_ZH.md","site/model-appearance.js","scripts/test-model-appearance.mjs","site/perspective-view.js","scripts/test-perspective-view.mjs"];
+          assert.deepEqual(Object.keys(patches),expected);
+          const git=(...args)=>require("node:child_process").execFileSync("git",args,{encoding:"utf8",maxBuffer:8e6});
+          for(const [file,changes] of Object.entries(patches)){
+            console.log(file);
+            let s="";
+            if(fs.existsSync(file)){
+              s=fs.readFileSync(file,"utf8").replaceAll("\r\n","\n");
+              assert.equal(s,git("show","00773af1d1706486c7477935bf3f50b3ee691bfc:"+file).replaceAll("\r\n","\n"),"Source changed since review: "+file);
+            }
+            for(const [a,b,before,after] of changes.reverse()){
+              assert.equal(s.slice(a,b),before,file+" at "+a);
+              s=s.slice(0,a)+after+s.slice(b);
+            }
+            if(file.endsWith(".json"))JSON.parse(s);
+            fs.writeFileSync(file,s);
+            git("add","--",file);
+          }
+          NODE
+          node --check site/app.js
+          npm run agent:sync
+          npm run manifest:update
+          git add site/_worker.js site/app-cache-version.js site/desktop-assets.json release/SHA256.txt
+          git diff --cached --stat
+          git diff --cached --check
+      - name: Test views, roads, loading and native camera
+        run: |
+          node scripts/test-perspective-view.mjs
+          node scripts/test-highlight-projection.mjs
+          node scripts/test-model-loading.mjs
+          node scripts/test-model-appearance.mjs
+      - name: Validate production assets and data freshness
+        run: |
+          npm run verify
+          npm run test:data-update
+          npm run data:update:check
+          npm run check:data
+      - name: Fast forward main and start the production deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --exit-code -- site docs scripts release/SHA256.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Stabilize high pitch and retain skyline buildings, add perspective labels and white models, match road tunnels"
+          git push origin HEAD:main
+          gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main
