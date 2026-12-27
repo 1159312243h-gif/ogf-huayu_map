@@ -138,12 +138,12 @@
     },
     {
       "path": "brand-catalog.json",
-      "bytes": 7850344,
-      "sha256": "d9b1d3f30e6ab57ec0e353dc14e51a71edbda39ae79bfb01b8f6bf5a27f68c26",
+      "bytes": 7850847,
+      "sha256": "68bd9078f44e1b2e812af3672956cb3057d9b093200f82615982d42a58bce3b9",
       "kind": "data",
-      "sourceTime": "2026-12-27T20:43:58Z",
-      "decodedBytes": 7850344,
-      "decodedSha256": "d9b1d3f30e6ab57ec0e353dc14e51a71edbda39ae79bfb01b8f6bf5a27f68c26"
+      "sourceTime": "2026-12-27T22:02:25Z",
+      "decodedBytes": 7850847,
+      "decodedSha256": "68bd9078f44e1b2e812af3672956cb3057d9b093200f82615982d42a58bce3b9"
     },
     {
       "path": "brand-data.js",
@@ -222,12 +222,12 @@
     },
     {
       "path": "brand-search-index.json",
-      "bytes": 3770847,
-      "sha256": "77afc3f4275dd87f8b794bbcc0bf1b36757fa2fe1a5a45dc21a52b685fe5fc4a",
+      "bytes": 3771017,
+      "sha256": "6a2205f42964ae73fa193e1ff44105de7817fc00557cae9f50eac1457fd9a376",
       "kind": "data",
-      "sourceTime": "2026-12-27T20:43:58Z",
-      "decodedBytes": 3770847,
-      "decodedSha256": "77afc3f4275dd87f8b794bbcc0bf1b36757fa2fe1a5a45dc21a52b685fe5fc4a"
+      "sourceTime": "2026-12-27T22:02:25Z",
+      "decodedBytes": 3771017,
+      "decodedSha256": "6a2205f42964ae73fa193e1ff44105de7817fc00557cae9f50eac1457fd9a376"
     },
     {
       "path": "bridge-models.js",
@@ -292,11 +292,11 @@
     {
       "path": "huaxia-admin-catalog.json",
       "bytes": 406509,
-      "sha256": "c071dc61967594e2390e0e71158b851a6fd1ebea44d952d8b8e11088bc9c8b90",
+      "sha256": "c81133e6bc3b1e864a585cc07705526b733418b534f2cbcecc3cf47226fe64e4",
       "kind": "data",
-      "sourceTime": "2026-12-27T20:50:14Z",
+      "sourceTime": "2026-12-27T22:02:25Z",
       "decodedBytes": 406509,
-      "decodedSha256": "c071dc61967594e2390e0e71158b851a6fd1ebea44d952d8b8e11088bc9c8b90"
+      "decodedSha256": "c81133e6bc3b1e864a585cc07705526b733418b534f2cbcecc3cf47226fe64e4"
     },
     {
       "path": "huayu-basemap-sample.png",
