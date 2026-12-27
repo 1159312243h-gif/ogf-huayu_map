@@ -73,6 +73,7 @@ const run=path.join(directory,"entry"),root=path.join(run,"outputs/ogf-atlas");
 fs.mkdirSync(root,{recursive:true});fs.mkdirSync(path.join(run,"work"),{recursive:true});
 const packet={generatedAt:"2026-11-23T00:00:00Z",snapshots:["city","province","country"].map(id=>({id,network:{format:2,
  routeTable:[[4,"subway"],[5,"train"]],lines:[[11,[[14,152],[15,153]],[0,1]]],stops:[stop(1),stop(2)],displayStops:[stop(1),stop(2)]}}))};
+fs.writeFileSync(path.join(root,"transit-services.json"),JSON.stringify({railOperatingRules:[{nonPassengerStationIds:[1,987654321]}]}));
 fs.writeFileSync(path.join(root,"transit-preload.json"),JSON.stringify(packet));
 fs.writeFileSync(path.join(root,"transit-relations.json"),JSON.stringify({snapshots:packet.snapshots.map(({id})=>({id,elements:[...elements]}))}));
 fs.writeFileSync(path.join(root,"railway-routing.json"),JSON.stringify({coverage:{},stations:[[1,14,152,"keep"],[2,14,152,"remove"]]}));
@@ -82,6 +83,10 @@ fs.writeFileSync(path.join(run,"mock.cjs"),
 const entry=spawnSync(process.execPath,["--require",path.join(run,"mock.cjs"),new URL("./data-update/builders/verify-transit-current-sources.cjs",import.meta.url).pathname.replace(/^\/([A-Z]:)/u,"$1")],{cwd:run,encoding:"utf8",windowsHide:true,env:{...process.env,OGF_UPDATER_RELAY:"0"}});
 assert.equal(entry.status,0,entry.stderr||entry.stdout);
 const written=JSON.parse(fs.readFileSync(path.join(root,"transit-preload.json")));
+const proof=written.currentSourceVerification;
+assert.equal(proof.checkedSources.filter(x=>x.type==="node"&&x.id===1).length,1);
+assert.ok(proof.removed.some(x=>x.type==="node"&&x.id===987654321&&x.reason==="deleted"));
+assert.ok(proof.officialChecks.some(x=>x.type==="node"&&x.id===987654321&&x.status===410));
 assert.equal(written.generatedAt,packet.generatedAt,"source-generation timestamp is not rewritten by verification");
 assert.ok(written.snapshots.every(s=>s.network.stops.length===1&&s.network.routeTable.length===1));
 assert.equal(JSON.parse(fs.readFileSync(path.join(root,"railway-routing.json"))).stations.length,1);
@@ -117,6 +122,7 @@ const areaStation={type:"way",id:39110112,tags:{railway:"station",name:"Arsbe"},
 const areaRoute={type:"relation",id:4,tags:{type:"route",route:"train"}};
 const areaPacket={generatedAt:packet.generatedAt,snapshots:[{id:"kadah",network:{format:2,routeTable:[[4,"train"]],
  lines:[[11,[[57,148],[58,149]],[0]]],stops:[],displayStops:[]}}]};
+fs.writeFileSync(path.join(areaRoot,"transit-services.json"),JSON.stringify({railOperatingRules:[]}));
 fs.writeFileSync(path.join(areaRoot,"transit-preload.json"),JSON.stringify(areaPacket));
 fs.writeFileSync(path.join(areaRoot,"transit-relations.json"),JSON.stringify({snapshots:[{id:"kadah",elements:[areaStation,areaRoute]}]}));
 fs.writeFileSync(path.join(areaRoot,"railway-routing.json"),JSON.stringify({coverage:{},stations:[[39110112,57.5,148.3,"Arsbe"]]}));
