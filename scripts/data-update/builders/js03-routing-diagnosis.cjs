@@ -71,7 +71,7 @@ vm.runInContext(constants + `
     collectTransitGuideMemberOrders, collectTransitGuideMemberOrderCandidates,
     isReliableTransitGuideMemberOrder, selectTransitGuideMemberOrderCandidates, isTransitGuideRoundtrip,
     transitGuideNamedStopIndex, transitGuideOrderAgreement, unfoldParallelTransitGuideWay,
-    groundAccessWayAllowed, findGroundAccessRoute, transitConnectorPriority,
+    transitConnectorPriority,
     isAutoTaxiDominatedTransitPlan, transitAutoTaxiFallbackTier,
     preferNearbyTransitStations,
     buildCrossCityRailPlans, buildRelationRailPlans, railStopsShareComponent, railLineCandidatesForStop, railNodeCandidatesForStop,
