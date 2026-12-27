@@ -98,7 +98,8 @@ jobs:
           npm run manifest:update
       - name: Run updater regression checks
         run: |
-          npm run verify
+          # Check the updater first. Validate snapshot ages on the rebuilt generation before committing.
+          node scripts/test-transit-display.mjs
           npm run test:data-update
           npm run data:update:check
       - name: Refresh and publish catalogs before the long national rebuild
@@ -127,6 +128,8 @@ jobs:
         run: node scripts/run-scheduled-data-update.mjs
       - name: Validate refreshed data
         run: |
+          npm run manifest:update
+          npm run verify
           npm run test:data-update
           npm run data:update:check
           npm run check:data
