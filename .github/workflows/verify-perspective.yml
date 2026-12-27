@@ -1,0 +1,74 @@
+name: Verify and publish Huayu perspective and tunnel changes
+on:
+  push:
+    branches: [codex/huayu-fixed-pitch-1227]
+permissions:
+  contents: write
+  actions: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Apply only the requested view changes, preserving current navigation and all generated data
+        shell: bash
+        run: |
+          set -eo pipefail
+          git fetch --depth=2 origin f7ed673ad0ec5f11183930c2e2142fa6f97b7ba5
+          git show f7ed673ad0ec5f11183930c2e2142fa6f97b7ba5:perspective-changes.json > "$RUNNER_TEMP/view.json"
+          node <<'NODE'
+          const fs = require("node:fs"), assert = require("node:assert/strict");
+          const patches=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+"/view.json"));
+          const expected=["site/app.js","site/index.html","site/perspective-view.js","scripts/test-perspective-view.mjs"];
+          assert.deepEqual(Object.keys(patches),expected);
+          const git=(...args)=>require("node:child_process").execFileSync("git",args,{encoding:"utf8",maxBuffer:8e6});
+          for(const [file,changes] of Object.entries(patches)){
+            console.log(file);
+            let s="";
+            if(fs.existsSync(file)){
+              s=fs.readFileSync(file,"utf8").replaceAll("\r\n","\n");
+              assert.equal(s,git("show","e2a3b2b318d647dfd93812639c9f621fb555fa8a:"+file).replaceAll("\r\n","\n"),"Source changed since review: "+file);
+            }
+            for(const [a,b,before,after] of changes.reverse()){
+              assert.equal(s.slice(a,b),before,file+" at "+a);
+              s=s.slice(0,a)+after+s.slice(b);
+            }
+            if(file.endsWith(".json"))JSON.parse(s);
+            fs.writeFileSync(file,s);
+            git("add","--",file);
+          }
+          NODE
+          node --check site/app.js
+          npm run agent:sync
+          npm run manifest:update
+          git add site/_worker.js site/app-cache-version.js site/desktop-assets.json release/SHA256.txt
+          git diff --cached --stat
+          git diff --cached --check
+      - name: Test views, roads, loading and native camera
+        run: |
+          node scripts/test-perspective-view.mjs
+          node scripts/test-highlight-projection.mjs
+          node scripts/test-model-loading.mjs
+          node scripts/test-model-appearance.mjs
+      - name: Validate production assets and data freshness
+        run: |
+          npm run verify
+          npm run test:data-update
+          npm run data:update:check
+          npm run check:data
+      - name: Fast forward main and start the production deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --exit-code -- site docs scripts release/SHA256.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Keep the geographic center anchored when returning from the horizontal view"
+          git push origin HEAD:main
+          gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main
