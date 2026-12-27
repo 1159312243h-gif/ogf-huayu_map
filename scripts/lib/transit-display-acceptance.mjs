@@ -27,7 +27,7 @@ export function assertCurrentStationGroups(api,network,elements,groups,snapshotI
     for(const name of new Set(seeds.map(stop=>stop.name))){
       const anchors=seeds.filter(stop=>stop.name===name);
       // Separate distant namesakes; never assume one station for an entire country.
-      const sources=network.displayStops.filter(stop=>stop.displaySystem==="metro"&&stop.name===name
+      const sources=network.displayStops.filter(stop=>stop.displaySystem==="metro"&&!/^(way|relation):/.test(sourceId(stop))&&stop.name===name
         &&anchors.some(anchor=>api.distanceMeters({lat:stop.sourceLat??stop.lat,lon:stop.sourceLon??stop.lon},
           {lat:anchor.sourceLat??anchor.lat,lon:anchor.sourceLon??anchor.lon})<=350));
       const sourceIds=new Set(sources.map(sourceId));

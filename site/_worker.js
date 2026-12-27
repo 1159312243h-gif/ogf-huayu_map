@@ -2372,7 +2372,7 @@ function createMapAgentContract() {
     ["load_transit_through_candidates","读取当前具体方向首末站的正式线路并返回真实可接方案，仅准备候选，不自动贯通；失败／取消保留旧图，不能按同名或附近连接。",object({endpoint:enumOf(["start","end","both"]),refresh:{type:"boolean"}}),"read"],
     ["load_transit_template_geography","为当前线路／整站牌读取实际城市道路背景。须已有全部站点坐标；限线路地理范围，校验完整道路几何及计数，失败保留原图，可取消；不更改主地图和导航。返回道路数及真实源时间，未读到成员道路时不声称路线已贴路。",object({refresh:{type:"boolean"}}),"view"],
     ["open_help","打开指定使用帮助主题，复用原帮助窗口；保留当前表单、选中对象、地图视角及正在进行的操作，返回后继续。只阅读说明，不执行地图操作。",object({topic:enumOf(["help-map","help-agent","help-search-measure","help-travel","help-ranges","help-feature-info","help-datasets","help-personal","help-render","help-questions","help-brands","help-timetables","help-templates","help-simulation"])},["topic"]),"view"],
-    ["open_panel","打开当前版本已有功能页面；品牌标注优先显示品牌 · 分店，无分店标签保留实际名称；品牌页可上传共享品牌／地铁 logo，须由用户选择图片并确认发布；刷新 logo 可重读当前地点，读取失败会保留完整缓存；刷新和新标签页先恢复有效公开缓存，扩大窗口先显示已知部分并后台补齐。标识保留源透明度，不添加实色底托，原图自身背景仍保留。独立 logo 高度至多约22像素、横版宽度至多约32像素，原生16级（地址栏约17级）起显示；交通视图保留原站点层级。本工具不确认尚未完成的联网或绘制。本工具只打开入口，不代表已完成模拟、下载、修改或上传。",object({panel:enumOf(panels.map(p=>p.id))},["panel"]),"view"]
+    ["open_panel","打开当前版本已有功能页面；交通视图按同一线路合并上下行重叠轨迹，保留岔线、交叉线与独立线路。地铁、轻轨和单轨仅显示和统计点站，面要素中心及来源为面要素的合成点不作为车站。导航原始数据不变。品牌标注优先显示品牌 · 分店，无分店标签保留实际名称；品牌页可上传共享品牌／地铁 logo，须由用户选择图片并确认发布；刷新 logo 可重读当前地点，读取失败会保留完整缓存；刷新和新标签页先恢复有效公开缓存，扩大窗口先显示已知部分并后台补齐。标识保留源透明度，不添加实色底托，原图自身背景仍保留。独立 logo 高度至多约22像素、横版宽度至多约32像素，原生16级（地址栏约17级）起显示；交通视图保留原站点层级。本工具不确认尚未完成的联网或绘制。本工具只打开入口，不代表已完成模拟、下载、修改或上传。",object({panel:enumOf(panels.map(p=>p.id))},["panel"]),"view"]
   ];
   const tools=defs.map(([name,description,parameters,effect])=>({name,description,parameters,effect}));
   function validate(schema,value,path="参数") {

@@ -5886,8 +5886,7 @@
         const sourceId = String(stop.sourceId ?? stop.id);
         const sourceKey = /^(?:node|way|relation):/u.test(sourceId) ? sourceId : "node:" + sourceId;
         const direct = context.routesForSource ? context.routesForSource(sourceKey) : context.routesForStop(stop);
-        // A formal stop node anchors the same station before its formal area;
-        // an area still wins over unrelated nearby POIs when no node exists.
+        // A formal point anchors the station before an unrelated point.
         return [stop, stop.displaySystem === "metro" && direct.length
           ? sourceKey.startsWith("node:") ? 2 : 1 : 0];
       }));
@@ -5993,7 +5992,7 @@
     const systems = stop.displaySystems?.length ? [...stop.displaySystems] : stop.displaySystem ? [stop.displaySystem]
       : [...new Set(allRoutes.map(transitLayerCategory).filter(Boolean))];
     if (!systems.length) systems.push(stop.isBus && !stop.isRail ? "bus" : "railway");
-    return systems.map((system) => {
+    return systems.filter(system => system !== "metro" || !transitDisplayAreaSource(stop)).map((system) => {
       const routes = (stop.routes || []).filter((route) => transitLayerCategory(route) === system);
       const displayRoutes = (stop.displayRoutes || []).filter((route) => transitLayerCategory(route) === system);
       const refs = new Set([...routes, ...displayRoutes].map((route) => route.ref).filter(Boolean));
@@ -6205,12 +6204,140 @@
       if (fixedAnchor) return;
       const candidates = [...new Set([...stop.routes, ...stop.displayRoutes]
         .flatMap((route) => linesByRoute.get(route.identity) || []))];
-      const nearest = nearestPointOnTransitLines(stop, candidates);
+      const margin=0.003/Math.max(0.01,Math.cos(stop.lat*Math.PI/180));
+      const nearest = nearestPointOnTransitLines(stop, candidates.filter(line=>{
+        const [south,west,north,east]=transitLineBbox(line);
+        return stop.lat>=south-0.003&&stop.lat<=north+0.003&&stop.lon>=west-margin&&stop.lon<=east+margin;
+      }));
       if (nearest && nearest.distance <= 300) {
         stop.lat = nearest.lat;
         stop.lon = nearest.lon;
       }
     });
+  }
+
+  function transitDisplayAreaSource(stop) {
+    return ["way","relation"].includes(stop.sourceElementType)
+      || [stop.sourceId,stop.id].some(id => /^(way|relation)[:/]/u.test(String(id)));
+  }
+
+  // Consolidate only in the presentation graph. Different route sets (including
+  // shared track), crossings and divergent branches must remain independently selectable.
+  function singleTransitDisplayLines(input) {
+    const groups = new Map();
+    for (const line of input) {
+      const key = line.routes.map(r => r.type + ":" + (r.identity || r.id)).sort().join("|");
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(line);
+    }
+    const result = [];
+    for (const group of groups.values()) {
+      const parts = [];
+      for (const line of group) {
+        // A terminal reversal can already be baked into one joined preload way.
+        const points = line.geometry;
+        let start = 0;
+        for (let i=1; i+1<points.length; i++) {
+          const back=transitDirectionSimilarity(points[i-1],points[i],points[i],points[i+1]) < -0.86;
+          const cap=i+2<points.length && distanceMeters(points[i],points[i+1])<38
+            && transitDirectionSimilarity(points[i-1],points[i],points[i+1],points[i+2]) < -0.97;
+          if (!back && !cap) continue;
+          parts.push({...line,id:line.id+":turn:"+start,geometry:points.slice(start,i+1),bbox:undefined});
+          if(cap)i++;
+          start=i;
+        }
+        parts.push(start ? {...line,id:line.id+":turn:"+start,geometry:points.slice(start),bbox:undefined} : line);
+      }
+      if (parts.length<2) {result.push(...parts);continue;}
+      // Average full pairs. Index the remaining reference segments so a short
+      // opposite track need not have the same endpoints or splitting as its mate.
+      const paired = collapseJoinedParallelTransitLines(parts, true);
+      if (paired.length<2) {result.push(...paired);continue;}
+      const bounds=paired.map(line=>transitLineBbox(line));
+      const close=new Set();
+      for(let i=0;i<bounds.length;i++){
+        const [s,w,n,e]=bounds[i],pad=0.0004/Math.max(0.01,Math.cos(Math.max(Math.abs(s),Math.abs(n))*Math.PI/180));
+        for(let j=i+1;j<bounds.length;j++){
+          const b=bounds[j];
+          if(b[0]>n+0.0004||b[2]<s-0.0004||b[1]>e+pad||b[3]<w-pad)continue;
+          close.add(paired[i]);close.add(paired[j]);
+        }
+      }
+      const lengths = new Map(paired.map(l=>[l,transitGeometryLength(l.geometry)]));
+      paired.sort((a,b)=>lengths.get(b)-lengths.get(a));
+      const grid = new Map();
+      const lonScale = Math.max(0.01,Math.cos(paired[0].geometry[0].lat*Math.PI/180));
+      const key = p => Math.floor(p.lat*1000)+":"+Math.floor(p.lon*lonScale*1000);
+      const lerp = (a,b,t) => ({lat:a.lat+(b.lat-a.lat)*t,lon:a.lon+(b.lon-a.lon)*t});
+      function keep(line) {
+        result.push(line);
+        const g=line.geometry;
+        for(let i=1;i<g.length;i++){
+          const a=g[i-1],b=g[i],n=Math.max(1,Math.ceil(distanceMeters(a,b)/75));
+          const edge={a,b,line};
+          for(let j=0;j<=n;j++){
+            const k=key(lerp(a,b,j/n));
+            if(!grid.has(k))grid.set(k,new Set());
+            grid.get(k).add(edge);
+          }
+        }
+      }
+      function match(p,a,b) {
+        let nearest=null;
+        const row=Math.floor(p.lat*1000),col=Math.floor(p.lon*lonScale*1000);
+        for(let x=row-1;x<=row+1;x++)for(let y=col-1;y<=col+1;y++){
+          const edges=grid.get(x+":"+y);
+          if(!edges)continue;
+          for(const edge of edges){
+            if(Math.abs(transitDirectionSimilarity(a,b,edge.a,edge.b))<0.97)continue;
+            const q=projectPointToTransitSegment(p,edge.a,edge.b);
+            if(q.distance>38||q.distance>=(nearest?.distance??Infinity))continue;
+            // Beyond an endpoint, a continuation isn't parallel overlap.
+            if((q.ratio===0||q.ratio===1)&&q.distance>1&&
+              Math.abs(transitDirectionSimilarity(edge.a,edge.b,p,q))*q.distance>2)continue;
+            nearest={...q,line:edge.line};
+          }
+        }
+        return nearest;
+      }
+      for(const line of paired){
+        if(!close.has(line)){result.push(line);continue;}
+        if(!grid.size){keep(line);continue;}
+        const g=line.geometry, samples=[g[0]], hits=[], spans=[];
+        for(let i=1;i<g.length;i++){
+          const a=g[i-1],b=g[i],d=distanceMeters(a,b),n=Math.max(1,Math.ceil(d/24));
+          for(let j=0;j<n;j++){
+            hits.push(match(lerp(a,b,(j+0.5)/n),a,b));
+            spans.push(d/n);
+            samples.push(j+1===n?b:lerp(a,b,(j+1)/n));
+          }
+        }
+        let cut=false;
+        for(let i=0;i<hits.length;){
+          if(!hits[i]){i++;continue;}
+          let end=i,meters=0;
+          while(hits[end])meters+=spans[end++];
+          if(meters<65 && meters<lengths.get(line)*0.9)hits.fill(null,i,end);
+          else cut=true;
+          i=end;
+        }
+        if(!cut){keep(line);continue;}
+        const fragments=[];
+        for(let i=0;i<hits.length;){
+          if(hits[i]){i++;continue;}
+          let end=i;
+          while(end<hits.length&&!hits[end])end++;
+          const geometry=samples.slice(i,end+1);
+          for(const [at,q] of [[0,hits[i-1]],[geometry.length-1,hits[end]]]){
+            if(q)geometry[at]={lat:q.lat,lon:q.lon};
+          }
+          fragments.push({...line,id:line.id+":part:"+i,geometry,bbox:undefined});
+          i=end;
+        }
+        fragments.forEach(keep);
+      }
+    }
+    return result;
   }
 
   function getTransitDisplayNetwork(network) {
@@ -6245,8 +6372,7 @@
     });
     applyStationInterchangeOverrides({ ...network, stops: eligibleStops });
     const stops = mergeTransitStopsForDisplay(eligibleStops, context);
-    // Keep physical double tracks for ordinary/regional railway. Metro uses
-    // the existing centerline, including old snapshots containing raw tracks.
+    // Raw regional tracks may include branches missing from the routing centerline.
     const displayTracks = joinConnectedTransitLines((network.displayTracks || [])
       .filter((line) => line.routes.every((route) => !METRO_ROUTE_TYPES.has(route.type))), 1);
     displayTracks.forEach((line) => transitLineBbox(line));
@@ -6255,8 +6381,11 @@
     const metroLines = sourceLines.filter((line) => line.routes.some((route) => METRO_ROUTE_TYPES.has(route.type)))
       .map((line) => ({ ...line, routes: uniqueTransitRoutes(line.routes.map(context.canonical)),
         joinGroup: undefined, bbox: undefined }));
-    const lines = [...sourceLines.filter((line) => !line.routes.some((route) => METRO_ROUTE_TYPES.has(route.type))),
-      ...collapseJoinedParallelTransitLines(joinConnectedTransitLines(metroLines, 1)), ...displayTracks];
+    const mainline = line => line.routes.every(route => route.type==="train" && !route.publicTransitRailSystem);
+    const lines = [...sourceLines.filter(mainline), ...singleTransitDisplayLines([
+      ...sourceLines.filter(line => !mainline(line) && !line.routes.some(route => METRO_ROUTE_TYPES.has(route.type))),
+      ...joinConnectedTransitLines(metroLines, 1), ...displayTracks,
+    ])];
     lines.forEach((line) => transitLineBbox(line));
     alignMetroDisplayStops(stops, lines, context);
     const stopsById = new Map();
@@ -16375,9 +16504,12 @@
       ? selectedTransitItems.find((item) => item.type === "relation" && item.id === selectedSegmentId)
       : selectedTransitRoot;
     if (!selectedRelation) return;
-    let graph = collectTransitGraph(selectedTransitItems, selectedRelation);
+    let graph = collectTransitGraph(selectedTransitItems, selectedRelation, true);
     if (selectedTransitSnapshot?.network && selectedRelation.id === selectedTransitRoot.id) {
       graph = supplementTransitGraphStopsFromPreload(graph, selectedRelation, selectedTransitSnapshot.network);
+    }
+    if (METRO_ROUTE_TYPES.has(transitRelationRouteType(selectedRelation))) {
+      graph.stops = graph.stops.filter(stop => !transitDisplayAreaSource(stop));
     }
     if (!graph.ways.length) {
       setStatus(elements.transitStatus, "所选分段没有可显示的线路几何。", true);
@@ -37137,7 +37269,7 @@
     return [...unchanged, ...centerlines];
   }
 
-  function collapseJoinedParallelTransitLines(connectedLines) {
+  function collapseJoinedParallelTransitLines(connectedLines, presentation = false) {
     const collapsed = [];
     const pairedIndexes = new Set();
     connectedLines.forEach((line, index) => {
@@ -37148,6 +37280,13 @@
         const candidate = connectedLines[candidateIndex];
         const sharesRoute = candidate.routes.some((route) => line.routes.some((item) => item.identity === route.identity));
         if (!sharesRoute) continue;
+        if (presentation) {
+          const a=line.geometry,b=candidate.geometry;
+          const near=(p,q)=>Math.abs(p.lat-q.lat)<0.0007
+            && Math.abs(p.lon-q.lon)*Math.cos(p.lat*Math.PI/180)<0.0007;
+          if (!(near(a[0],b[0]) && near(a.at(-1),b.at(-1)))
+            && !(near(a[0],b.at(-1)) && near(a.at(-1),b[0]))) continue;
+        }
         const match = measureParallelTransitGeometries(line.geometry, candidate.geometry);
         if (!match || (bestMatch && match.averageDistance >= bestMatch.averageDistance)) continue;
         bestMatch = { ...match, candidate, candidateIndex };
@@ -37160,7 +37299,7 @@
       pairedIndexes.add(bestMatch.candidateIndex);
       collapsed.push({
         id: `${line.id}+${bestMatch.candidate.id}`,
-        geometry: averageTransitGeometries(line.geometry, bestMatch.candidate.geometry),
+        geometry: averageTransitGeometries(line.geometry, bestMatch.candidate.geometry, presentation),
         routes: uniqueTransitRoutes([...line.routes, ...bestMatch.candidate.routes]),
       });
     });
@@ -37309,7 +37448,7 @@
       : 1;
   }
 
-  function averageTransitGeometries(first, second) {
+  function averageTransitGeometries(first, second, presentation = false) {
     const longestLength = Math.max(transitGeometryLength(first), transitGeometryLength(second));
     const count = Math.min(Math.max(first.length, second.length, Math.ceil(longestLength / 12) + 1, 8), 4096);
     const firstSamples = sampleTransitGeometry(first, count);
@@ -37320,7 +37459,8 @@
     }));
     const isLoop = distanceMeters(first[0], first.at(-1)) <= 700
       && distanceMeters(second[0], second.at(-1)) <= 700;
-    if (isLoop && distanceMeters(averaged[0], averaged.at(-1)) > 1) averaged.push({ ...averaged[0] });
+    if (isLoop && (!presentation || (distanceMeters(first[0],first.at(-1)) < 2 && distanceMeters(second[0],second.at(-1)) < 2))
+      && distanceMeters(averaged[0], averaged.at(-1)) > 1) averaged.push({ ...averaged[0] });
     return averaged;
   }
 
@@ -37692,7 +37832,7 @@
     return Math.hypot(x, y);
   }
 
-  function collectTransitGraph(items, selectedRelation) {
+  function collectTransitGraph(items, selectedRelation, presentation = false) {
     const relationsById = new Map();
     const waysById = new Map();
     const nodesById = new Map();
@@ -37757,12 +37897,16 @@
         routes: [routeInfo],
         joinGroup: [...(pathWayGroups.get(way.id) || [selectedRelation.id])].sort().join("|") || String(selectedRelation.id),
       }));
-    const collapsedLines = collapseParallelTransitLines(rawLines);
+    const collapsedLines = presentation
+      ? singleTransitDisplayLines(joinConnectedTransitLines(rawLines,1))
+      : collapseParallelTransitLines(rawLines);
     const ways = collapsedLines.map((line) => ({ id: line.id, geometry: line.geometry }));
     const uniqueStops = new Map();
     [...stopNodeIds].forEach((id) => {
       const node = nodesById.get(id);
       if (!node || !Number.isFinite(node.lat) || !Number.isFinite(node.lon)) return;
+      if (presentation && METRO_ROUTE_TYPES.has(routeInfo.type)
+        && transitDisplayAreaSource({id,sourceId:transitNodeOriginalSource(node)})) return;
       const routeMemberships = new Set(nodeRouteMemberships.get(id) || []);
       const belongsToSelectedRoute = [...routeMemberships].some((relationId) => visitedRelations.has(relationId));
       if (!belongsToSelectedRoute) return;

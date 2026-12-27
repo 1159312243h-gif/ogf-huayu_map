@@ -318,7 +318,7 @@ for (const {id:snapshotId,names,network:fixtureNetwork,elements} of stationFixtu
   restored.displayStops = [...restored.displayStops].reverse();
   const display = api.getTransitDisplayNetwork(restored);
   for (const name of names) {
-    const sources = rawBefore.displayStops.filter(s=>s.name===name && s.displaySystem==="metro");
+    const sources = rawBefore.displayStops.filter(s=>s.name===name && s.displaySystem==="metro" && !/^(way|relation):/.test(s.sourceId));
     const station = display.stops.filter(s=>s.name===name && s.displaySystem==="metro");
     assert.ok(sources.length>1,`${snapshotId}/${name}: real multi-source fixture`);
     assert.equal(station.length,1,`${snapshotId}/${name}: one marker across station POIs, stops and directions`);
@@ -404,7 +404,7 @@ assert.ok(network.displayTracks.filter(track=>track.routes.every(r=>r.type==="tr
   .every(track=>displayedTrackIds.has(String(track.id))),
   "regional railway retains every original track while metro uses a single presentation line");
 const replacedRoutes = new Set(network.displayTracks.flatMap(t=>t.routes.map(r=>r.identity)));
-assert.ok(network.lines.filter(l=>l.routes.every(r=>r.type==="train")&&!l.routes.some(r=>replacedRoutes.has(r.identity)))
+assert.ok(network.lines.filter(l=>l.routes.every(r=>r.type==="train"&&!r.publicTransitRailSystem)&&!l.routes.some(r=>replacedRoutes.has(r.identity)))
   .every(line=>displayedTracks.includes(line)),"other railway keeps its existing display line objects");
 for (const snapshot of payload.snapshots) {
   const restored = api.hydrateTransitNetwork(snapshot.network);
@@ -416,6 +416,9 @@ for (const snapshot of payload.snapshots) {
     snapshot.network.displayStops.map(s=>[s[0],s[5],s[1],s[2],s[14]||"",s[15]]),
     `${snapshot.id}: rebuilding the published sources is deterministic and keeps both systems`);
   const displayed = api.getTransitDisplayNetwork(restored);
+  assert.ok(displayed.stops.filter(s=>s.displaySystem==="metro").every(s=>
+    !/^(way|relation)[:/]/.test(s.sourceId) && s.displaySourceIds.every(id=>!/^(way|relation)[:/]/.test(id))),
+    "metro display and click indexes contain only point sources");
   assert.ok(displayed.stops.every(s=>api.transitStationDetailRoutes(s).every(r=>api.transitLayerCategory(r)===s.displaySystem)),
     `${snapshot.id}: all station details belong to one transport system`);
 }
@@ -428,17 +431,23 @@ const sourceRouteIds = network.stops.filter(s=>[405781518,441559469].includes(s.
 assert.ok(sourceRouteIds.every(id=>api.transitStationDetailRoutes(gaoping[0]).some(r=>r.id===id)),
   "Gaoping detail retains both directions/services, including multiple relations with the same route identity");
 const yujia = data.stops.filter(s=>["郁家桥","望铁郁家桥"].includes(s.name));
-assert.ok(yujia.some(s=>s.name === "郁家桥") && yujia.some(s=>s.name === "望铁郁家桥"));
-const southeast = data.stops.filter(s=>s.name === "东南角");
+assert.ok(!yujia.some(s=>s.sourceId==="way:43202944") && yujia.some(s=>s.name === "望铁郁家桥"),
+  "exclude metro area while retaining independent railway station");
+assert.ok(!data.stops.some(s=>s.displaySystem==="metro"&&s.displaySourceIds.some(id=>["way:42805759","way:42817724"].includes(id))));
+// Area-only source sites disappear. Exercise preserved interchange rules on point fixtures.
+const pointFixture = s=>({...s,id:Math.abs(s.id),sourceId:Math.abs(s.id),lat:s.sourceLat,lon:s.sourceLon});
+const southeast = api.mergeTransitStopsForDisplay(network.stops.filter(s=>s.name==="东南角").map(pointFixture));
 assert.equal(southeast.length,1);
 assert.equal(southeast[0].interchangeSymbolMode,"single-ring");
 assert.deepEqual(plain(southeast[0].interchangeRouteRefs),["R","I","P"]);
 assert.ok(["R","I","P"].every(ref=>[...southeast[0].routes,...southeast[0].displayRoutes].some(r=>r.ref === ref)));
 
-const binhaiSource = network.stops.filter(s=>s.name==="滨海" && s.sourceLat>11.48 && s.sourceLat<11.49);
+const binhaiAreas = network.stops.filter(s=>s.name==="滨海" && s.sourceLat>11.48 && s.sourceLat<11.49);
+assert.equal(api.mergeTransitStopsForDisplay(binhaiAreas).length,0);
+const binhaiSource = binhaiAreas.map(pointFixture);
 assert.equal(binhaiSource.length,2,"OGF has separate coastal/central station areas at Zhuwan Binhai");
 const binhaiBefore = plain(binhaiSource);
-const binhai = data.stops.filter(s=>s.name==="滨海" && s.sourceLat>11.48 && s.sourceLat<11.49);
+const binhai = api.mergeTransitStopsForDisplay(binhaiSource);
 assert.equal(binhai.length,1,"Zhuwan Binhai displays one interchange rather than two circles 254 m apart");
 assert.equal(binhai[0].isInterchange,true);
 const binhaiAnchor = {lat:11.481797,lon:157.3142974};
@@ -544,8 +553,8 @@ assert.equal(new Set(jinchuanVectorData.stopFeatures.map(f=>f.properties.stopId)
   "each perspective symbol keeps its own clickable display ID");
 const binhaiVectorData = api.vectorTransitOverlayData({getBounds:()=>makeBounds(11.479,157.312,11.487,157.317),
   getZoom:()=>18,hasImage:()=>true});
-assert.equal(binhaiVectorData.stopFeatures.filter(f=>f.properties.name==="滨海").length,1,
-  "perspective displays the same one Binhai interchange");
+assert.equal(binhaiVectorData.stopFeatures.filter(f=>f.properties.name==="滨海").length,0,
+  "perspective excludes area-only Binhai");
 const vectorData = api.vectorTransitOverlayData({getBounds:()=>makeBounds(9.504,155.775,9.512,155.785),
   getZoom:()=>15,hasImage:()=>true});
 assert.equal(vectorData.stopFeatures.filter(f=>f.properties.name==="高阳高平").length,1,
@@ -669,8 +678,21 @@ assert.equal(mergedTracks.displayTracks[0].geometry[0].lon,155.7748);
 const railwayTwin={...twinFixture,lines:[track("rail-center",155.775,{...localRoute,type:"train"})],
   displayTracks:[track("rail-up",155.7749,{...localRoute,type:"train"}),
     track("rail-down",155.7751,{...localRoute,type:"train"})]};
-assert.deepEqual(plain(api.getTransitDisplayNetwork(railwayTwin).lines).map(l=>l.id).sort(),["rail-down","rail-up"],
-  "Jinchuan regional railway keeps physical double tracks");
+assert.equal(api.getTransitDisplayNetwork(railwayTwin).lines.length,1);
+assert.equal(railwayTwin.displayTracks.length,2,"keep original physical tracks for routing");
+const long=track("long",155.775),short=track("reverse",155.7752);
+short.geometry=[{lat:9.508,lon:155.7752},{lat:9.503,lon:155.7752}];
+const cross={...short,id:"cross",geometry:[{lat:9.505,lon:155.77},{lat:9.505,lon:155.78}]};
+const partial=api.getTransitDisplayNetwork({lines:[short,long,cross],stops:[]});
+assert.equal(partial.lines.length,2,"partial reverse overlap collapses, crossing survives");
+assert.ok(partial.lines.some(line=>line.id==="cross"));
+const folded={...long,geometry:[...long.geometry,...track("return",155.7752).geometry.reverse()]};
+const cap=api.getTransitDisplayNetwork({lines:[folded],stops:[]});
+assert.equal(cap.lines.length,1);
+assert.ok(Math.abs(cap.lines[0].geometry.at(-1).lat-cap.lines[0].geometry[0].lat)>0.009);
+const different=track("different",155.7752,{...localRoute,identity:"another"});
+assert.equal(api.getTransitDisplayNetwork({lines:[long,different],stops:[]}).lines.length,2);
+
 api.setNetwork(network);
 
 const collisionFrames = [];
@@ -793,9 +815,10 @@ try {
   assert.equal(result.error,undefined,result.error);
   assert.equal(result.network.stops.length,2,"live collection retains both real Binhai station areas");
   const collectedBefore = plain(result.network);
-  const collectedBinhai = api.mergeTransitStopsForDisplay(result.network.stops);
+  assert.equal(api.getTransitDisplayNetwork(result.network).stops.length,0,"area-only live stations are excluded");
+  const collectedBinhai = api.mergeTransitStopsForDisplay(result.network.stops.map(s=>({...s,sourceId:s.id.split(":")[1],id:s.id.split(":")[1]})));
   assert.equal(collectedBinhai.length,1,"fresh worker results reuse the confirmed Binhai display rule");
-  assert.equal(collectedBinhai[0].sourceId,"way:41512731");
+  assert.equal(collectedBinhai[0].sourceId,"41512731");
   assert.deepEqual(plain(api.transitStationDetailRoutes(collectedBinhai[0])).map(r=>r.label).sort(),
     ["筑湾地铁中心线","筑湾地铁海岸线"]);
   assert.deepEqual(plain(result.network),collectedBefore,"worker routing IDs and line geometry are untouched by the display override");
@@ -831,6 +854,9 @@ console.log(JSON.stringify({status:"passed",sourceStops:network.stops.length,dis
   const merged=api.mergeTransitStopsForDisplay(sources,context);assert.equal(merged.length,1);
   assert.equal(merged[0].sourceId,701,"actual formal node must precede both formal area and alias-only POI");
  }
- assert.equal(api.mergeTransitStopsForDisplay([poi,area],context)[0].sourceId,"way:702","formal area remains the anchor when no formal node exists");
+ assert.equal(api.mergeTransitStopsForDisplay([poi,area],context)[0].sourceId,703,"only a point may anchor metro");
+ assert.equal(api.mergeTransitStopsForDisplay([area],context).length,0);
+ assert.equal(api.mergeTransitStopsForDisplay([{...area,id:-1,sourceId:"relation:77"}],context).length,0);
+ assert.equal(api.mergeTransitStopsForDisplay([{...area,displaySystems:["metro","railway"],routes:[route,firstRoute]}],context)[0].displaySystem,"railway");
 }
 console.log("Formal source anchor passed: nodes, areas, unrelated POIs, alias provenance and source order.");
