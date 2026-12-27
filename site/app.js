@@ -36266,10 +36266,7 @@
     }
     if (!vectorPerspectiveActive && !enterVectorPerspectiveMode(pitch, bearing)) return;
     const camera = vectorPerspectiveMap;
-    if (camera?.easeTo && pitch >= 75 && camera.getPitch() >= 70 && bearing === normalizedVectorBearing(camera.getBearing())) {
-      camera.easeTo({pitch, bearing, duration: 135, easing: t => t * (2 - t)});
-      return;
-    }
+    if (camera && globalThis.HuayuPerspective?.tilt(camera,pitch,bearing)) return;
     vectorPerspectiveMap?.jumpTo?.({ pitch, bearing });
     syncHuayuCityWallPerspectiveLayers(vectorPerspectiveMap);
     syncHuayuWallPerspectiveLayers(vectorPerspectiveMap);

@@ -4,7 +4,9 @@ import {readFile} from "node:fs/promises";
 
 const script=await readFile(new URL("../site/perspective-view.js",import.meta.url),"utf8");
 let preference;
-const env={localStorage:{getItem:()=>preference,setItem:(_,v)=>{preference=v;}},
+let nextFrame;
+const env={performance:{now:()=>0},requestAnimationFrame:f=>{nextFrame=f;return 1;},
+  cancelAnimationFrame:()=>{nextFrame=null;},localStorage:{getItem:()=>preference,setItem:(_,v)=>{preference=v;}},
   CustomEvent:class {},dispatchEvent:()=>{}};
 const open=()=>vm.runInNewContext(script+"\nHuayuPerspective",{...env});
 const view=open();
@@ -49,6 +51,22 @@ assert.equal(map.getPaintProperty("highway-shield-wide","icon-opacity"),0.8);
 assert.equal(source.calculateTileZoom,undefined);
 assert.equal(map.getLayer("building-3d").minzoom,14.25);
 pitch=90;view.sync(map);
+const position={lng:142.024,lat:24.071},samples=[];
+Object.assign(map,{getCenter:()=>position,getBearing:()=>0,getZoom:()=>15,isMoving:()=>false,
+  jumpTo:options=>{assert.deepEqual(Object.keys(options),["pitch","bearing"]);pitch=options.pitch;samples.push(pitch);}});
+for(const target of [82,90,80]){
+  const start=pitch;
+  assert.equal(view.tilt(map,target,0),true);
+  nextFrame(50);
+  assert.ok(pitch>Math.min(start,target)&&pitch<Math.max(start,target));
+  nextFrame(150);
+  assert.equal(pitch,target);
+}
+assert.equal(samples.length,6);
+assert.equal(view.tilt(map,90,0),true);
+view.sync(null);
+assert.equal(nextFrame,null);
+view.sync(map);
 assert.equal(map.getPaintProperty("street","text-opacity"),0);
 view.sync(null);
 assert.equal(map.getPaintProperty("street","text-opacity"),opacity);

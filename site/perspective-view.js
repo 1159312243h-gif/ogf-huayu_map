@@ -108,6 +108,8 @@
   function sync(map) {
     const next=map && states.get(map);
     if (active && active!==next) {
+      if (active.frame!=null) root.cancelAnimationFrame(active.frame);
+      active.frame=null;
       active.active=false;
       refresh(active);
     }
@@ -133,5 +135,32 @@
     const depth = transform.height * 10.1;
     transform.overrideNearFarZ(transform.height / 50, depth);
   }
-  root.HuayuPerspective=Object.freeze({setHidden,getHidden:()=>hidden,install,sync,stabilize,buildingZoom});
+  // At exactly 90° the screen centre has no unique intersection with
+  // the ground. Animate pitch directly, without easeTo's centre unprojection.
+  function tilt(map, pitch, bearing) {
+    const state=states.get(map);
+    if (!state) return false;
+    if (state.frame != null) root.cancelAnimationFrame(state.frame);
+    state.frame=null;
+    const start=map.getPitch();
+    if (Math.min(start,pitch)<70 || Math.abs(start-pitch)<0.2 ||
+        Math.abs(((map.getBearing()-bearing+540)%360)-180)>0.51 ||
+        root.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return false;
+    const initial=map.getCenter(), zoom=map.getZoom(), started=root.performance.now();
+    let last=start;
+    const step=now=>{
+      state.frame=null;
+      if (state!==active || !state.active || map.isMoving() ||
+          Math.abs(map.getPitch()-last)>0.0001 || Math.abs(map.getZoom()-zoom)>0.0001) return;
+      const center=map.getCenter();
+      if (Math.abs(center.lng-initial.lng)>1e-7 || Math.abs(center.lat-initial.lat)>1e-7) return;
+      const t=Math.max(0,Math.min(1,(now-started)/150));
+      last=t===1 ? pitch : start+(pitch-start)*t*(2-t);
+      map.jumpTo({pitch:last,bearing});
+      if (t<1) state.frame=root.requestAnimationFrame(step);
+    };
+    state.frame=root.requestAnimationFrame(step);
+    return true;
+  }
+  root.HuayuPerspective=Object.freeze({tilt,setHidden,getHidden:()=>hidden,install,sync,stabilize,buildingZoom});
 })(globalThis);
