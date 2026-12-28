@@ -97,9 +97,11 @@ const {refreshRailwayWays, assertBaselineRetention} = require("./refresh-railway
   const invalidSourceWayIdSet = new Set(invalidSourceWayIds);
   const missingSourceIds = sourceIds.filter(id => !validIds.has(id) && !invalidSourceWayIdSet.has(id));
   const stations = new Map();
+  const freightStations = new Set();
   const places = new Map();
   const addStation = (id, lat, lon, name, sourceLat = lat, sourceLon = lon, sourceReference = null) => {
     const label = String(name || "").trim();
+    if (freightStations.has(String(id)) || /货运站|货场|编组站|货物站|freight (station|yard)|marshalling yard/iu.test(label)) return;
     if (id == null || !Number.isFinite(lat) || !Number.isFinite(lon) || !label
       || /(?:未命名|待命名|无名(?:站|车站)|\bunnamed\b|\bunknown\b)/iu.test(label)) return;
     stations.set(String(id), [id, lat, lon, label,
@@ -109,6 +111,11 @@ const {refreshRailwayWays, assertBaselineRetention} = require("./refresh-railway
   for (const snapshot of relationSnapshots) {
     for (const station of snapshot.elements || []) {
       const tags = station.tags || {};
+      if (["station","halt","yard"].includes(tags.railway) && (tags.passenger === "no"
+        || tags.station === "freight" || tags.usage === "freight" || tags.freight === "only" || tags.railway === "yard")) {
+        freightStations.add(String(station.id));
+        stations.delete(String(station.id));
+      }
       if (!["station", "halt"].includes(tags.railway) || tags.station === "subway"
         || tags.subway === "yes" || tags.tram === "yes" || tags.train === "no"
         || ["no", "private"].includes(String(tags.access || "").toLowerCase())
@@ -135,6 +142,11 @@ const {refreshRailwayWays, assertBaselineRetention} = require("./refresh-railway
     const payload = JSON.parse(fs.readFileSync(path, "utf8"));
     (payload.stations || []).forEach((station) => {
       const tags = station.tags || {};
+      if (["station","halt","yard"].includes(tags.railway) && (tags.passenger === "no"
+        || tags.station === "freight" || tags.usage === "freight" || tags.freight === "only" || tags.railway === "yard")) {
+        freightStations.add(String(station.id));
+        stations.delete(String(station.id));
+      }
       if (!["station", "halt"].includes(tags.railway) || tags.station === "subway"
         || tags.subway === "yes" || tags.tram === "yes" || tags.train === "no"
         || ["no", "private"].includes(String(tags.access || "").toLowerCase())

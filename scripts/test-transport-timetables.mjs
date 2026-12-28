@@ -111,3 +111,71 @@ assert.ok(desc.legs[0].fromKeys.includes("id:node/101"));assert.equal(desc.prefi
 const actualNav=globalThis.HuayuTimetableNavigation.create({describe:p=>app.describeTimetablePlan(p),read:async()=>Response.json({pairs:[{index:0,items:[record],complete:true}]})});
 assert.equal((await actualNav.enrich([originalPlan],{departureAt:Date.parse("2026-11-22T15:30Z")}))[0].sharedTimetables[0].tripId,"R1");
 console.log("Shipped app/assistant passed: real leg collapse, original source IDs, boarding prefix, selected timetable and exact tool handlers.");
+
+for (const f of ["navigationLocality","navigationHubRank","railStationIsPassengerEligible","passengerRailStations",
+ "stationSourcePoint","nearestAirports","navigationServiceWait","filterReasonableRailPlans"]) vm.runInContext(getFunction(f),app);
+Object.assign(app,{transitServiceRules:{},multimodalRelationNodesById:new Map(),
+ railwayRoutingData:{stations:[[12,0,1.5,"华城东站"],[13,0,0.02,"华城货运站"]]},
+ distanceMeters:(a,b)=>Math.hypot(a.lat-b.lat,a.lon-b.lon)*111000});
+const place={lat:0,lng:0,label:"医院",locality:app.navigationLocality({display_name:"医院, 华城市, 华夏"})};
+const nearStation={id:10,name:"邻市站",lat:0,lon:0.1,routes:[{type:"train"}]};
+const stationsFound=app.passengerRailStations([nearStation,{...nearStation,id:11,name:"华城站",tags:{passenger:"no"}}],place,true);
+assert.deepEqual(Array.from(stationsFound,item=>item.stop.id),[12,10],"a city rail station is retained beyond 100 km, freight excluded");
+app.airportData=["邻市机场","华城机场","华城货运机场"].map((name,i)=>({name,lat:0,lon:i+1,accessLat:0,accessLon:i+1}));
+assert.deepEqual(Array.from(app.nearestAirports(place,4),item=>item.airport.name),["华城机场","邻市机场"]);
+const readyAt=new Date(2026,10,22,10,5).getTime();
+assert.equal(app.navigationServiceWait({type:"bus"},{interval:10},readyAt),300);
+assert.equal(app.navigationServiceWait({type:"bus"},{closed:true},readyAt),Infinity);
+assert.equal(app.navigationServiceWait({type:"bus"},{interval:10,windows:[{first:0,last:6,start:720,end:780}]},readyAt),6900);
+const defaultNav=globalThis.HuayuTimetableNavigation.create({describe:p=>app.describeTimetablePlan(p),read:async()=>{throw Error("offline");}});
+const unscheduled={...originalPlan,railPlanning:true,access:130000,egress:200};
+const [estimate]=await defaultNav.enrich([unscheduled],{departureAt:readyAt});
+assert.equal(estimate.mainScheduled,false);
+assert.equal(estimate.mainDeparture,readyAt+115*60000,"actual 10 minute feeder precedes the 12:00 departure");
+assert.equal(estimate.duration,2000+105*60);
+assert.equal(estimate.sharedTimetables,undefined);
+assert.equal(estimate.path.edges[1].duration,500);
+assert.equal(unscheduled.path.edges[0].duration,500);
+assert.equal(app.filterReasonableRailPlans([estimate,{...estimate,groundAccessUnavailable:true}]).length,1);
+const [matched]=await actualNav.enrich([unscheduled],{departureAt:Date.parse("2026-11-22T15:30Z")});
+assert.equal(matched.mainScheduled,true);
+assert.equal(matched.mainDeparture,matched.sharedTimetables[0].departure);
+assert.equal(matched.estimatedServices.length,0);
+const airports=[{id:"way:201",name:"甲机场",iata:"AAA"},{id:"way:202",name:"乙机场",iata:"BBB"},
+ {id:"way:203",name:"丙机场",iata:"CCC"},{id:"way:204",name:"丁机场",iata:"DDD"}];
+
+Object.assign(app,{airportData:airports,URLSearchParams,fetchJson:async (url)=>{
+ const query=new URL(url,"https://example.invalid").searchParams;
+ assert.ok(query.getAll("call").includes("code:aaa"));
+ assert.ok(query.getAll("call").includes("code:ccc"));
+ const service=(from,to)=>({trip:{stops:[{code:from},{code:to}]}});
+ return {items:[service("AAA","BBB"),service("BBB","CCC"),service("CCC","DDD")]};
+}});
+for(const f of ["airportStopFor","discoverAirportServices"])vm.runInContext(getFunction(f),app);
+const air=await app.discoverAirportServices([{airport:airports[0]}],[{airport:airports[2]}]);
+assert.deepEqual(JSON.parse(JSON.stringify(air.map((chain)=>chain.map((airport)=>airport.iata)))),[["AAA","BBB","CCC"]]);
+
+// Four airports, including one published direct flight and an incomplete
+// connection. The second direct route must survive the first one's match.
+for (const f of ["buildAirportPlans","runMultimodalRouteSearch"]) vm.runInContext(getFunction(f),app);
+const terminal = (index,lon) => ({...airports[index],accessLat:0,lat:0,accessLon:lon,lon});
+const hubs=[terminal(0,1),terminal(1,5),terminal(2,5.1),terminal(3,1.1)];
+const airStart={lat:0,lng:1,label:"甲机场"},airEnd={lat:0,lng:5,label:"乙机场"};
+let displayed,reads=0;
+const flightPlanner=globalThis.HuayuTimetableNavigation.create({
+ describe:plan=>app.describeTimetablePlan(plan),
+ read:async(_url,options)=>Response.json({pairs:JSON.parse(options.body).pairs.map((p,index)=>({
+  index,complete:true,items:p.from.includes("code:aaa") && p.to.includes("code:bbb")?[{trip:flight}]:[]
+ }))})
+});
+Object.assign(app,{routeMode:"airport",airportConnectorMode:"auto",airportData:hubs,ROAD_CONNECTION_SNAP_METERS:3,
+ ensureAirportDataLoaded:async()=>true,createGroundRoutingSession:()=>({}),prepareAirportConnectorNetwork:async()=>null,
+ fetchRoadConnector:async()=>{reads++;return {duration:600,distance:1000,mode:"walking"};},
+ discoverAirportServices:async()=>[[hubs[0],hubs[1]],[hubs[0],hubs[1],hubs[2]]],
+ enrichTimetablePlans:plans=>flightPlanner.enrich(plans,{departureAt:Date.parse("2026-11-22T12:00Z")}),
+ showMultimodalPlans:plans=>{displayed=plans;},transitRouteChangeSeconds:()=>3600});
+await app.runMultimodalRouteSearch(airStart,airEnd,()=>{},new AbortController().signal);
+assert.ok(displayed.some(p=>p.mainScheduled && p.mainDeparture===Date.parse("2026-11-22T14:00Z")));
+assert.ok(displayed.some(p=>p.estimatedFlight && p.destinationStop.iata==="CCC" && Number.isFinite(p.mainDeparture)));
+assert.ok(displayed.every(p=>!p.transfers),"a single matching segment cannot confirm a connection");
+assert.ok(reads<=8,"airport connectors are shared across pairs");

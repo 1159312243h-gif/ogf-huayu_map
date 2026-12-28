@@ -52,6 +52,17 @@ const oneWay=way("oneway",[1,2],[point(0,0),point(0,0.004)],{oneway:"yes","onewa
 assert.equal(search([oneWay],"driving",endpoint(0,0.003),endpoint(0,0.001)),null,"no driving against one-way streets");
 assert.ok(search([oneWay],"cycling",endpoint(0,0.003),endpoint(0,0.001)),"honor explicit bicycle exceptions");
 assert.ok(search([oneWay],"walking",endpoint(0,0.003),endpoint(0,0.001)),"a vehicle one-way does not by itself restrict walking");
+const footDirection=(tags,reverse=false)=>{
+  const endpoints=[endpoint(0,0.001),endpoint(0,0.003)];
+  return search([way("via",[1,2],oneWay.geometry,tags)],"walking",...reverse?endpoints.reverse():endpoints);
+};
+assert.ok(footDirection({oneway:"-1"}));
+assert.ok(footDirection({junction:"roundabout"},true));
+assert.equal(footDirection({"oneway:foot":"yes"},true),null);
+assert.equal(footDirection({"oneway:foot":"-1"}),null);
+assert.equal(footDirection({"foot:backward":"no"},true),null);
+assert.equal(footDirection({"foot:forward":"no","foot:backward":"no"}),null);
+assert.ok(footDirection({oneway:"yes","foot:forward":"no"},true));
 const walkingOnlyBridge = {...bridge,tags:{highway:"footway",bridge:"yes",bicycle:"no"}};
 assert.ok(search([west,east,walkingOnlyBridge],"walking"));
 assert.equal(search([west,east,walkingOnlyBridge],"cycling"),null);
