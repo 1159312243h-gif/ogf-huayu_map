@@ -74,6 +74,11 @@ const network = { stopsById: stops, adjacency: new Map([
 const target = new Set(["end"]);
 const pathTypes = (graph, profile) => plain(context.findTransitPathWithRouteState("start", target, graph, profile)
   .edges.map((edge) => edge.route.type));
+const adjacent = new Map(stops);
+adjacent.set("second",{...stops.get("second"),lat:0.015,lon:0.015});
+const interchangeGraph=context.publicTransitRoutingGraph({...network,stopsById:adjacent},"mixed",false);
+assert.ok(interchangeGraph.adjacency.get("first").some(e=>e.kind==="transfer" && e.to==="second" && e.distance>500));
+assert.ok(!interchangeGraph.adjacency.get("first").some(e=>e.kind==="transfer" && e.to==="start"));
 const mixed = context.publicTransitRoutingGraph(network, "mixed", false);
 assert.strictEqual(context.publicTransitRoutingGraph(network, "mixed", false), mixed, "identical scope reuses its graph");
 assert.deepEqual(pathTypes(mixed, "fastest"), ["subway", "subway", "subway"]);

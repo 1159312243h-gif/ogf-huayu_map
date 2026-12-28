@@ -6,8 +6,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    CURRENT_PROJECT_VERSION: "90005"
-    MARKETING_VERSION: "9.0.5"
+    CURRENT_PROJECT_VERSION: "90006"
+    MARKETING_VERSION: "9.0.6"
 targets:
   HuayuAtlas:
     type: application

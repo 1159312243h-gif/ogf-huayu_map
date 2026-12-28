@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <link rel="preload" as="script" href="./leaflet.js" fetchpriority="high" />
-    <link rel="preload" as="script" href="./app.js?v=9.0-poi-labels-v2-models2" fetchpriority="high" />
+    <link rel="preload" as="script" href="./app.js?v=9.0-poi-labels-v2-models2-nav3" fetchpriority="high" />
     <script async src="./map-startup.js?v=9.0-web-startup-v1"></script>
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href="./app-icons/icon-192.png" />
@@ -1249,7 +1249,8 @@
               <p>打开“导航”，选择驾车、步行、骑行、公交地铁、铁路或机场接驳。起终点可输入地名、输入“纬度,经度”、点击准星在地图上选点，或从收藏选择；中间的交换按钮可对调起终点。点击“开始规划”后查看候选方案、路线和分步说明。驾车、步行、骑行和各类接驳均沿相应可通行的道路或通道规划。地图选点偏离道路时，路线从已吸附的道路位置开始或结束。没有连续路网时会提示无法接通。</p>
               <p>公共交通可选默认（含轮渡）、公交＋地铁、只坐地铁或只坐公交。默认和组合模式可设置“加入城铁”，两种单一方式均用步行接驳。最多显示 10 种可核验方案，按推荐、用时、估算费用、换乘或步行距离排序。</p>
               <p>道路可按最快、估算费用、距离、已标注信号灯和已标注遮阴路段比较。骑行可选自行车、电动车或摩托车。只有摩托车可在限行许可时进入高速。打车费和高速通行费按模型估算。</p>
-              <p>铁路和飞机可按邻近出发时间排序。飞机优先匹配共享直达或可接续的一次中转航班，缺少班次时给出机场间的直飞估算。机场还可选公共交通和铁路接驳。</p>
+              <p>步行接驳沿允许步行的道路双向寻路，遵守行人专属限制。公共交通先计入到站及换乘步行时间，再匹配可赶上的班次。无班次时按运营时段和发车间隔估算候车。</p>
+              <p>铁路和飞机优先查找服务当地的客运站和机场，同时考虑邻近站点。未匹配到班次时，可按铁路路径或机场间直飞估算。模拟发车时间仅供参考，可按邻近出发时间排序。中转航班需两段均可接续。机场还可选公共交通和铁路接驳。</p>
               <p>铁路和飞机优先使用已公布票价。普速缺价时参照中国国内成人硬座基价，高铁和动车缺价时显示票价未知。航班缺价时逐段按国内普通航线经济舱指导基准及成人民航发展基金估算。</p>
               <p>推荐综合估算耗时、换乘次数、全程步行和费用。组合模式可选择自动、步行、骑行或打车接驳。公交地铁的耗时与票价依据可用数据估算；缺少可用线路时，方案可能少于 10 种。道路较慢时先显示已核验的方案，其他方案核验完成后会重新排序。铁路中的“推定铁路连接（含规划段）”可关闭，“允许公交地铁接驳”单独控制市内接驳。</p>
               </div></details><details class="help-step"><summary>查看线路与车站</summary><div>
@@ -1595,11 +1596,11 @@
     <script defer src="./saved-places.js?v=7.1-account-help-v1"></script>
     <script defer src="./brand-data.js?v=3"></script>
     <script defer src="./brand-logo-core.js?v=3"></script>
-    <script defer src="./map-agent-contract.js?v=9.0-provider-compat-v2-models1"></script>
+    <script defer src="./map-agent-contract.js?v=9.0-provider-compat-v2-nav3"></script>
     <script defer src="./map-agent-providers.js?v=9.0-provider-compat-v2"></script>
     <script defer src="./map-agent-tools.js?v=9.0-simple-ui-v1-models1"></script>
     <script defer src="./transit-station-data.js?v=references-13"></script>
-    <script defer src="./app.js?v=9.0-poi-labels-v2-models2"></script>
+    <script defer src="./app.js?v=9.0-poi-labels-v2-models2-nav3"></script>
     <script defer src="./traffic-surfaces.js?v=9.0-render-performance-v1"></script>
     <script defer src="./traffic-protocol.js?v=8.0-traffic-auto-render-v5"></script>
     <script defer src="./traffic-camera.js?v=8.0-auto-structure-lanes-v1"></script>
@@ -1613,7 +1614,7 @@
     <script defer src="./personal-data.js?v=9.0-shared-data-v1"></script>
     <script defer src="./feature-info.js?v=9.0-brand-management-v1"></script>
     <script defer src="./transport-timetable-core.js?v=1"></script>
-    <script defer src="./transport-timetable-navigation.js?v=1"></script>
+    <script defer src="./transport-timetable-navigation.js?v=2"></script>
     <script defer src="./shared-dataset-core.js?v=9.0-timetables-v1"></script>
     <script defer src="./transport-timetables.js?v=1"></script>
     <script defer src="./shared-dataset-theme.js?v=9.0-shared-data-v1"></script>
