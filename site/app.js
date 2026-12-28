@@ -239,7 +239,9 @@
   // the selected point. If no mapped pedestrian topology exists, do not let
   // the car router turn that short station access into a large driving loop.
   const ROAD_ENDPOINT_SNAP_METERS = Infinity;
-  const ROAD_CONNECTION_SNAP_METERS = 3;
+  // External stops use the same nearest traversable road as map endpoints.
+  // A station's indoor path still has to meet the mapped entrance and platform.
+  const ROAD_CONNECTION_SNAP_METERS = ROAD_ENDPOINT_SNAP_METERS;
   const GROUND_ROAD_CHECK_MS = 52000;
   const GROUND_ROAD_READ_MS = 24000;
   const GROUND_ROAD_SNAPSHOT_TTL_MS = 120000;
@@ -4351,9 +4353,12 @@
     findNavigationWalkingBatch(graph,endpoint,nearby.map(item => item.point),reverse)
       .forEach((walk,index) => {
         const position = nearby[index].index;
-        if (walk && walk.distance <= 4000) ranked[position] = {...ranked[position],distance:walk.distance,walkDuration:walk.duration};
+        if (walk) ranked[position] = {...ranked[position],distance:walk.distance,walkDuration:walk.duration,
+          stationOffset:walk.endpointOffsets?.[reverse ? 0 : 1] || 0};
       });
-    return ranked;
+    // The first origins receive deeper alternative searches. Use network order,
+    // keeping unmeasured stops for the other profiles and live road checks.
+    return ranked.sort((a,b)=>a.distance+(a.stationOffset||0)-b.distance-(b.stationOffset||0));
   }
 
   function navigationWalkingBatch(pilot, readGraph = () => getNavigationPilotGraph(pilot,"walking"),
@@ -5109,7 +5114,8 @@
       const starts = pilot && ["walking","auto"].includes(connectorMode) ? measurePilotStations(pilot,origin,candidates) : candidates;
       const ends = pilot && ["walking","auto"].includes(connectorMode) ? measurePilotStations(pilot,destination,targets,true) : targets;
       routingGraph.startAccessSeconds = new Map(starts.map(({stop,distance,walkDuration}) =>
-        [String(stop.id), Math.round(walkDuration ?? estimateGroundConnector(distance,connectorMode).duration)]));
+        [String(stop.id), Math.round(connectorMode === "walking" && Number.isFinite(walkDuration)
+          ? walkDuration : estimateGroundConnector(distance,connectorMode).duration)]));
       return buildMultimodalPlansResponsive(
       origin, destination,
       starts,
@@ -5156,7 +5162,7 @@
       plan.busDataIncomplete = !busRoutingComplete;
       plan.routingNetwork = network;
       showMultimodalPlans([plan]);
-    }, pilot);
+    }, pilot, plans);
     const refined = preferVerifiedTransitRelations(filterReasonableTransitAccessPlans(candidates, connectorMode));
     if (!refined.length && availableFromSnapshot && !busRoutingComplete) return;
     if (!refined.length) throw new Error(routing.incomplete ? "GROUND_ACCESS_DATA_UNAVAILABLE" : "GROUND_ACCESS_UNAVAILABLE");
@@ -5200,7 +5206,7 @@
     return points;
   }
 
-  async function verifyGroundConnectors(candidates, network, origin, destination, check, signal, onVerified, pilot = null) {
+  async function verifyGroundConnectors(candidates, network, origin, destination, check, signal, onVerified, pilot = null, reserve = []) {
     const stops = new Map(network.stops.map((stop) => [String(stop.id), stop]));
     const routing = createGroundRoutingSession(groundPointsForPlans(candidates, stops, origin, destination), signal, pilot);
     routing.stops = stops;
@@ -5226,8 +5232,30 @@
       }
     };
     await yieldForNavigationPaint();
-    await Promise.all(Array.from({length: Math.min(candidates.length, 4)}, worker));
-    check();
+    const verifyBatch = async () => {
+      await Promise.all(Array.from({length: Math.min(candidates.length-next, 4)}, worker));
+      check();
+    };
+    await verifyBatch();
+    // Reuse this query's graph, road cache and cancellation signal. Keep the
+    // verified first result on screen while filling gaps left by failed stops.
+    if (reserve.length) {
+      const mode = reserve[0].connectorPreference;
+      const tried = new Set(candidates.map(plan=>plan.id));
+      for (let round=0; round<2; round++) {
+        const usablePlans = preferVerifiedTransitRelations(filterReasonableTransitAccessPlans(candidates,mode));
+        const represented = new Set(usablePlans.map(publicTransitRouteSequence));
+        if (represented.size>=5) break;
+        const remaining = reserve.filter(plan=>!tried.has(plan.id));
+        if (!remaining.length) break;
+        const different = remaining.filter(plan=>!represented.has(publicTransitRouteSequence(plan)));
+        const batch = selectTransitConnectorCandidates(different.length ? different : remaining,mode)
+          .filter(plan=>!tried.has(plan.id));
+        if (!batch.length) break;
+        for (const plan of batch) { tried.add(plan.id); candidates.push(plan); }
+        await verifyBatch();
+      }
+    }
     return routing;
   }
 
@@ -9906,7 +9934,7 @@
     const platform = stationSourcePoint(stop);
     const portal = {lat: entrance.lat, lon: entrance.lon};
     const [from, to] = direction === "entry" ? [portal, platform] : [platform, portal];
-    const limits = {from: ROAD_CONNECTION_SNAP_METERS, to: ROAD_CONNECTION_SNAP_METERS};
+    const limits = {from: 3, to: 3};
     const route = findNavigationRoadRoute(stationAccessData.walkingGraph, {lat: from.lat, lng: from.lon},
       {lat: to.lat, lng: to.lon}, "walking", limits);
     const result = route && route.distance <= 2200
@@ -9957,7 +9985,7 @@
   }
 
   function nearestAirports(point, limit = 5) {
-    return airportData
+    const eligible = airportData
       .filter(airport=>Number.isFinite(airport.accessLat) && Number.isFinite(airport.accessLon)
         && Number.isFinite(airport.lat) && Number.isFinite(airport.lon)
         && !/(?:货运|通用机场|消防机场|直升机场|军用|规划中|在建|停用|cargo|military|heliport|proposed|construction|closed)/iu
@@ -9970,8 +9998,11 @@
         ),
       }))
       .map(item=>({...item,rank:navigationHubRank(point,item.airport,item.distance)}))
-      .sort((a,b)=>a.rank-b.rank || a.distance-b.distance)
-      .slice(0, limit);
+      .sort((a,b)=>a.rank-b.rank || a.distance-b.distance);
+    const chosen=eligible.slice(0,limit);
+    const nearest=eligible.reduce((best,item)=>!best||item.distance<best.distance?item:best,null);
+    if(limit>1 && nearest && !chosen.includes(nearest)) chosen[chosen.length-1]=nearest;
+    return chosen;
   }
 
   function airportStopFor(airport) {
@@ -10757,6 +10788,10 @@
     plans.filter((plan) => plan.scheduledCandidate).slice(0,4).forEach((plan)=>selected.set(plan.id,plan));
     const nearest = [...plans].sort((a, b) => a.access + a.egress - b.access - b.egress || a.duration - b.duration)[0];
     if (nearest) selected.set(nearest.id, nearest);
+    for (const field of ["access","egress"]) {
+      const close=[...plans].sort((a,b)=>a[field]-b[field] || a.duration-b.duration)[0];
+      if(close)selected.set(close.id,close);
+    }
     const byStation=new Set();
     const bestHubs=[...plans].sort((a,b)=>a.hubRank-b.hubRank || a.duration-b.duration).slice(0,2);
     for (const plan of bestHubs) selected.set(plan.id,plan);
@@ -10827,6 +10862,7 @@
         const priority = Number(Boolean(a.hasUnconfirmedTrack)) - Number(Boolean(b.hasUnconfirmedTrack))
           || (a.hubRank ?? 4) - (b.hubRank ?? 4)
           || (a.railPlanning ? Number(a.transfers>0)-Number(b.transfers>0) : 0)
+          || Math.floor(multimodalWalkingDistance(a)/800)-Math.floor(multimodalWalkingDistance(b)/800)
           || Number(Boolean(b.mainScheduled))-Number(Boolean(a.mainScheduled));
         if (priority) return priority;
       }
@@ -10952,8 +10988,14 @@
       const walking = multimodalWalkingDistance(plan);
       const fare = multimodalEstimatedFare(plan);
       const transfers = plan.transfers || 0;
+      // Include both ends even when auto selects a bike for a distant stop.
+      // Snap gaps are a ranking penalty, never a fabricated walk on the map.
+      const feeders = [plan.accessConnector,plan.egressConnector];
+      const gap = feeders.reduce((sum,c,i)=>sum+(c?.endpointOffsets?.[i===0?1:0]||0),0);
+      const accessBurden = feeders.reduce((sum,c)=>sum+Math.max(0,(c?.distance||0)-500)
+        * (c?.mode==="walking" ? 0.85 : 0.35),0);
       const recommended = plan.duration + transitRecommendationBurden(transfers, walking)
-        + (fare ?? 0) * 10 + (plan.fallbackRoutes || 0) * 1800;
+        + accessBurden + gap*2 + (fare ?? 0) * 10 + (plan.fallbackRoutes || 0) * 1800;
       const primary = preference === "fastest" ? plan.duration
         : preference === "cheapest" ? fare ?? Infinity
           : preference === "few-transfers" ? transfers
@@ -11007,7 +11049,17 @@
     add(ranked.find((plan) => publicTransitPlanMatches(plan, (route) => route?.type === "bus")));
     add(ranked.find((plan) => transitPlanUsesTrainRide(plan) && transitPlanUsesNonTrainRide(plan)));
     add(ranked.find(transitPlanUsesTrainRide));
-    add([...pool].sort((a, b) => a.access + a.egress - b.access - b.egress || a.duration - b.duration)[0]);
+    // Keep close boarding and alighting stops in the verification pool even
+    // if a farther express initially wins every time-based ranking.
+    const nearest = [...pool].sort((a,b)=>a.access+a.egress-b.access-b.egress || a.duration-b.duration);
+    const closeLines = new Set();
+    for (const plan of nearest) {
+      const line = publicTransitRouteSequence(plan);
+      if (closeLines.has(line)) continue;
+      add(plan);
+      closeLines.add(line);
+      if (closeLines.size===5) break;
+    }
     if (connectorMode === "auto") {
       for (const mode of ["walking", "cycling", "taxi"]) {
         const represented = [...selected.values()].some((plan) =>

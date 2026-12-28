@@ -8,13 +8,19 @@ const {publicFile,dataFile,codeId,digest,validateManifest,sourceTime}=require(".
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),".."),site=path.join(root,"site");
 async function walk(dir,prefix=""){const result=[];for(const entry of await fs.readdir(dir,{withFileTypes:true})){const name=prefix+entry.name;if(entry.isDirectory())result.push(...await walk(path.join(dir,entry.name),name+"/"));else if(entry.isFile()&&publicFile(name))result.push(name);}return result.sort();}
 export async function prepareDesktop({check=false,bundle=false}={}){
+ const config=JSON.parse(await fs.readFile(path.join(root,"apps/app.json"),"utf8"));
+ const htmlPath=path.join(site,"index.html"),html=await fs.readFile(htmlPath,"utf8");
+ const versionField='data-program-version="'+config.version+'"';
+ if(!html.includes(versionField)){
+  if(check||!html.includes("data-program-version="))throw Error("地图程序版本未同步");
+  await fs.writeFile(htmlPath,html.replace(/data-program-version="[^"]*"/,versionField));
+ }
  const names=(await walk(site)).filter(n=>n!=="app-cache-version.js"),files=[];
  const code=[];for(const name of names){if(!dataFile(name)){const b=await fs.readFile(path.join(site,name));code.push({path:name,bytes:b.length,sha256:digest(b),kind:"code"});}}
  const marker='self.HUAYU_CACHE_BUILD = "'+codeId(code)+'";\n',markerPath=path.join(site,"app-cache-version.js");
  if(check){if(await fs.readFile(markerPath,"utf8")!==marker)throw Error("跨平台程序缓存版本需要同步");}else await fs.writeFile(markerPath,marker);
  names.push("app-cache-version.js");names.sort();
  for(const name of names){const bytes=await fs.readFile(path.join(site,name));const decoded=name.endsWith(".gz")?gunzipSync(bytes):bytes;files.push({path:name,bytes:bytes.length,sha256:digest(bytes),kind:dataFile(name)?"data":"code",...(dataFile(name)?{sourceTime:sourceTime(bytes,name),decodedBytes:decoded.length,decodedSha256:digest(decoded)}:{})});}
- const config=JSON.parse(await fs.readFile(path.join(root,"apps/app.json"),"utf8"));
  const manifest=validateManifest({schema:"huayu-desktop-assets-v1",runtime:1,version:config.version,revision:codeId(files),files});
  const body=JSON.stringify(manifest,null,2)+"\n",filename=path.join(site,"desktop-assets.json");
  if(check){if(await fs.readFile(filename,"utf8")!==body)throw Error("桌面本地资源清单需要同步");}else await fs.writeFile(filename,body);

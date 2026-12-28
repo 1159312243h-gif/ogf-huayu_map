@@ -810,3 +810,8 @@ Android保持固定HTTPS生产域、权限、文件保存与来源校验，WebVi
 - 按实际接驳、前段到达和换乘时间逐段匹配可赶上的共享班次。无匹配或目录不可用时，按线路运营时段和间隔估算候车，缺失间隔使用分方式的本地时间模型。未匹配的直飞和列车须标为模拟，不生成车次号。其他机场有班次不排除本机场的估算直飞，中转航班需两段匹配。邻近出发按主行程发车时间排序。
 - 回归执行 scripts/test-ground-navigation.mjs、scripts/test-public-transit-routing.mjs、scripts/test-transport-timetables.mjs。
 - 全国铁路更新对本轮索引与已发布轨道中缺少有效几何的编号统一复核。仅凭本轮完整来源记录排除单节点轨道，删除或改类仍需官方证据。查询失败保留原快照。回归执行 scripts/test-railway-refresh.mjs。
+
+### 更新兼容与公交候选
+- 旧版 Windows 更新器会拒绝重定向。清单中的 index.html 与 apps.html 必须直接返回对应页面原始字节，其余普通静态文件继续使用 CDN。安装包和地图程序分别报告版本，联网自动检查，只有完整校验后的程序可以在重启后生效，安装包升级仍需本人确认。
+- 公交、铁路和机场的外部接驳就近匹配可通行道路，步行遵守行人通行规则，按路网距离优先比较邻近站点。公共交通首批核验不足五种时继续补选，优先保留不同线路组合，最多十种。不得以无路直连或重复同一个行程凑数。
+- 回归检查见 scripts/test-static-delivery.mjs、scripts/test-public-transit-routing.mjs、scripts/test-ground-navigation.mjs 和 scripts/test-app-clients.mjs。

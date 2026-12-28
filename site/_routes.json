@@ -2,6 +2,8 @@
   "version": 1,
   "include": [
     "/api/*",
+    "/index.html",
+    "/apps.html",
     "/terrain-preload.json.gz",
     "/terrain-preload-chunks/*",
     "/terrain-render-cache/*"

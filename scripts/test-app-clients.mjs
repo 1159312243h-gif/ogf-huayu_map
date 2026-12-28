@@ -4,7 +4,7 @@ import {readFile} from "node:fs/promises";
 import {createHash} from "node:crypto";
 const read=relative=>readFile(new URL("../"+relative,import.meta.url),"utf8");
 const code=await read("site/app-platform.js");
-function page({native=false,ios=false,failChunk=false,desktop=null,local=false}={}) {
+function page({native=false,ios=false,failChunk=false,desktop=null,local=false,updates=false}={}) {
  const events=new Map(),elements=new Map([["app-install",{textContent:"",addEventListener(){}}],["app-install-status",{textContent:""}]]);
  const doc={readyState:"complete",getElementById:id=>elements.get(id),addEventListener(type,handler){events.set(type,handler);}};
  class Anchor {click(){this.clicked=true;}}
@@ -19,9 +19,26 @@ function page({native=false,ios=false,failChunk=false,desktop=null,local=false}=
   return {ok:true,result:payload.action==="finish"?nativeResult:null};};
  if(native)root.huayuNative={postMessage(value){const payload=JSON.parse(value),result=reply(payload);queueMicrotask(()=>root.huayuNative.onmessage({data:JSON.stringify({id:payload.id,...result})}));}};
  if(ios)root.webkit={messageHandlers:{huayuNative:{postMessage:async payload=>reply(payload)}}};
+ if(updates){
+  root.huayuDesktop.nativeUpdates=true;
+  elements.set("software-update",{dataset:{programVersion:"9.0.6"}});
+  for(const id of ["version","state","notes","resource","progress","apply","check","link"])elements.set("update-"+id,{removeAttribute(){}});
+  root.setTimeout=(fn,ms)=>events.set("timer"+ms,fn);
+  root.setInterval=()=>0;
+  root.fetch=async url=>{sent.push(url);return {ok:true,json:async()=>({phase:"failed",version:"9.0.5",latest:"9.0.6",resources:"ready-on-restart"})};};
+ }
  vm.runInNewContext(code,root);
  return {root,events,elements,sent,chunks,cancel:()=>{nativeResult={cancelled:true};}};
 }
+const win=page({desktop:"win32",updates:true});
+await new Promise(resolve=>setImmediate(resolve));
+assert.match(win.elements.get("update-version").textContent,/地图程序 9\.0\.6 · 安装包 9\.0\.5/);
+assert.equal(win.root.HuayuApp.status().installedVersion,"9.0.5");
+assert.equal(win.elements.get("update-apply").hidden,false);
+win.events.get("timer3500")();
+await new Promise(resolve=>setImmediate(resolve));
+win.events.get("online")();
+assert.equal(win.sent.filter(url=>url.endsWith("action=check")).length,2);
 const desktopClient=page({desktop:"win32"});
 assert.equal(desktopClient.root.HuayuApp.status().platform,"windows");assert.equal(desktopClient.root.HuayuApp.status().nativeFileSave,true);
 const localized=page({desktop:"win32",local:true});assert.equal(localized.root.HuayuApp.status().localAssets,true);assert.equal(localized.root.HuayuApp.status().assetRevision,"a".repeat(64));assert.equal(desktopClient.root.HuayuApp.status().localAssets,false);

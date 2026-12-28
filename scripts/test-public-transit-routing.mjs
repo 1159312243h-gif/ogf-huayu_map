@@ -225,6 +225,29 @@ assert.equal(done,false);
 releaseSlowPlan();
 await pendingRefresh;
 assert.equal(done,true);
+{
+  const near=plan(route("bus:close","bus"),1050,1,150,2);
+  const far=plan(route("bus:distant","bus"),750,0,1150,2);
+  assert.equal(context.rankPublicTransitPlans([far,near],"recommended")[0].id,near.id);
+  assert.equal(context.rankPublicTransitPlans([far,near],"fastest")[0].id,far.id);
+  const before=context.filterReasonableTransitAccessPlans;
+  const oldEnrich=context.enrichPlanGroundConnectors;
+  const tested=new Set();
+  context.filterReasonableTransitAccessPlans=list=>list.filter(p=>!p.groundAccessUnavailable);
+  context.enrichPlanGroundConnectors=async p=>{
+    assert.ok(!tested.has(p.id));
+    tested.add(p.id);
+    p.groundAccessUnavailable=tested.size<=4;
+  };
+  const pool=limited.slice(0,10);
+  const first=pool.slice(0,6);
+  await verify(first,networkForWorkflow,workflowOrigin,workflowDestination,()=>{},null,null,null,pool);
+  const valid=context.filterReasonableTransitAccessPlans(first);
+  assert.equal(new Set(valid.map(context.publicTransitRouteSequence)).size,6);
+  assert.equal(context.classifyPublicTransitPlans(valid.slice(0,2),"recommended").length,2);
+  context.enrichPlanGroundConnectors=oldEnrich;
+  context.filterReasonableTransitAccessPlans=before;
+}
 
 console.log("Public transit routing passed: mode eligibility, route diversity, all five sort orders, progressive first result, and superseded-result protection.");
 

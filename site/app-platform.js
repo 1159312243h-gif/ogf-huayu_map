@@ -4,11 +4,13 @@
   const desktop=root.huayuDesktop?.platform;
   const mobile=Boolean(android?.postMessage||ios?.postMessage);
   const platform=android?.postMessage?"android":ios?.postMessage?"ios":({win32:"windows",darwin:"macos",linux:"linux"}[desktop]||desktop||"web");
+  const programVersion=doc.getElementById("software-update")?.dataset?.programVersion||"";
+  let updateStatus={};
   let cacheStatus={ready:false,revision:null};
   const pending=new Map();let serial=0,installPrompt=null,saving=false;
   const installed=()=>Boolean(desktop||mobile||root.matchMedia?.("(display-mode: standalone)").matches||root.navigator?.standalone);
   const report=(message)=>{const el=doc.getElementById("app-install-status");if(el)el.textContent=message;root.HuayuAtlas?.showToast?.(message);};
-  function status() {return {platform,installed:installed(),native:mobile||Boolean(desktop),canPromptInstall:Boolean(installPrompt),
+  function status() {return {platform,programVersion,installedVersion:root.huayuDesktop?.version||null,...updateStatus,installed:installed(),native:mobile||Boolean(desktop),canPromptInstall:Boolean(installPrompt),
     nativeFileSave:mobile||Boolean(desktop),onlineRequired:true,accountService:"existing-same-origin",automaticInstall:false,localAssets:Boolean(root.huayuDesktop?.localAssets||root.huayuAndroid?.localAssets||cacheStatus.ready),
     assetRevision:root.huayuDesktop?.assetRevision||cacheStatus.revision||root.huayuAndroid?.assetRevision||null,bundledPublicData:Boolean(root.huayuDesktop?.bundledPublicData||root.huayuAndroid?.bundledPublicData),
     offlineProgramReady:Boolean(root.huayuDesktop?.localAssets||root.huayuAndroid?.localAssets||cacheStatus.ready),sharedData:"live-api",
@@ -91,9 +93,10 @@
     const nativeDesktop=desktop&&root.huayuDesktop?.nativeUpdates;
     const nativeAndroid=android?.postMessage;
     function display(s){
-      el("version").textContent="当前 "+s.version+(s.latest?" · 最新 "+s.latest:"");
+      updateStatus={installedVersion:s.version,latestVersion:s.latest||null,packageState:s.phase,resourceState:s.resources||null};
+      el("version").textContent="地图程序 "+programVersion+" · 安装包 "+s.version+(s.latest?" · 可用安装包 "+s.latest:"");
       el("state").textContent=labels[s.phase]||"等待检查";
-      el("notes").textContent=s.notes||"9.0.5 · 新增更新检查与进度提示，改进道路吸附和区县标注。";
+      el("notes").textContent=s.notes||"地图程序校验通过后，重启应用即可启用。安装包升级需要确认。";
       el("resource").textContent=resources[s.resources]||"";
       const busy=s.phase==="downloading",checking=s.resources==="checking";
       const progress=el("progress");
@@ -105,8 +108,11 @@
       el("apply").hidden=!next;
       el("apply").textContent=({install:"安装新版",download:"下载安装包",restart:"立即重启更新"})[next]||"";
       el("check").disabled=busy||s.phase==="checking"||checking;
-      el("link").hidden=!["manual","incompatible"].includes(s.phase);
+      el("link").hidden=!["manual","incompatible","failed"].includes(s.phase);
       if(["available","ready","manual"].includes(s.phase)&&last!==s.phase){report("华域地图 "+s.latest+" · "+labels[s.phase]+"，请打开设置");last=s.phase;}
+      if(s.resources==="ready-on-restart"&&last!=="restart"&&s.phase!=="ready"){
+        report("地图程序已就绪，保存工作后重启应用即可更新。");last="restart";
+      }
       if(busy||checking||s.phase==="checking")timer=root.setTimeout(()=>run("status"),800);
     }
     async function run(action){
@@ -157,11 +163,17 @@
     el("apply").onclick=()=>{if(next)void run(next);};
     if(nativeDesktop||nativeAndroid){
       void run("status");
+      if(nativeDesktop){
+        const reconnect=()=>void run("check");
+        const startup=root.setTimeout(reconnect,3500);
+        root.addEventListener("online",reconnect);
+        root.addEventListener("pagehide",()=>{root.clearTimeout(startup);root.removeEventListener("online",reconnect);},{once:true});
+      }
       if(nativeAndroid)root.setTimeout(()=>run("check"),10000);
       const interval=root.setInterval(()=>{if(!doc.hidden&&(nativeAndroid||!box.closest("[hidden]")))void run(nativeAndroid?"check":"status");},nativeAndroid?300000:4000);
       root.addEventListener("pagehide",()=>{root.clearInterval(interval);root.clearTimeout(timer);},{once:true});
     }else if(desktop)void run("check");
-    else el("version").textContent="网页版 · 9.0.5";
+    else el("version").textContent="网页版 · 地图程序 "+programVersion;
   }
   function init(){
     setupUpdates();

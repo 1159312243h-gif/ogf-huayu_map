@@ -28,6 +28,7 @@ for (const name of [
   assert.ok(match, name);
   vm.runInContext(match[0], context);
 }
+vm.runInContext(app.match(/const ROAD_CONNECTION_SNAP_METERS = [^;]+;/)[0],context);
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const point = (lon, lat) => ({lon, lat});
 const endpoint = (lng, lat) => ({lng, lat});
@@ -40,6 +41,12 @@ const search = (ways, mode, from=origin, to=destination, limits) =>
   context.findNavigationRoadRoute(context.buildNavigationRoadGraph(ways,mode),from,to,mode,limits);
 for (const mode of ["walking","cycling","driving"]) {
   assert.equal(search([west,east],mode),null, mode + " cannot cross disconnected river banks");
+  const stop=endpoint(0.00835,0.001);
+  const limits=vm.runInContext("({to:ROAD_CONNECTION_SNAP_METERS})",context);
+  assert.equal(search([west,east],mode,origin,stop,limits),null,"off-road stop still needs a bridge");
+  const nearStop=search([west,east,bridge],mode,origin,stop,limits);
+  assert.ok(nearStop.endpointOffsets[1]>25 && nearStop.distance>1300);
+  assert.equal(nearStop.geometry.coordinates.at(-1)[0],0.008,"end on the road, never draw the snap gap");
   const route=search([west,east,bridge],mode);
   assert.ok(route && route.distance > 1300, mode + " takes the actual curved bridge");
   assert.ok(route.geometry.coordinates.some(([lng,lat])=>lng===0.004&&lat===0.006));
