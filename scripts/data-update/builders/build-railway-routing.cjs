@@ -80,8 +80,11 @@ const {refreshRailwayWays, assertBaselineRetention} = require("./refresh-railway
     && ["rail", "narrow_gauge", "subway", "light_rail", "tram", "monorail"].includes(way.tags?.railway)
     && way.nodes?.length === way.geometry?.length && way.geometry?.length > 1
     && way.geometry.every(point => Number.isFinite(point?.lat) && Number.isFinite(point?.lon));
-  const absentBaselineIds = [...baselineIds].filter(id => !isCurrentRailway(elements.get(id)));
-  const refreshed = await refreshRailwayWays(absentBaselineIds, {
+  // The ID scan and geometry batches may straddle an edit. Verify new IDs
+  // as strictly as published tracks, including single-node ways and omissions.
+  const requiredIds = new Set([...baselineIds, ...sourceIds]);
+  const unresolvedIds = [...requiredIds].filter(id => !isCurrentRailway(elements.get(id)));
+  const refreshed = await refreshRailwayWays(unresolvedIds, {
     onBatch: ({offset, total, returned}) => console.log(`Verify published railways ${Math.min(offset + 350, total)}/${total}: ${returned} current ways`),
   });
   refreshed.ways.forEach(way => elements.set(way.id, way));
@@ -90,12 +93,12 @@ const {refreshRailwayWays, assertBaselineRetention} = require("./refresh-railway
   const ways = [...elements.values()].filter(way=>allowedWayIds.has(way.id) && isCurrentRailway(way));
   if(ways.length<8000)throw new Error(`Insufficient cached railway data: ${ways.length} ways`);
   const validIds = new Set(ways.map(way => way.id));
-  assertBaselineRetention(baselineIds, validIds, refreshed.verification);
-  // These two current OGF ways each contain only one node. They are valid
-  // tagged objects but cannot form a drawable or routable line segment.
-  const invalidSourceWayIds = [592659, 2473820].filter(id => sourceIds.includes(id));
-  const invalidSourceWayIdSet = new Set(invalidSourceWayIds);
-  const missingSourceIds = sourceIds.filter(id => !validIds.has(id) && !invalidSourceWayIdSet.has(id));
+  assertBaselineRetention(requiredIds, validIds, refreshed.verification);
+  const sourceIdSet = new Set(sourceIds);
+  const sourceExceptions = refreshed.verification.removed.filter(item => sourceIdSet.has(item.id));
+  const invalidSourceWayIds = sourceExceptions.filter(item => item.reason === "non-drawable").map(item => item.id);
+  const missingSourceIds = sourceIds.filter(id => !validIds.has(id) && !removedWayIds.has(id));
+  if (sourceExceptions.length) console.log("Reverified railway source exceptions:",JSON.stringify(sourceExceptions));
   const stations = new Map();
   const freightStations = new Set();
   const places = new Map();
@@ -169,7 +172,7 @@ const {refreshRailwayWays, assertBaselineRetention} = require("./refresh-railway
     });
   });
   const data = {format:1,generatedAt:new Date().toISOString(),source:"OpenGeofiction",
-    coverage:{sourceWays:sourceIds.length,drawableSourceWays:sourceIds.length-invalidSourceWayIds.length,
+    coverage:{sourceWays:sourceIds.length,drawableSourceWays:sourceIds.length-sourceExceptions.length,
       missingWays:missingSourceIds.length,invalidSourceWayIds,complete:!missingSourceIds.length,
       sourceRule:'railway=rail|narrow_gauge and no service tag',baseline:'current-source-verified',
       baselineVerification:refreshed.verification,

@@ -99,12 +99,12 @@
     },
     {
       "path": "app-releases.json",
-      "bytes": 3272,
-      "sha256": "fc67f14e533e6d1a28cb825c589b2a7706726ac9133e87eac47221506c8ab477",
+      "bytes": 3287,
+      "sha256": "2f78edad0e28823447f06b5272b34c7ffadc8beb1aefe90b90eaeccab51c706a",
       "kind": "data",
-      "sourceTime": "2026-12-20T14:02:16.619Z",
-      "decodedBytes": 3272,
-      "decodedSha256": "fc67f14e533e6d1a28cb825c589b2a7706726ac9133e87eac47221506c8ab477"
+      "sourceTime": "2026-12-28T12:30:17.373Z",
+      "decodedBytes": 3287,
+      "decodedSha256": "2f78edad0e28823447f06b5272b34c7ffadc8beb1aefe90b90eaeccab51c706a"
     },
     {
       "path": "app-sw.js",

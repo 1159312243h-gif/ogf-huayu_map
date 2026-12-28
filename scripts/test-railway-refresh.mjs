@@ -76,8 +76,25 @@ for (let iteration = 0; iteration < 2; iteration++) {
   assert.ok(!built.ways.some(w => w[0] === 8001));
   assert.equal(built.ways.find(w => w[0] === 8002)[3], "current siding");
 }
+// The current ID list can contain a deleted way, a newly added single-node
+// way and a drawable way missing from the first geometry response.
+write("work/railway-routing-ids-current.json", {elements:[...currentWays,way(8001),way(8003),way(8004),way(8005)].map(({id})=>({id}))});
+write("mock-response.json", response([way(8002),{...oneNode,id:8003},way(8005)]));
+const checked = execute("build-railway-routing.cjs");
+assert.equal(checked.status,0,checked.stderr);
+const verified = JSON.parse(fs.readFileSync(path.join(run,"outputs/ogf-atlas/railway-routing.json")));
+assert.equal(verified.coverage.complete,true);
+assert.equal(verified.coverage.drawableSourceWays,8001);
+assert.deepEqual(verified.coverage.invalidSourceWayIds,[8003]);
+assert.ok(verified.ways.some(w=>w[0]===8005));
+assert.ok(verified.coverage.baselineVerification.officialChecks.some(c=>c.id===8004 && c.status===410));
+assert.ok(!verified.ways.some(w=>[8001,8003,8004].includes(w[0])));
 const priorOutput = fs.readFileSync(path.join(run, "outputs/ogf-atlas/railway-routing.json"), "utf8");
 fs.writeFileSync(path.join(run, "mock-fetch.cjs"), "global.fetch=async()=>{throw Error('network unavailable')};");
+write("work/railway-routing-ids-current.json", {elements:[...currentWays,way(592659)].map(({id})=>({id}))});
+assert.notEqual(execute("build-railway-routing.cjs").status,0,"historical single-node IDs require current evidence too");
+assert.equal(fs.readFileSync(path.join(run,"outputs/ogf-atlas/railway-routing.json"),"utf8"),priorOutput);
+write("work/railway-routing-ids-current.json", {elements:currentWays.map(({id})=>({id}))});
 // Use a different missing ID so the successful per-run cache cannot hide failure.
 write("work/history-feeder-compare/ogf-atlas-v2.1.5-2026-09-19/railway-routing.json",
   {ways: [...currentWays, way(8999)].map(compact)});
