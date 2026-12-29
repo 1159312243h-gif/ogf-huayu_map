@@ -2,7 +2,7 @@
   "schema": "huayu-desktop-assets-v1",
   "runtime": 1,
   "version": "9.0.7",
-  "revision": "77afde1efc53825f12bc9e32f9a8bc1d934002c8b00d2eee7254028899b37428",
+  "revision": "7437677df700e56b07797c041efedffd6ab5c171813629fdff7161542a55fc7a",
   "files": [
     {
       "path": "BUILDING_MODEL_VERSION.md",
@@ -58,7 +58,7 @@
     {
       "path": "app-cache-version.js",
       "bytes": 93,
-      "sha256": "a20a73fbdcf5bb4661cf88629becaa76acb6db9e3c744557df2b1f285245d1e8",
+      "sha256": "7832e7eefcb30c31c532426a3064baf2961d54fd62f10f82b4285db6b8f9aea0",
       "kind": "code"
     },
     {
@@ -114,8 +114,8 @@
     },
     {
       "path": "app.js",
-      "bytes": 2017757,
-      "sha256": "1cc8961d0d789c1ebf4a8b73f68e578a8516bc5425a7efea7ae89a5968033a44",
+      "bytes": 2019615,
+      "sha256": "e12e8096b16910a7a718e8a69316710252870e50ca77b3b3a381d562c355e81f",
       "kind": "code"
     },
     {
@@ -330,8 +330,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 237460,
-      "sha256": "02a2e64ee9cbf0c89a04cea291b000bf18998ffc6650de299ed62336778f0e47",
+      "bytes": 237622,
+      "sha256": "cafa8819e55e0bd984ed83d6b136790fbd5b53db14ed253cccb79d3838d85da3",
       "kind": "code"
     },
     {
@@ -366,8 +366,8 @@
     },
     {
       "path": "map-agent-contract.js",
-      "bytes": 16551,
-      "sha256": "9ec9729162da53ce69474c7195eac4008e0c2ff5e6c6d77b23bb5fb28fc0a1f8",
+      "bytes": 16742,
+      "sha256": "c2b207653211d499ab393891cc920f2e82812ed473665ae3d44c0f63e1a6cd28",
       "kind": "code"
     },
     {

@@ -40,6 +40,9 @@ for (const name of [
   "findTransitPathWithRouteState", "reconstructTransitPath", "transitEdgeTravelSeconds", "isPublicTransitPlan",
   "transitPlanUsesTrainRide", "transitPlanUsesNonTrainRide", "multimodalWalkingDistance",
   "transitAutoTaxiFallbackTier", "rankPublicTransitPlans", "publicTransitRouteSequence", "classifyPublicTransitPlans",
+  "transitAccessPolicy", "transitAccessFits", "filterReasonableTransitAccessPlans",
+  "hasExcessiveTransitFeederDetour", "isAutoTaxiDominatedTransitPlan", "preferCompletePublicTransitPlans",
+  "preferDestinationCompletingTransitPlans",
   "selectTransitConnectorCandidates", "cloneTransitPath", "transitPathCacheFor", "cachedTransitPaths",
   "cachedTransitPathVariants", "cachedTransitSearch", "buildMultimodalPlans", "completeTransitPlansTowardDestination",
   "buildMultimodalPlansResponsive", "yieldForNavigationPaint", "estimateGroundConnector", "isTransitRoutingFallback",
@@ -153,6 +156,45 @@ for (const [preference, ids] of Object.entries(expected)) {
 assert.match(html, /id="urban-rail-toggle"[^>]+type="checkbox"/);
 for (const service of ["mixed", "metro", "bus"]) assert.ok(html.includes('data-public-transit-mode="' + service + '"'));
 for (const profile of Object.keys(expected)) assert.ok(html.includes('data-route-preference="' + profile + '"'));
+// Check the real acceptance stage before the workflow mocks below.
+{
+  const make = (service, first, last, mode="cycling", lat=0) => ({
+    ...plan(service,900,0,0,2), connectorPreference:"auto",groundConnectorsReady:true,
+    origin:{lat,lng:120},destination:{lat,lng:120.07},ride:6300,access:first,egress:last,
+    accessConnector:{distance:first,mode},egressConnector:{distance:last,mode},
+  });
+  const retain = list => context.filterReasonableTransitAccessPlans(list,"auto");
+  for(const latitude of [-32,0,24,53]){
+    const short = make(buses[0],280,260,"walking",latitude);
+    const over = make(buses[1],7000,4000,"cycling",latitude);
+    assert.equal(retain([over]).length,0,"never restore a long feeder when all near options fail");
+    assert.equal(retain([make(buses[1],2050,1500,"ebike",latitude)]).length,0);
+    assert.equal(retain([make(buses[1],2600,10,"taxi",latitude)]).length,0);
+    assert.equal(retain([make(buses[1],1501,10,"walking",latitude)]).length,0);
+    assert.equal(retain([{...short,ride:800,accessConnector:{mode:"cycling",distance:1100}}]).length,0);
+    const duplicate={...short,id:"different stop same service",connectorPreference:"cycling",
+      accessConnector:{mode:"cycling",distance:430}};
+    for(const profile of Object.keys(expected)){
+      const shown = context.classifyPublicTransitPlans(retain([over,short,duplicate]),profile);
+      assert.equal(shown.length,1);
+      assert.equal(context.publicTransitRouteSequence(shown[0]),context.publicTransitRouteSequence(short));
+    }
+  }
+  const near=make(buses[0],220,350,"walking"), far=make(buses[1],1400,150);
+  far.duration=300;
+  assert.equal(context.rankPublicTransitPlans([far,near],"recommended")[0],near);
+  assert.equal(context.rankPublicTransitPlans([far,near],"fastest")[0],far);
+  let comparisons=0;
+  const routing={directCycle:()=>{comparisons++;return {distance:1900};}};
+  const local={...make(buses[2],1000,950),destination:{lat:0,lng:120.014}};
+  assert.equal(context.transitAccessFits(local,routing),false);
+  assert.equal(context.transitAccessFits({...local},routing),false);
+  assert.equal(comparisons,1,"one direct road comparison per vehicle, not per candidate");
+  assert.equal(context.transitAccessFits({...local},{directCycle:()=>({distance:3800})}),true,
+    "a river detour must be compared against riding the actual road");
+  const count = context.classifyPublicTransitPlans(retain([near,far]),"recommended").length;
+  assert.equal(count,2,"two useful itineraries stay two");
+}
 const networkForWorkflow = { ...network, stops: [...stops.values()] };
 const workflowOrigin = {lat:0, lng:0};
 const workflowDestination = {lat:0.03, lng:0.03};

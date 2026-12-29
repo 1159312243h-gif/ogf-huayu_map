@@ -4838,6 +4838,12 @@
       return null;
     };
     return { connectorCache: new Map(), stationCache: new Map(), incomplete, signal,
+      // Only compare with roads already available to this request. No extra network queries.
+      directCycle(origin,destination,mode) {
+        const limits={objective:"shortest"};
+        return findNavigationPilotRoute(pilot,origin,destination,mode,limits)
+          || findLocal(origin,destination,mode,limits);
+      },
       async roadAlternatives(origin, destination, mode, objectives) {
         const profile = mode === "taxi" ? "driving" : mode;
         if (pilot) {
@@ -5055,13 +5061,14 @@
       [String(stop.id),Math.round(estimateGroundConnector(distance,connectorMode).duration)]));
     const plans = await buildMultimodalPlansResponsive(origin,destination,starts,ends,graph,{connectorMode,busOnly:false,check});
     check();
-    const candidates = selectTransitConnectorCandidates(plans,connectorMode).slice(0,4);
+    const candidates = selectTransitConnectorCandidates(plans.filter(plan=>transitAccessFits(plan)),connectorMode).slice(0,4);
     const stops = new Map(network.stops.map(stop => [String(stop.id),stop]));
     const routing = createGroundRoutingSession(groundPointsForPlans(candidates,stops,origin,destination),signal,pilot,true);
     routing.stops = stops;
     await Promise.all(candidates.map(plan => enrichPlanGroundConnectors(plan,network,routing)));
     check();
-    return rankPublicTransitPlans(filterReasonableTransitAccessPlans(candidates,connectorMode),routePreference)[0] || null;
+    const nearby = candidates.filter(plan=>!plan.groundAccessUnavailable && transitAccessFits(plan,routing));
+    return rankPublicTransitPlans(filterReasonableTransitAccessPlans(nearby,connectorMode),routePreference)[0] || null;
   }
 
   async function runPublicTransitRouteSearch(origin, destination, check, signal) {
@@ -5107,10 +5114,13 @@
     const graph = publicTransitRoutingGraph(sourceGraph, service, urbanRail);
     const departInput = typeof document !== "undefined" ? document.getElementById("timetable-departure")?.value : "";
     const departureTime = Math.floor((departInput ? new Date(departInput).getTime() : Date.now()) / 60000) * 60000;
+    const accessLimits = transitAccessPolicy();
+    const nearStation = item => item.distance <= (connectorMode === "walking"
+      ? accessLimits.walking : accessLimits.endpoint);
     const findPlans = (routingGraph, busOnly) => {
       routingGraph.departureTime = departureTime;
-      const candidates = findRoutingStations(network.stops, origin, "transit", "origin", routingGraph);
-      const targets = findRoutingStations(network.stops, destination, "transit", "destination", routingGraph,candidates);
+      const candidates = findRoutingStations(network.stops, origin, "transit", "origin", routingGraph).filter(nearStation);
+      const targets = findRoutingStations(network.stops, destination, "transit", "destination", routingGraph,candidates).filter(nearStation);
       const starts = pilot && ["walking","auto"].includes(connectorMode) ? measurePilotStations(pilot,origin,candidates) : candidates;
       const ends = pilot && ["walking","auto"].includes(connectorMode) ? measurePilotStations(pilot,destination,targets,true) : targets;
       routingGraph.startAccessSeconds = new Map(starts.map(({stop,distance,walkDuration}) =>
@@ -5131,6 +5141,7 @@
       plans.push(...await findPlans(publicTransitRoutingGraph(sourceGraph, "bus", false), true));
       check();
     }
+    const hadRoutes = plans.some(allowedPlan);
     plans = filterReasonableTransitAccessPlans(plans.filter(allowedPlan).map((plan) => transitPlanUsesTrainRide(plan)
       ? { ...plan, physicalRail: true, publicTransitRail: true } : plan), connectorMode);
     if (urbanRail && !plans.length) {
@@ -5150,9 +5161,10 @@
     if (!plans.length) {
       if (availableFromSnapshot && !busRoutingComplete) return;
       if (!busRoutingComplete) throw new Error("BUS_DATA_UNAVAILABLE");
+      if (hadRoutes) throw new Error("NO_NEARBY_TRANSIT");
       if (!combined) throw new Error(service === "bus" ? "NO_BUS_ROUTE" : "NO_METRO_ROUTE");
-      if (!["auto", "taxi"].includes(connectorMode)) throw new Error("NO_TRANSIT_ROUTE");
-      return showDirectTaxiFallback(origin, destination, "已加载线路中未找到符合当前交通方式的合理方案", check, signal);
+      // A direct car ride is not a public transit itinerary.
+      throw new Error("NO_TRANSIT_ROUTE");
     }
     const candidates = selectTransitConnectorCandidates(plans, connectorMode);
     let previewed = false;
@@ -5165,6 +5177,7 @@
     }, pilot, plans);
     const refined = preferVerifiedTransitRelations(filterReasonableTransitAccessPlans(candidates, connectorMode));
     if (!refined.length && availableFromSnapshot && !busRoutingComplete) return;
+    if (!refined.length && routing.rejectedAccess) throw new Error("NO_NEARBY_TRANSIT");
     if (!refined.length) throw new Error(routing.incomplete ? "GROUND_ACCESS_DATA_UNAVAILABLE" : "GROUND_ACCESS_UNAVAILABLE");
     setStatus(elements.routeStatus, "道路接驳已核对，正在生成可用方案…");
     const result = await enrichTimetablePlans(refined);
@@ -5210,6 +5223,7 @@
     const stops = new Map(network.stops.map((stop) => [String(stop.id), stop]));
     const routing = createGroundRoutingSession(groundPointsForPlans(candidates, stops, origin, destination), signal, pilot);
     routing.stops = stops;
+    const tried = new Set(candidates.map(plan=>plan.id)); // refinement rewrites the display ID
     let next = 0;
     let completed = 0;
     let usable = 0;
@@ -5222,7 +5236,9 @@
         await enrichPlanGroundConnectors(plan, network, routing);
         check();
         completed += 1;
-        if (!plan.groundAccessUnavailable) {
+        if (reserve.length && !plan.groundAccessUnavailable && !transitAccessFits(plan,routing)) {
+          routing.rejectedAccess = true;
+        } else if (!plan.groundAccessUnavailable) {
           usable += 1;
           onVerified?.(plan);
         }
@@ -5241,15 +5257,15 @@
     // verified first result on screen while filling gaps left by failed stops.
     if (reserve.length) {
       const mode = reserve[0].connectorPreference;
-      const tried = new Set(candidates.map(plan=>plan.id));
-      for (let round=0; round<2; round++) {
+      // Recover from rejected or disconnected stops, never expand to meet a count.
+      for (let round=0; round<2 && usable<completed; round++) {
         const usablePlans = preferVerifiedTransitRelations(filterReasonableTransitAccessPlans(candidates,mode));
         const represented = new Set(usablePlans.map(publicTransitRouteSequence));
-        if (represented.size>=5) break;
-        const remaining = reserve.filter(plan=>!tried.has(plan.id));
+        if (represented.size>=TRANSIT_MAX_DISPLAY_PLANS) break;
+        const remaining = reserve.filter(plan=>!tried.has(plan.id)
+          && !represented.has(publicTransitRouteSequence(plan)) && transitAccessFits(plan));
         if (!remaining.length) break;
-        const different = remaining.filter(plan=>!represented.has(publicTransitRouteSequence(plan)));
-        const batch = selectTransitConnectorCandidates(different.length ? different : remaining,mode)
+        const batch = selectTransitConnectorCandidates(remaining,mode)
           .filter(plan=>!tried.has(plan.id));
         if (!batch.length) break;
         for (const plan of batch) { tried.add(plan.id); candidates.push(plan); }
@@ -10650,39 +10666,61 @@
     return details.length ? `${estimate} · ${details.join("；")}` : estimate;
   }
 
+  function transitAccessPolicy() {
+    return {walking:1500, endpoint:2500, total:3500, transfer:1200, totalTransfers:2000, directShare:0.6};
+  }
+
+  function transitAccessFits(plan, routing = null) {
+    const limits = transitAccessPolicy();
+    const from = plan.origin, to = plan.destination;
+    const legs = [plan.accessConnector,plan.egressConnector];
+    if (plan.groundConnectorsReady === false) {
+      // Walking estimates may include a detour that a bicycle does not need.
+      // Discard only stops already too far apart in the unprojected map.
+      const lower = [plan.originStop,plan.destinationStop].map((stop,index)=>{
+        const point = index ? to : from;
+        if (!stop || !point) return 0;
+        return distanceMeters({lat:point.lat,lon:point.lng??point.lon},
+          {lat:stop.sourceLat??stop.lat,lon:stop.sourceLon??stop.lon});
+      });
+      const maximum = plan.connectorPreference === "walking" ? limits.walking : limits.endpoint;
+      return !(Math.max(...lower)>maximum || lower[0]+lower[1]>limits.total);
+    }
+    const distances = legs.map(leg=>leg?.distance);
+    if (legs.some((leg,i)=>!Number.isFinite(distances[i]) || distances[i]<0 || leg.roadGeometryUnavailable
+      || distances[i]>(leg.mode==="walking" ? limits.walking : limits.endpoint))) return false;
+    const total = distances[0]+distances[1];
+    if (total>limits.total) return false;
+    const transfers = (plan.path?.edges||[]).map(edge=>edge.kind==="transfer" ? edge.distance : edge.stationTransfer?.distance||0);
+    if (transfers.some(d=>d>limits.transfer) || transfers.reduce((a,b)=>a+b,0)>limits.totalTransfers) return false;
+    if (!from || !to || !total) return true;
+    const straight = distanceMeters({lat:from.lat,lon:from.lng??from.lon},{lat:to.lat,lon:to.lng??to.lon});
+    const bike = legs.find(leg=>leg.mode==="cycling" || leg.mode==="ebike");
+    if (bike && total>=straight*limits.directShare && routing?.directCycle) {
+      // All candidates share the same journey, but not necessarily the same vehicle.
+      const cache = routing.directComparisons ??= new Map();
+      if (!cache.has(bike.mode)) {
+        const route = routing.directCycle(from,to,bike.mode);
+        const length = route?.distance;
+        cache.set(bike.mode, Number.isFinite(length) && length>0 ? length : null);
+      }
+      plan.directCycleDistance = cache.get(bike.mode);
+    }
+    // Missing cycle coverage cannot justify a longer feeder. Straight-line
+    // distance is only a conservative filter, never displayed as a route.
+    const reference = plan.directCycleDistance || straight;
+    if (bike && total>=reference) return false;
+    if (total>Math.max(600,reference*limits.directShare)) return false;
+    return !(total>1200 && Number.isFinite(plan.ride) && total>=plan.ride);
+  }
+
   function filterReasonableTransitAccessPlans(plans, connectorMode = routeConnectorMode) {
-    plans = preferDestinationCompletingTransitPlans(plans);
-    plans = plans.filter((plan) => plan.groundConnectorsReady === false
-      || !plan.groundAccessUnavailable && ![plan.accessConnector, plan.egressConnector].some((connector) => connector?.roadGeometryUnavailable));
-    plans = plans.filter((plan) => {
-      if (!plan.autoConnectorAlternative || plan.groundConnectorsReady === false) return true;
-      const mode = plan.connectorPreference;
-      const connectors = [plan.accessConnector, plan.egressConnector].filter(Boolean);
-      if (!connectors.some((connector) => connector.mode === mode)
-        || connectors.some((connector) => connector.excessiveDetour)) return false;
-      const distances = connectors.map((connector) => Math.max(0, Number(connector.distance) || 0));
-      const limits = {
-        walking: { endpoint: 6000, total: 9000 },
-        cycling: { endpoint: 20000, total: 32000 },
-        taxi: { endpoint: 35000, total: 60000 },
-      }[mode];
-      return Boolean(limits && Math.max(...distances) <= limits.endpoint
-        && distances.reduce((sum, distance) => sum + distance, 0) <= limits.total);
-    });
-    const withoutDetours = plans.filter((plan) => plan.connectorPreference !== "auto"
-      || ![plan.accessConnector, plan.egressConnector].some((connector) => connector?.excessiveDetour)
-        && !hasExcessiveTransitFeederDetour(plan)
-        && !isAutoTaxiDominatedTransitPlan(plan));
-    plans = withoutDetours;
-    plans = preferCompletePublicTransitPlans(plans);
-    const near = plans.filter((plan) => plan.groundConnectorsReady !== false
-      && isPublicTransitPlan(plan) && plan.access <= 4000 && plan.egress <= 4000);
-    if (!near.length || connectorMode !== "auto") return plans;
-    const nearestAccess = Math.min(...near.map((plan) => plan.access));
-    const nearestEgress = Math.min(...near.map((plan) => plan.egress));
-    const bounded = plans.filter((plan) => plan.groundConnectorsReady === false || (plan.access <= Math.max(4000, nearestAccess * 3)
-      && plan.egress <= Math.max(4000, nearestEgress * 3)));
-    return preferCompletePublicTransitPlans(bounded);
+    // Drop invalid alternatives first, so a rejected extension cannot displace its base route.
+    const usable = plans.filter(plan=>!plan.groundAccessUnavailable && transitAccessFits(plan)
+      && (plan.connectorPreference !== "auto" || ![plan.accessConnector,plan.egressConnector].some(c=>c?.excessiveDetour)
+        && !hasExcessiveTransitFeederDetour(plan) && !isAutoTaxiDominatedTransitPlan(plan)));
+    if (usable.some(plan=>plan.groundConnectorsReady===false)) return usable;
+    return preferCompletePublicTransitPlans(preferDestinationCompletingTransitPlans(usable));
   }
 
   function hasExcessiveTransitFeederDetour(plan) {
@@ -10997,11 +11035,8 @@
   }
 
   function rankPublicTransitPlans(plans, preference) {
-    // Compare both ends against the shortest feasible feeder in this pool.
-    // A long bike ride should not win just because it contributes no walking.
-    const feederLength = p => (p.accessConnector?.distance || 0) + (p.egressConnector?.distance || 0);
-    const shortest = preference === "recommended"
-      ? plans.reduce((best,p)=>Math.min(best,feederLength(p)),Infinity) : Infinity;
+    const closest = preference==="recommended" ? plans.reduce((d,p)=>
+      Math.min(d,p.accessConnector?.distance??Infinity),Infinity) : Infinity;
     return plans.map((plan) => {
       const walking = multimodalWalkingDistance(plan);
       const fare = multimodalEstimatedFare(plan);
@@ -11019,13 +11054,11 @@
           : preference === "few-transfers" ? transfers
             : preference === "less-walking" ? walking : recommended;
       const taxiTier = preference === "recommended" ? transitAutoTaxiFallbackTier(plan) : 0;
-      const length = feederLength(plan);
       const access = plan.accessConnector?.distance || 0;
-      const auto = plan.connectorPreference==="auto" || Boolean(plan.autoConnectorAlternative);
-      const long = preference==="recommended" && auto && length>Math.max(4000,shortest+2500);
-      const boardingBurden = preference==="recommended" && auto
-        ? Math.min(1800,Math.max(0,access-500)*0.65) : 0;
-      return { plan, metrics: [taxiTier, Number(long), primary+boardingBurden, plan.duration, transfers, walking] };
+      const fartherBoarding = preference==="recommended" && access>Math.max(900,closest+400);
+      // Prefer a stop in walking range. For a similar approach distance use
+      // time, transfers, fare and total walking to choose the useful service.
+      return {plan,metrics:[taxiTier,Number(fartherBoarding),primary,plan.duration,transfers,walking]};
     }).sort((a, b) => compareTransitMetrics(a.metrics, b.metrics)).map(({ plan }) => plan);
   }
 
@@ -11044,10 +11077,6 @@
       if (!sequences.has(sequence)) sequences.set(sequence, fingerprint);
     }
     const selected = new Set([...sequences.values()].slice(0, TRANSIT_MAX_DISPLAY_PLANS));
-    for (const fingerprint of fingerprints.keys()) {
-      if (selected.size >= TRANSIT_MAX_DISPLAY_PLANS) break;
-      selected.add(fingerprint);
-    }
     const visible = [...fingerprints].filter(([fingerprint]) => selected.has(fingerprint)).map(([, plan]) => ({ ...plan, categories: [] }));
     for (const profile of TRANSIT_SORT_PROFILES) {
       const winner = rankPublicTransitPlans(plans, profile)[0];
@@ -11069,6 +11098,16 @@
         selected.set(plan.id, { ...plan, path: cloneTransitPath(plan.path) });
       }
     };
+    // Route nearby boarding stops first, before speed, price or station prestige.
+    const byBoarding = [...pool].sort((a,b)=>a.access-b.access || a.egress-b.egress || a.duration-b.duration);
+    const boardingLines = new Set();
+    for (const candidate of byBoarding) {
+      const line = publicTransitRouteSequence(candidate);
+      if (boardingLines.has(line)) continue;
+      boardingLines.add(line);
+      add(candidate);
+      if (boardingLines.size===4) break;
+    }
     rankings.forEach((ranking) => add(ranking[0]));
     add(ranked.find((plan) => publicTransitPlanMatches(plan, (route) => route?.type === "bus")));
     add(ranked.find((plan) => transitPlanUsesTrainRide(plan) && transitPlanUsesNonTrainRide(plan)));
@@ -11094,16 +11133,6 @@
       add(plan);
       closeLines.add(line);
       if (closeLines.size===5) break;
-    }
-    if (connectorMode === "auto") {
-      for (const mode of ["walking", "cycling", "taxi"]) {
-        const represented = [...selected.values()].some((plan) =>
-          [plan.accessConnector, plan.egressConnector].some((connector) => connector?.mode === mode));
-        if (!represented) {
-          const candidate = ranked.find((plan) => transitConnectorVariantAvailable(plan, mode));
-          add(transitConnectorModeVariant(candidate, mode));
-        }
-      }
     }
     const sequences = new Set([...selected.values()].map(publicTransitRouteSequence));
     const rankingsWithDiversity = [...rankings.values()].map((ranking) => {
@@ -11516,9 +11545,7 @@
     const groundNote = plan.groundAccessDataIncomplete ? "；部分接驳未能在本次查询中核验" : "";
     const railStationNote = intermediateRailStops.length ? `；沿线标出 ${intermediateRailStops.length} 个中途铁路站` : "";
     const optionNote = routeMode === "transit" ? `${elements.routeOptions.childElementCount} 个方案 · ` : "";
-    const longAccessNote = routeMode === "transit" && Math.max(plan.access,plan.egress)>4000
-      ? "接驳较远" + (["bus","metro"].includes(publicTransitMode) ? "，可用公交＋地铁比较更近的站点" : "") + " · " : "";
-    setStatus(elements.routeStatus, `${optionNote}${longAccessNote}${modeLabel} · ${routeNames} · ${sourceNote}${stationNote}${geometryNote}${serviceNote}${busNote}${groundNote}${railStationNote}`);
+    setStatus(elements.routeStatus, `${optionNote}${modeLabel} · ${routeNames} · ${sourceNote}${stationNote}${geometryNote}${serviceNote}${busNote}${groundNote}${railStationNote}`);
     elements.routeSummary.replaceChildren(
       createRouteStat(formatDuration(plan.duration), "预计用时"),
       createRouteStat(formatDistance(plan.access + plan.ride + plan.egress + (plan.transferDistance || 0)), "总距离"),
@@ -38504,9 +38531,12 @@
       GROUND_ACCESS_UNAVAILABLE: "已加载的路网中无法连通进出站或换乘接驳。可尝试将起终点选在道路或已标注的站口附近。",
       GROUND_ACCESS_DATA_UNAVAILABLE: "已核对可用的道路数据，仍有接驳路段缺少连续路径。可将起终点选在已标注的道路或车站出入口。",
       NO_TRANSIT_STATIONS: "起点或终点附近没有可用的交通站点，请放大范围或使用坐标。",
-      NO_TRANSIT_ROUTE: "当前交通关系中暂时找不到可组合的路线。可尝试公交地铁或铁路模式。",
-      NO_BUS_ROUTE: "已加载的线路中，未找到仅靠公交和步行可完成的方案。可以尝试公交＋地铁。",
-      NO_METRO_ROUTE: "已加载的线路中，未找到仅靠地铁和步行可完成的方案。可以尝试公交＋地铁。",
+      NO_TRANSIT_ROUTE: "附近没有可连通的公共交通方案。可尝试直接骑行或其他出行方式。",
+      NO_NEARBY_TRANSIT: publicTransitMode==="bus" ? "附近没有接驳距离合适的纯公交方案。可改选公交＋地铁，或直接骑行。"
+        : publicTransitMode==="metro" ? "附近没有接驳距离合适的纯地铁方案。可改选公交＋地铁。"
+        : "附近没有接驳距离合适的公共交通方案。可尝试步行或骑行。",
+      NO_BUS_ROUTE: "未找到符合条件的公交线路。可以尝试公交＋地铁。",
+      NO_METRO_ROUTE: "已加载的线路中，未找到符合条件的地铁方案。可以尝试公交＋地铁。",
       MISSING_TRANSIT_GEOMETRY: "线路道路或轨道数据不完整，无法沿实际线路绘制导航，请选择其他方案。",
       NO_AIRPORT_ROUTE: "起终点附近暂时找不到可通过道路接驳的民用机场。",
     };
@@ -38784,7 +38814,7 @@
       }
       if (options.sort && ["transit","rail","airport"].includes(mode)) setRoutePreference(options.sort);
       if(options.departureAt){const date=new Date(options.departureAt);if(!Number.isFinite(date.getTime()))throw Error("出发时间无效");document.getElementById("timetable-departure").value=new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);}
-      if (mode === "transit") return { transitMode: publicTransitMode, connectorMode: routeConnectorMode, includeUrbanRail: ["default","mixed"].includes(publicTransitMode) && includeUrbanRail, sort: routePreference };
+      if (mode === "transit") return { transitMode: publicTransitMode, accessLimits: transitAccessPolicy(), connectorMode: routeConnectorMode, includeUrbanRail: ["default","mixed"].includes(publicTransitMode) && includeUrbanRail, sort: routePreference };
     },
     openAgentPanel: panel => {
       if(!window.HuayuAgentContract.panels.some(p=>p.id===panel))throw Error("未知地图功能");
