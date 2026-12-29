@@ -3,6 +3,8 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
+import {EventEmitter} from "node:events";
+import {Readable} from "node:stream";
 import api from "../apps/desktop/package-update.cjs";
 const {newer,select,save}=api;
 assert.ok(newer("9.0.10","9.0.5"));
@@ -13,6 +15,24 @@ const manifest={schema:"huayu-app-releases-v1",release,items:[item]};
 assert.equal(select(manifest,"windows","x64"),item);
 for(const bad of [{filename:"../../other.exe"},{url:"https://example.com/a.exe"},{bytes:0},{sha256:"bad"},{version:"9.0.3"}])
   assert.throws(()=>select({...manifest,items:[{...item,...bad}]},"windows","x64"));
+function transport(target){
+  return {request(options){
+    assert.equal(options.credentials,"omit");
+    assert.equal(options.redirect,"manual");
+    const req=new EventEmitter();
+    req.setHeader=()=>{};req.abort=()=>{};
+    req.end=()=>req.emit("redirect",302,"GET",target);
+    req.followRedirect=()=>req.emit("response",Object.assign(Readable.from([data]),{statusCode:200}));
+    return req;
+  }};
+}
+const download=await api.systemRead(transport("https://release-assets.githubusercontent.com/a"),item.url);
+let received=0;
+for await(const chunk of download.body)received+=chunk.length;
+assert.equal(received,item.bytes);
+for(const origin of ["https://example.com","https://github.com.bad.test","http://github.com","https://x@github.com"]){
+  await assert.rejects(api.systemRead(transport(origin),item.url));
+}
 const dir=await fs.mkdtemp(path.join(os.tmpdir(),"huayu-test-"));
 try{
   let pct;

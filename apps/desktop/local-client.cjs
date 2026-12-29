@@ -136,7 +136,22 @@ class LocalClient {
     const files=m.files.filter(f=>f.kind==="code");this.updateTotal=files.length;let cursor=0;
     const worker=async()=>{while(cursor<files.length){const f=files[cursor++],target=path.join(staging,f.path);let content;
      const previous=this.code.get(f.path);if(previous?.sha256===f.sha256)content=await fs.readFile(path.join(this.active.directory,f.path));
-     else{const r=await this.online(new Request(this.origin+"/"+f.path,{credentials:"omit",cache:"no-cache",redirect:"error",signal:AbortSignal.timeout(30000)}));if(r.status!==200)throw Error("本地程序更新下载失败");content=await readLimited(r,Math.max(f.bytes,1));}
+     else{
+      // Only reuse staged bytes belonging to this manifest, after revalidation.
+      const saved=await fs.readFile(target).catch(()=>null);
+      if(saved?.length===f.bytes&&digest(saved)===f.sha256){this.updateVerified++;continue;}
+      for(let attempt=0;attempt<3;attempt++){
+       try{
+        const r=await this.online(new Request(this.origin+"/"+f.path,{credentials:"omit",cache:"no-cache",redirect:"error",signal:AbortSignal.timeout(30000)}));
+        if(r.status!==200){await r.body?.cancel();throw Error("本地程序更新下载失败");}
+        content=await readLimited(r,Math.max(f.bytes,1));
+        break;
+       }catch(error){
+        if(attempt===2)throw error;
+        await new Promise(resolve=>setTimeout(resolve,400*(attempt+1)));
+       }
+      }
+     }
      if(content.length!==f.bytes||digest(content)!==f.sha256)throw Error("程序更新校验失败");await fs.mkdir(path.dirname(target),{recursive:true});await fs.writeFile(target,content);this.updateVerified++;
     }};
     const results=await Promise.allSettled([worker(),worker(),worker()]);if(results.some(r=>r.status==="rejected"))throw Error("程序更新未完整完成");await this.checkCode(staging,m);

@@ -25,8 +25,14 @@ try{
  const old=app.active.manifest.revision;assert.equal((await app.checkForUpdate()).failed,true);assert.equal(app.active.manifest.revision,old);
  networkFails=false;const latest={...initial,"app.js":"window.fullMap='new complete version';"};let next=manifest(latest);
  remote=new Map(Object.entries({...latest,"desktop-assets.json":JSON.stringify(next)}));
+ let attempts=0;
+ app.fetch=async(req,opts)=>{
+  if(req.url===origin+"/app.js"&&attempts++===0)throw Error("transient network failure");
+  return request(req,opts);
+ };
  assert.equal((await app.checkForUpdate()).changed,true);assert.equal(await(await app.handle(new Request(origin+"/app.js"))).text(),initial["app.js"],"当前窗口固定完整代码代，不热换半份程序");
  app=await create();assert.equal(app.active.manifest.revision,next.revision);assert.equal(await(await app.handle(new Request(origin+"/app.js"))).text(),latest["app.js"]);
+ assert.equal(attempts,2,"a dropped file is retried without restarting the application");
  const pointer=await fs.readFile(path.join(directory,"active.json"),"utf8");
  const broken={...latest,"app.js":"window.fullMap='broken update';"};remote.set("desktop-assets.json",JSON.stringify(manifest(broken)));remote.set("app.js","truncated");
  assert.equal((await app.checkForUpdate()).failed,true);assert.equal(await fs.readFile(path.join(directory,"active.json"),"utf8"),pointer,"未完整下载和校验不能更新指针");

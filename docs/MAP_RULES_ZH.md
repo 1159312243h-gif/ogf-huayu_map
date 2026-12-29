@@ -815,3 +815,4 @@ Android保持固定HTTPS生产域、权限、文件保存与来源校验，WebVi
 - 旧版 Windows 更新器会拒绝重定向。清单中的 index.html 与 apps.html 必须直接返回对应页面原始字节，其余普通静态文件继续使用 CDN。安装包和地图程序分别报告版本，联网自动检查，只有完整校验后的程序可以在重启后生效，安装包升级仍需本人确认。
 - 公交、铁路和机场的外部接驳就近匹配可通行道路，步行遵守行人通行规则，按路网距离优先比较邻近站点。公共交通首批核验不足五种时继续补选，优先保留不同线路组合，最多十种。不得以无路直连或重复同一个行程凑数。
 - 回归检查见 scripts/test-static-delivery.mjs、scripts/test-public-transit-routing.mjs、scripts/test-ground-navigation.mjs 和 scripts/test-app-clients.mjs。
+- Windows 安装包检查优先使用系统网络，连接失败时再尝试直接连接。两条通道都必须限制 HTTPS 来源与跳转，核对双方清单、大小和哈希。安装包等待期间地图程序就绪可单独提示，恢复窗口时补发未显示的通知。

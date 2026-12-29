@@ -55,12 +55,12 @@ app.whenReady().then(async()=>{
     console.log(JSON.stringify({check:"native-desktop-local-offline-startup",passed,startupMs:Date.now()-began,snapshot,...result}));
     app.exit(passed?0:1);
   }else{
-    updates=require("./package-update.cjs").create({app,window,dialog:require("electron").dialog,local,version:config.version});
+    updates=require("./package-update.cjs").create({app,window,net:require("electron").net,dialog:require("electron").dialog,local,version:config.version});
     await window.loadURL(config.startUrl).catch(()=>{});
-    const updateTimer=setTimeout(()=>{if(window?.isFocused())updates.start();},10000);
+    const updateTimer=setTimeout(()=>{if(window&&!window.isDestroyed())updates.start();},10000);
     const checkTimer=setInterval(()=>{if(window?.isFocused()&&!window.isMinimized())updates.start();},300000);
     updateTimer.unref();checkTimer.unref();
-    window.on("focus",()=>{if(Date.now()-local.lastUpdateAttempt>=300000)updates.start();});
+    window.on("focus",()=>{updates.notify();if(Date.now()-local.lastUpdateAttempt>=300000)updates.start();});
     app.on("before-quit",()=>{clearTimeout(updateTimer);clearInterval(checkTimer);});
   }
 });

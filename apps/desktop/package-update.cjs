@@ -15,10 +15,40 @@ function select(m,platform,arch){
     (platform==="windows"&&f.filename!=="Huayu-Atlas-"+f.version+"-win-x64.exe"))throw Error("安装包信息无效");
   return f;
 }
-async function read(url){
+function checkedUrl(url){
+  const u=new URL(url);
+  if(u.protocol!=="https:"||u.username||u.password||u.port||!["ogf-atlas.pages.dev","github.com","release-assets.githubusercontent.com","objects.githubusercontent.com"].includes(u.hostname))throw Error("来源无效");
+  return u;
+}
+// Use Chromium's system proxy and DNS without sharing the map's authenticated session.
+function systemRead(net,url){
+  return new Promise((resolve,reject)=>{
+    const request=net.request({url:checkedUrl(url).href,method:"GET",redirect:"manual",credentials:"omit",useSessionCookies:false});
+    let hops=0,body;
+    const fail=error=>{clearTimeout(timer);reject(error);body?.destroy(error);request.abort();};
+    const timer=setTimeout(()=>fail(Error("连接超时")),url.endsWith(".exe")?300000:30000);
+    timer.unref();
+    request.on("redirect",(_status,_method,target)=>{
+      try{checkedUrl(target);if(++hops>2)throw Error("跳转过多");request.followRedirect();}
+      catch(error){fail(error);}
+    });
+    request.on("error",error=>{clearTimeout(timer);reject(error);body?.destroy(error);});
+    request.on("response",response=>{
+      if(response.statusCode!==200){fail(Error("下载失败"));return;}
+      body=response;
+      for(const event of ["end","error","close"])response.once(event,()=>clearTimeout(timer));
+      resolve({body});
+    });
+    request.setHeader("Cache-Control","no-cache");
+    request.end();
+  });
+}
+async function read(url,net){
+  if(net){
+    try{return await systemRead(net,url);}catch{/* Retry independently on the direct connection. */}
+  }
   for(let n=0;n<3;n++){
-    const u=new URL(url);
-    if(u.protocol!=="https:"||u.username||u.password||u.port||!["ogf-atlas.pages.dev","github.com","release-assets.githubusercontent.com","objects.githubusercontent.com"].includes(u.hostname))throw Error("来源无效");
+    const u=checkedUrl(url);
     const r=await fetch(u,{redirect:"manual",credentials:"omit",cache:"no-store",signal:AbortSignal.timeout(n?300000:30000)});
     if(r.status===200)return r;
     await r.body?.cancel();
@@ -27,9 +57,9 @@ async function read(url){
   }
   throw Error("读取失败");
 }
-async function json(url){
+async function json(url,net){
   const parts=[];let size=0;
-  for await(const b of (await read(url)).body){size+=b.length;if(size>131072)throw Error();parts.push(b);}
+  for await(const b of (await read(url,net)).body){size+=b.length;if(size>131072)throw Error();parts.push(b);}
   return JSON.parse(Buffer.concat(parts).toString());
 }
 async function save(stream,file,item,progress){
@@ -44,7 +74,7 @@ async function save(stream,file,item,progress){
     if(bytes!==item.bytes||hash.digest("hex")!==item.sha256)throw Error("安装包校验失败");
   }finally{await handle.close();}
 }
-function create({app,dialog,window,local,version}){
+function create({app,dialog,window,local,version,net}){
   const platform=({win32:"windows",darwin:"macos",linux:"linux"})[process.platform];
   const state={version,phase:"idle",latest:"",notes:"",percent:0};
   let busy,ready,asking=false,notified="";
@@ -54,12 +84,12 @@ function create({app,dialog,window,local,version}){
     if(ready||asking)return;
     state.phase="checking";
     busy=(async()=>{
-      const m=await json("https://ogf-atlas.pages.dev/app-releases.json");
+      const m=await json("https://ogf-atlas.pages.dev/app-releases.json",net);
       const item=select(m,platform,process.arch);
       state.latest=item.version;state.notes=String(m.notes||"").slice(0,500);
       if(!newer(item.version,version)){state.phase="current";return;}
       if(platform!=="windows"){state.phase="manual";return;}
-      const remote=select(await json(root+m.release+"/app-releases.json"),platform,process.arch);
+      const remote=select(await json(root+m.release+"/app-releases.json",net),platform,process.arch);
       if(remote.url!==item.url||remote.sha256!==item.sha256||remote.bytes!==item.bytes)throw Error();
       state.phase="downloading";state.percent=0;
       const dir=path.join(app.getPath("userData"),"native-update");
@@ -69,7 +99,7 @@ function create({app,dialog,window,local,version}){
       if(!await valid().catch(()=>false)){
         const part=file+"."+crypto.randomUUID()+".part";
         try{
-          await save((await read(item.url)).body,part,item,p=>{state.percent=p;if(!window.isDestroyed())window.setProgressBar(p/100);});
+          await save((await read(item.url,net)).body,part,item,p=>{state.percent=p;if(!window.isDestroyed())window.setProgressBar(p/100);});
           await fs.rename(part,file);
         }finally{await fs.rm(part,{force:true});if(!window.isDestroyed())window.setProgressBar(-1);}
       }
@@ -94,13 +124,17 @@ function create({app,dialog,window,local,version}){
     }catch{ready=null;state.phase="failed";}finally{asking=false;}
   }
   function notify(){
-    if(!window.isDestroyed()&&window.isFocused()&&(ready||local.updateState==="ready-on-restart")){
+    if(!asking&&!window.isDestroyed()&&window.isFocused()&&(ready||local.updateState==="ready-on-restart")){
       const key=ready?state.latest:local.readyRevision;
       if(key!==notified){notified=key;void confirm(ready?"install":"restart");}
     }
   }
-  function start(){void Promise.all([check(),local.checkForUpdate()]).then(notify).catch(()=>{});}
-  return {start,handle(request){
+  function start(){
+    // A large installer or a blocked mirror must not delay map activation.
+    void local.checkForUpdate().then(notify).catch(()=>{});
+    void check().then(notify).catch(()=>{});
+  }
+  return {start,notify,handle(request){
     if(request.method!=="POST"||request.headers.get("Origin")!=="https://ogf-atlas.pages.dev"||request.headers.get("X-Huayu-Update")!=="1")return new Response(null,{status:403});
     const action=new URL(request.url).searchParams.get("action");
     if(action==="check")start();
@@ -108,4 +142,4 @@ function create({app,dialog,window,local,version}){
     return Response.json(status(),{headers:{"Cache-Control":"no-store"}});
   }};
 }
-module.exports={newer,select,save,create};
+module.exports={newer,select,save,create,systemRead};
