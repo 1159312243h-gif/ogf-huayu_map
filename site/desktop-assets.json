@@ -43,11 +43,11 @@
     {
       "path": "airports.json",
       "bytes": 24200,
-      "sha256": "be32276b98b01adcb6e8efd06ed1abdf9cc1319b3f28dc8d8dec52e793c0b334",
+      "sha256": "c42fc51c0f83c6c11dc168426c9c8cc7589448bfa841f63156a23519553cba45",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:07:59.563Z",
+      "sourceTime": "2026-12-29T12:02:22.468Z",
       "decodedBytes": 24200,
-      "decodedSha256": "be32276b98b01adcb6e8efd06ed1abdf9cc1319b3f28dc8d8dec52e793c0b334"
+      "decodedSha256": "c42fc51c0f83c6c11dc168426c9c8cc7589448bfa841f63156a23519553cba45"
     },
     {
       "path": "app-cache-policy.js",
@@ -712,20 +712,20 @@
     {
       "path": "railway-connections.json",
       "bytes": 3789314,
-      "sha256": "4748da0f98766e4a5dafa476df3198441dc16924e958f3772b7cb8da5e6906b8",
+      "sha256": "2c124be31015b1b019db257368faf8b96f97ff5d704bacf2822e210bc6b63a7e",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:08:10.759Z",
+      "sourceTime": "2026-12-29T12:02:31.087Z",
       "decodedBytes": 3789314,
-      "decodedSha256": "4748da0f98766e4a5dafa476df3198441dc16924e958f3772b7cb8da5e6906b8"
+      "decodedSha256": "2c124be31015b1b019db257368faf8b96f97ff5d704bacf2822e210bc6b63a7e"
     },
     {
       "path": "railway-routing.json",
       "bytes": 11928536,
-      "sha256": "e95f0e2d1da0410be4fb2b236fa4d883692097e959cef4af791b4f26f7b27957",
+      "sha256": "0bd34eebb2656c42a0937d2e7e7d63c7688b7118e7d3a36b6aa7b0ae574833f9",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:07:55.053Z",
+      "sourceTime": "2026-12-29T12:02:18.306Z",
       "decodedBytes": 11928536,
-      "decodedSha256": "e95f0e2d1da0410be4fb2b236fa4d883692097e959cef4af791b4f26f7b27957"
+      "decodedSha256": "0bd34eebb2656c42a0937d2e7e7d63c7688b7118e7d3a36b6aa7b0ae574833f9"
     },
     {
       "path": "saved-places.js",
@@ -760,11 +760,11 @@
     {
       "path": "station-access.json",
       "bytes": 5228064,
-      "sha256": "362f7747b3d82fd4bcc5a6969c25dcd66105f60a9e48b335fb9e8cf4a578e235",
+      "sha256": "f45eb40d69eced116bf420b0f019d7f0b89ec14f1b3ec14bd9b3ee5f736da6ad",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:09:20.349Z",
+      "sourceTime": "2026-12-29T12:03:49.468Z",
       "decodedBytes": 5228064,
-      "decodedSha256": "362f7747b3d82fd4bcc5a6969c25dcd66105f60a9e48b335fb9e8cf4a578e235"
+      "decodedSha256": "f45eb40d69eced116bf420b0f019d7f0b89ec14f1b3ec14bd9b3ee5f736da6ad"
     },
     {
       "path": "structure-models.js",
@@ -797,544 +797,544 @@
       "kind": "code"
     },
     {
-      "path": "terrain-preload-chunks/context-1e75fc979b38f6cc.json.gz",
-      "bytes": 9392852,
-      "sha256": "1e75fc979b38f6ccca6c3ff575a4e8892e6d61d6841a58a9e3feb9253522a594",
+      "path": "terrain-preload-chunks/context-816d4e76a3329883.json.gz",
+      "bytes": 9392853,
+      "sha256": "816d4e76a3329883793c3b2512eb362b28b5f6fc9df8b4c17cd0a350402f1205",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 37649262,
-      "decodedSha256": "b61fbc212bc6d404ba394525099af2f6a97dac7420eec4229873f41ccbd1a569"
+      "decodedSha256": "c040e301d9ed6b44c5305d7721244b83fc5833464656b428f7f64a2b41b86aaa"
     },
     {
-      "path": "terrain-preload-chunks/f--1-35-038f9541ed042e11.json.gz",
+      "path": "terrain-preload-chunks/f--1-35-72a2479fe85004cf.json.gz",
       "bytes": 22009,
-      "sha256": "038f9541ed042e113546203e2def2af2eb01491350e17d1bcf34d79698357d3d",
+      "sha256": "72a2479fe85004cf30314d9a3f9b200b1d7f8e70586afe74ef26c6bf28fda5f4",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 70998,
-      "decodedSha256": "027beb9213bed0d6bd38667d3133e334c19809b814218236dfe3516b17f6a464"
+      "decodedSha256": "21ff1ee81f1885a92fb1c4a584d473f79645910a01f3f4e858103203332ab986"
     },
     {
-      "path": "terrain-preload-chunks/f-0-35-b42da97dc4ebac3e.json.gz",
+      "path": "terrain-preload-chunks/f-0-35-48f48c1b62dd451b.json.gz",
       "bytes": 52127,
-      "sha256": "b42da97dc4ebac3efae428c693d457553cec8c934bc6208a2765bde2be28e5f3",
+      "sha256": "48f48c1b62dd451bbbb682d9c4c505bc23b3cd9062d0a134c80a2ab7cb4b7d89",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 201089,
-      "decodedSha256": "d99de024851abedcea4b488f1ebd443aa27505cb466d6476377c69afeb5e51fa"
+      "decodedSha256": "10c227730722d5117fbe16dc8f3cade1a9a795d080e1d12bbba34c4fe8da3a74"
     },
     {
-      "path": "terrain-preload-chunks/f-0-36-7f833d9ff755af0f.json.gz",
+      "path": "terrain-preload-chunks/f-0-36-faa3fb1dd30f3ee1.json.gz",
       "bytes": 98905,
-      "sha256": "7f833d9ff755af0f7d487a2eb4fea00d34087089697cf00f01c53f3c05601340",
+      "sha256": "faa3fb1dd30f3ee1ef72c887c93421243c403aaeab91f1204537e5610866cb55",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 312255,
-      "decodedSha256": "c7c0484479ad1946aef511d08216b6e555f73ce83d903915c06b439695935afc"
+      "decodedSha256": "a7ce1e6de0747667ff14361b6e3c64cb35eb723964c3733de0fd0ded9e3a781c"
     },
     {
-      "path": "terrain-preload-chunks/f-0-37-1ff301e53ec97d06.json.gz",
-      "bytes": 101649,
-      "sha256": "1ff301e53ec97d06fe0df4d3102f943a20236a526265ec9cd1d238ca1752f1a1",
+      "path": "terrain-preload-chunks/f-0-37-412ef3ae32c14061.json.gz",
+      "bytes": 101650,
+      "sha256": "412ef3ae32c140612471ede5a1820b3067e48d0291129c372cad8c23b49e3033",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 317476,
-      "decodedSha256": "dafc042074839384bd6d26e3554cc3f808af1572ebaefeb32bcb55acae313f91"
+      "decodedSha256": "8b72c058e5c67d16dbcefad28b388bd72a3e64f0fb975ce25f12c42e467cc026"
     },
     {
-      "path": "terrain-preload-chunks/f-0-38-f6c2f1a4ae9b16a6.json.gz",
+      "path": "terrain-preload-chunks/f-0-38-e435c456988a9109.json.gz",
       "bytes": 114807,
-      "sha256": "f6c2f1a4ae9b16a68c83492b3e62e41cc4460fce37d859d3ba310d480315eb79",
+      "sha256": "e435c456988a910987296075eb489ac15bf5aabc4f561f9a505d046ab312429b",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 450094,
-      "decodedSha256": "3e08ad04e7aefad4c296154dcafe647d6d3e5cf34a69a596ce6ab110c79ce764"
+      "decodedSha256": "5b24446cb02531ccc1b3b8b76dbc938f1f40fea0f9fee476c8c966964418f9e0"
     },
     {
-      "path": "terrain-preload-chunks/f-0-39-6d28c83dd611e41b.json.gz",
+      "path": "terrain-preload-chunks/f-0-39-bb3c4be8e3bd47ed.json.gz",
       "bytes": 160840,
-      "sha256": "6d28c83dd611e41be7ee4c25a83bdba73e4c60fe4b80e69ca764810c8760a76c",
+      "sha256": "bb3c4be8e3bd47ed6c1d0c70866913fcb07abb605c8cebc8f3cc14b8957c0c70",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 661053,
-      "decodedSha256": "a70972f40dabe9f74773beca51ec8a634a6692b6ce13af6cd5234787005e1da0"
+      "decodedSha256": "2d1cd230c847d5f67210e024afcc8dd64048f7ffee75800b7329f1ffc792fe1e"
     },
     {
-      "path": "terrain-preload-chunks/f-0-40-386dac2e71556ac1.json.gz",
-      "bytes": 2116,
-      "sha256": "386dac2e71556ac1503d2c1d0c4fb6de469fde681d9432e6027146452694cd1c",
+      "path": "terrain-preload-chunks/f-0-40-b42b84659237c7d6.json.gz",
+      "bytes": 2115,
+      "sha256": "b42b84659237c7d6d5e0ccfb262350c4d505d39aee3d531088a8570c030a9977",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 5776,
-      "decodedSha256": "38927059cda95ff6f2f9623246faf1ae46287a8415be241d7805a252d310a040"
+      "decodedSha256": "050eecfed93c3c9c908f45af8309cf9bbe4c603f8e787635b95d117d4ba09d78"
     },
     {
-      "path": "terrain-preload-chunks/f-1-34-2ecc696dcdc32ab9.json.gz",
+      "path": "terrain-preload-chunks/f-1-34-a827172d44a821e3.json.gz",
       "bytes": 33017,
-      "sha256": "2ecc696dcdc32ab94b580bf062b6687dcd9b58d8981e4fef6ec18b361a8dd914",
+      "sha256": "a827172d44a821e32e49990dcfc6d7d9abc3d9dbd37e9654b07faf5eb311ead7",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 113612,
-      "decodedSha256": "51fee2310dbdcce5e4425dae13dc828989d9c0f7fd5ed9c25856c1cfdac15089"
+      "decodedSha256": "e041d8d2ba7490fe3dbfc15ed1f6b7f5b0eb9c365d7f03e7b8f2e29154423236"
     },
     {
-      "path": "terrain-preload-chunks/f-1-35-f25e742b710482fa.json.gz",
+      "path": "terrain-preload-chunks/f-1-35-6d44e7ffc8fa8248.json.gz",
       "bytes": 520814,
-      "sha256": "f25e742b710482fa420fedebd4485897e678076461e6d09332d512e1ed1b6957",
+      "sha256": "6d44e7ffc8fa824815987b314c0a87d36164c27a8a575a28acfb549afa63d8e6",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 1972299,
-      "decodedSha256": "e0f884ab753cb6f3712fb48c3b12807107c39fc0bc2864e8b2db76a47d0f4fa2"
+      "decodedSha256": "c7d0f7ee33a89df7cc479ca0451da6d50a80d4b6440214cf560167dc78cbe896"
     },
     {
-      "path": "terrain-preload-chunks/f-1-36-a564a4b27a5b1ce9.json.gz",
-      "bytes": 174817,
-      "sha256": "a564a4b27a5b1ce9994d87b778ba6b63f6a636bfeac9e562d36b7683b12c5fb2",
+      "path": "terrain-preload-chunks/f-1-36-a97e42cfe280faef.json.gz",
+      "bytes": 174816,
+      "sha256": "a97e42cfe280faef918782d9f6a8cab22ed5c21a5f3e11b71906fe846d6ecd40",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 651990,
-      "decodedSha256": "d4f7e5548c0f41569e7a2173360da9063496d57270ac0a8a1a05f4bfdb3b11d7"
+      "decodedSha256": "1f8e573f12eacd7eda568d6e8abd0d495e9355cdc307d291686b2fc24b9934c2"
     },
     {
-      "path": "terrain-preload-chunks/f-1-37-3944e21a07609b9f.json.gz",
-      "bytes": 159567,
-      "sha256": "3944e21a07609b9fee762c339a65f677c6bfc7190d70ff8b08ca9e9dc5235727",
+      "path": "terrain-preload-chunks/f-1-37-676d0ca722793233.json.gz",
+      "bytes": 159566,
+      "sha256": "676d0ca722793233efd136737a71fa2c47f17e0f480350a7179c5e920529c797",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 529002,
-      "decodedSha256": "0d65bfb6abc76c17808c9c87110b8e9b269c566023863a9a09df6accef7bb411"
+      "decodedSha256": "63af3fac0d6a61a1b432c73ea0b808f2f30d64869a06255e7e68fbf9f58be6eb"
     },
     {
-      "path": "terrain-preload-chunks/f-1-38-a1cccd9e97e0d99b.json.gz",
+      "path": "terrain-preload-chunks/f-1-38-93f840b5e9c437c3.json.gz",
       "bytes": 525523,
-      "sha256": "a1cccd9e97e0d99bdb91cd213c329c6cd4cd5056461f4b967c0cc2892e407bc8",
+      "sha256": "93f840b5e9c437c39afdde8bcfbea4cf9e48d59e82e6e32e0879285286b36717",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 1907572,
-      "decodedSha256": "cb0adff0ec8ceb43508d94b9d54697866448fef3df76daeca21bbd81499c32a0"
+      "decodedSha256": "dd78968e15f54a04ba23a26822ce3c6a413580aea8b6edab9863455ec3a14916"
     },
     {
-      "path": "terrain-preload-chunks/f-1-39-1918290bc100ff7a.json.gz",
-      "bytes": 342180,
-      "sha256": "1918290bc100ff7a50f0782760156e2dc041b5be206d72ae18dbff121a29859d",
+      "path": "terrain-preload-chunks/f-1-39-8fc886b285f07387.json.gz",
+      "bytes": 342179,
+      "sha256": "8fc886b285f0738730e8e5f8cae917d96f42e027ea763384692f1c1a330d9197",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 1346206,
-      "decodedSha256": "a92f5581cecf198d883f55cd8bf09d2151327810a03e499e3894f42a6a5c5d7c"
+      "decodedSha256": "005be4044023870ff9761a10e951722841bb6e65f5030bc26baea42e1035d244"
     },
     {
-      "path": "terrain-preload-chunks/f-14-36-04a7d0ecb1f49652.json.gz",
+      "path": "terrain-preload-chunks/f-14-36-e449902f05592476.json.gz",
       "bytes": 143762,
-      "sha256": "04a7d0ecb1f4965245c7be4699122ef1afdc9ca2ada4b5d9da4d936c59a43336",
+      "sha256": "e449902f0559247604d54489c2552613aaebb1e8f9fed5498385679e1f8fe6d4",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 473992,
-      "decodedSha256": "fa8992d8f693c95f36e5fa59ee11a63ef588f4acfa349826f44b790207739888"
+      "decodedSha256": "1c535909a0e49fa3b939a8e1a2db1847bf3e4483b05aef8673fb30e0170add39"
     },
     {
-      "path": "terrain-preload-chunks/f-14-37-1838a256299e30d3.json.gz",
+      "path": "terrain-preload-chunks/f-14-37-daebda36213c36e4.json.gz",
       "bytes": 171060,
-      "sha256": "1838a256299e30d35087b396ac88fc4552f63233f18301e5c8a051b2c2bc3007",
+      "sha256": "daebda36213c36e4f76a7af6e4fc41973c1cbb7c85ef79456ef6943e835ac4d4",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 641008,
-      "decodedSha256": "15efeda98fd6a4f5514daf2b73108bb6e69c86066039229f839f8be5300b57a0"
+      "decodedSha256": "f7268afa0ab12083185725cf17c7c0a581c9aba95db70b05f2756d9fc17e8de3"
     },
     {
-      "path": "terrain-preload-chunks/f-15-36-0583019e507eef78.json.gz",
+      "path": "terrain-preload-chunks/f-15-36-22d777b917e61879.json.gz",
       "bytes": 5965,
-      "sha256": "0583019e507eef78cc969d98e30d004199611c9f7b3c21680f2a16089890d949",
+      "sha256": "22d777b917e61879d4ae313d58459368157d07778145c5a91e465b3fde12967b",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 16962,
-      "decodedSha256": "8c78410038b5241e10fddded0136ba1735ae6da49eb1b7f3a0134e9182d18e66"
+      "decodedSha256": "1768082535187688259e39f7504196589fb316ce30e95aba0ce8a878b42db97c"
     },
     {
-      "path": "terrain-preload-chunks/f-15-37-98417f4cd53c8028.json.gz",
+      "path": "terrain-preload-chunks/f-15-37-70c587e98e311c67.json.gz",
       "bytes": 5965,
-      "sha256": "98417f4cd53c80285ef2ad8eee3507fb3c23050d64e91b65623ce973dcbf15cb",
+      "sha256": "70c587e98e311c672bd478403fe4349efe71e95709b075a3dd20b5a20335ec6b",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 16962,
-      "decodedSha256": "ff0548788a134639dbdb2dfd86ee02915f2748746b5ab137c371238b0cc438d4"
+      "decodedSha256": "26321d3be4ebb59e159ad46c5d3c7e9409ee17fae5a54a76fdd8c24452223696"
     },
     {
-      "path": "terrain-preload-chunks/f-2-34-4be2502beb71614f.json.gz",
+      "path": "terrain-preload-chunks/f-2-34-c54c42b3478d006d.json.gz",
       "bytes": 33110,
-      "sha256": "4be2502beb71614fb0934902917f9d9afab195d866f1cb6e81eec29f2acf2d29",
+      "sha256": "c54c42b3478d006d90df0e7330942a62d5c09584bcbb663c05e6e6ba511f9d9b",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 114851,
-      "decodedSha256": "1863ff9658fb8392e147c919906ef833f88dd4d4f6f6879227e9e23044427c62"
+      "decodedSha256": "b2c10d41649af51d79770d415be42f5d9a71bd3e0cffd8fb0e0bf925a0fd8133"
     },
     {
-      "path": "terrain-preload-chunks/f-2-35-6d8210338e97576d.json.gz",
+      "path": "terrain-preload-chunks/f-2-35-1c70f0629fa20c2d.json.gz",
       "bytes": 337509,
-      "sha256": "6d8210338e97576d4c9c57e2f3af573acafbd2830edb8e1fb1fe5456bc8ead77",
+      "sha256": "1c70f0629fa20c2daa30fbf22a3720d9f582a47aba58b9840fbb45453931e403",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 1353155,
-      "decodedSha256": "f1a4e7e4efb4bedb214d73feed33e38d49d4b8063c5dfa5dbf2fd00667e0843d"
+      "decodedSha256": "ed5fa76749016eb8135b1a7c92106603076f0010e151c326ccb3972bca3d2454"
     },
     {
-      "path": "terrain-preload-chunks/f-2-36-336a45122d1eb77e.json.gz",
+      "path": "terrain-preload-chunks/f-2-36-527cd3c5d8292ff2.json.gz",
       "bytes": 453811,
-      "sha256": "336a45122d1eb77e7383a6e64807ae4900483afe8a4e7c08c45d58e2fe6a3244",
+      "sha256": "527cd3c5d8292ff26023a5383247ddc0989744c5418e62987a3744f12f501fbf",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 1592207,
-      "decodedSha256": "16924a89dae29dd8c29cca2cfd2ab76187ee45215e82419cd9c70a2b1ff34376"
+      "decodedSha256": "9853a5b79d4fba4edefc7bf367f07e6160673c05219e5c7d398b650957653652"
     },
     {
-      "path": "terrain-preload-chunks/f-2-37-b458fdf4b88a4a6e.json.gz",
+      "path": "terrain-preload-chunks/f-2-37-ee5c3602c5fd9661.json.gz",
       "bytes": 1079828,
-      "sha256": "b458fdf4b88a4a6e1e40f4d0fe1b05f772e3a09edc629c347c712600db51b0c7",
+      "sha256": "ee5c3602c5fd9661d18b8700487e26b30f78868837466be2d061a3f4256c60a1",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 4029393,
-      "decodedSha256": "25b8b21760840cd20a91b0d69417066fce3a99b9a23fa6405abb4a90e9a172c8"
+      "decodedSha256": "4d050e96a800004a7ee8833599aec165c6d903b5df00c6f5bee0d1ea2c17b12b"
     },
     {
-      "path": "terrain-preload-chunks/f-2-38-a1e4ff1dafcf1cba.json.gz",
-      "bytes": 4169833,
-      "sha256": "a1e4ff1dafcf1cbaf92e826490e98eb3a39fae1d0f0a370ac5bb7a0bc71a937b",
+      "path": "terrain-preload-chunks/f-2-38-61f2ac6bc9716015.json.gz",
+      "bytes": 4169832,
+      "sha256": "61f2ac6bc9716015f71e1312f3b44f8ce533655fe6ea12def22a1d1dd5bd52b1",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 19162780,
-      "decodedSha256": "b2c9d2f4b1aa9e553f0645a1c04b8174362f0c55d42ddd4e78552c2bb50e05f7"
+      "decodedSha256": "0564f8a08895d10ef3adc789c7989fb8b562f5a81e969045a611f47024baffb9"
     },
     {
-      "path": "terrain-preload-chunks/f-2-39-e4ad65ab035bcda2.json.gz",
+      "path": "terrain-preload-chunks/f-2-39-490291e68803d5a3.json.gz",
       "bytes": 1213684,
-      "sha256": "e4ad65ab035bcda2a1f33cb76e5213c2f49a4c05b9e2476c35f1ad0a8d918dc4",
+      "sha256": "490291e68803d5a32f3cd4d4f907d591dc4d5785a492b0f9c1d298dfcc574319",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 4575385,
-      "decodedSha256": "4a59f51ec82d5adc04d81213702f17574a55eda0b260b97bd16946c990622062"
+      "decodedSha256": "76cd9ce8dff56edee0b8bf1c23fe27590d8cf72f1e4c871b2aec64bacec89093"
     },
     {
-      "path": "terrain-preload-chunks/f-3-34-c71e6ac4be658c38.json.gz",
+      "path": "terrain-preload-chunks/f-3-34-2aab235e94643079.json.gz",
       "bytes": 29088,
-      "sha256": "c71e6ac4be658c382f2974231a277551a37f7f9e321199ac77b13404c181a2db",
+      "sha256": "2aab235e946430797644f02f82b815af3a32af93eb8b351391ca8f08379393f1",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 86258,
-      "decodedSha256": "37b5b96e3cd84dc61e6f191fc40ace577585673359086e2e8586b3477d453565"
+      "decodedSha256": "746577c93b92b126eed34bd2018e8845dd08399857bf472e82a61f0578cc5f8b"
     },
     {
-      "path": "terrain-preload-chunks/f-3-35-d5b3fa46d9327b2a.json.gz",
+      "path": "terrain-preload-chunks/f-3-35-d1033137cfd23c09.json.gz",
       "bytes": 1704385,
-      "sha256": "d5b3fa46d9327b2a51ccd2151319965d7f9b98d6237999397c22b1ffba1c7b4a",
+      "sha256": "d1033137cfd23c0901e0a3fd8bfd53af519a5852eb09937cffdc4cc225a1e82c",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 7631956,
-      "decodedSha256": "61c417f7c5b0479a641ce02a6ea89d8fb10f7d75adf24a04739858b91ef2fdb7"
+      "decodedSha256": "5911983fa1c43fa122c97fa03ede011b4ec47626ae66806744f6ad1576f1f719"
     },
     {
-      "path": "terrain-preload-chunks/f-3-36-f6b57a359379ba03.json.gz",
-      "bytes": 2371418,
-      "sha256": "f6b57a359379ba035f550a3131907a1205b1a4499e8713c76361603acf44f3b9",
+      "path": "terrain-preload-chunks/f-3-36-a928607225606680.json.gz",
+      "bytes": 2371416,
+      "sha256": "a92860722560668080e49d04d8a2d75f54920cc2e6e5b9eeb99e7133b22ad918",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 8574277,
-      "decodedSha256": "3b60c7e15d6d8c38b5789ef4b1130801136478075857437773d5cef1265eeee5"
+      "decodedSha256": "ea73d75009794ebc41f8e0ccdc4bea86240f4c9e1963b871fd4f5c571a5319e6"
     },
     {
-      "path": "terrain-preload-chunks/f-3-37-a0683da3fc809834.json.gz",
+      "path": "terrain-preload-chunks/f-3-37-6e953f98665d4d42.json.gz",
       "bytes": 2533524,
-      "sha256": "a0683da3fc80983468a7a4467a3d80aedc473ffa79e24d9074cc6277b1d51db7",
+      "sha256": "6e953f98665d4d42ea099c4ddfdec90d649254cc5c0f92c0971341bdfd9b84bf",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 10534967,
-      "decodedSha256": "004491b1cccabbf75f0da7c75203d1401f366542bef08986729ffab2242b8901"
+      "decodedSha256": "f684268f4c9ab9177ed40bb075cd4e3d9c64542d984126f741a4a549613ce382"
     },
     {
-      "path": "terrain-preload-chunks/f-3-38-1fd92ea2b897deef.json.gz",
+      "path": "terrain-preload-chunks/f-3-38-97c2e2982c2397aa.json.gz",
       "bytes": 1068226,
-      "sha256": "1fd92ea2b897deef349884e9b974d1d9f962bcfe3ee470d6fbcf62a1d0cf8e50",
+      "sha256": "97c2e2982c2397aa576e37e8dfd242c57f1da90f3a67483aaea25001c5ee6c0f",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 3981941,
-      "decodedSha256": "dde3f873e723d1ec9740b862f731107e9760ccd218f8ef97a3c5a9536d88a33f"
+      "decodedSha256": "1ac50bea3cd54f7893183ef7ceb6f99cd54b9259cd876f9823f9c044f04dda3c"
     },
     {
-      "path": "terrain-preload-chunks/f-3-39-2bf2c0eccaf8f940.json.gz",
+      "path": "terrain-preload-chunks/f-3-39-8fdba7873281f941.json.gz",
       "bytes": 404347,
-      "sha256": "2bf2c0eccaf8f940c859ed641b59ff97c752844bd609b89c9cb61bcba0bd1efe",
+      "sha256": "8fdba7873281f941e8985484ff2b89b8248e2e63461a91ccdb2b423f477ca28c",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 1537843,
-      "decodedSha256": "07e1130962612b5d5d95cdf2acc308bc461affb5d1a78c2d966c9c2e316490d0"
+      "decodedSha256": "60e948ac220a01519f04c6bafb1764e26b2d941df34ef396eb70bd79bc3bd9ad"
     },
     {
-      "path": "terrain-preload-chunks/f-4-34-a501256e970ede7b.json.gz",
+      "path": "terrain-preload-chunks/f-4-34-0ad239aa648f7bbb.json.gz",
       "bytes": 95717,
-      "sha256": "a501256e970ede7b534c4ddeb4af3e1b650663ddafa16aacd5d16b89f024158e",
+      "sha256": "0ad239aa648f7bbb57fc142b064ebfab19caf37b3a68c6c86120a9d1109ddb23",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 372980,
-      "decodedSha256": "9b5be12abfe4bd01b2e1fb73909d33cb90330fa384c15ee797acbd019ecb82ed"
+      "decodedSha256": "5ed4e149509f69af99fbd0e6172179de0d6a2f97dae73691f97287a1691875cb"
     },
     {
-      "path": "terrain-preload-chunks/f-4-35-f3b16e688a2a706a.json.gz",
+      "path": "terrain-preload-chunks/f-4-35-c846550a50a04279.json.gz",
       "bytes": 718173,
-      "sha256": "f3b16e688a2a706a4f2bac511ccd4a03eb7c99cfdbf5abf1a1ec90ffbd45feeb",
+      "sha256": "c846550a50a042790d8460dbac0abc7e42380309c44dc1b85498b36faef239a9",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 2642911,
-      "decodedSha256": "6d98f57caeaa8402406f7ea49f284e5addae0dbf5fbbe1b309bfb8f14b48984d"
+      "decodedSha256": "f39e6253d618dbe9ebaf1815ede388a975e1191f8b04ac339bbdb55246686fc7"
     },
     {
-      "path": "terrain-preload-chunks/f-4-36-f3975e384e39a085.json.gz",
+      "path": "terrain-preload-chunks/f-4-36-ac14f528e1fd2c8e.json.gz",
       "bytes": 1051822,
-      "sha256": "f3975e384e39a0854616af7aad4ec4868334838f5e048b6382d78c77d7776d13",
+      "sha256": "ac14f528e1fd2c8e55669f585f7a0b60e92626feb836447ea8a14ea36f87ddd8",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 3931786,
-      "decodedSha256": "0cb6868c4430b9ab66969e740c3a2e579f25d3c1f9f03ebe08650f5b21fbe7eb"
+      "decodedSha256": "ff2f102f5096403de11c950cf16ff6c6627c03840f4577228911571ef7049a2a"
     },
     {
-      "path": "terrain-preload-chunks/f-4-37-693850dff7325a6f.json.gz",
+      "path": "terrain-preload-chunks/f-4-37-0553ca85f46d50ee.json.gz",
       "bytes": 1128846,
-      "sha256": "693850dff7325a6f3d9f75db24f15bb710cda12d3538828daa1c293a62e0583d",
+      "sha256": "0553ca85f46d50eea1eb40b1485f841f812b7a8b9d5da4741fbf296b94c68895",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 4495182,
-      "decodedSha256": "414cb78ef2148539011d544069fadeda232a693188366ee91a98db9e04edf2c8"
+      "decodedSha256": "bc8a4d2774775a923f7f312df4dc7e5733fba7363349b1caea824a0a71b6eba0"
     },
     {
-      "path": "terrain-preload-chunks/f-4-38-fb5921c3d355f39a.json.gz",
+      "path": "terrain-preload-chunks/f-4-38-138a067c271717ae.json.gz",
       "bytes": 40501,
-      "sha256": "fb5921c3d355f39a702cfd2ab82f8b503e508fa86abaab762fdd715d3b0b1911",
+      "sha256": "138a067c271717aecda9e1e671121d9235f849e3fb2b3958fc50e490871b8260",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 140396,
-      "decodedSha256": "2d0dfbf13758ae0e45113c28eec501011e0b1f1009483aebd7d70f429a53bb99"
+      "decodedSha256": "420c6c9f6067144ea84dfd0b8a5721a91246047c4f640e623e2b6937d91fe5e1"
     },
     {
-      "path": "terrain-preload-chunks/f-5-34-8cb2aece2d9e5c13.json.gz",
+      "path": "terrain-preload-chunks/f-5-34-6233393f645522ba.json.gz",
       "bytes": 100811,
-      "sha256": "8cb2aece2d9e5c1347381e14f3baa604b8af2dce67b56e8e1c9b24f6d698cb15",
+      "sha256": "6233393f645522ba87d6dfd3159707d3c658c4950d0783027ca6cf0d67076f60",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 365546,
-      "decodedSha256": "1dc4e6f260becf6cd18601a66855c4c4decf24b2275fbf76820ac3a1ca9d845f"
+      "decodedSha256": "10c2647d78f3667b0ae269ad17fb965dcb82f1ec9e61d31900635dd9900cbf71"
     },
     {
-      "path": "terrain-preload-chunks/f-5-35-1ad87728cf9a7e55.json.gz",
+      "path": "terrain-preload-chunks/f-5-35-401cccf8945793bd.json.gz",
       "bytes": 853175,
-      "sha256": "1ad87728cf9a7e555ffe8f14bc6bb20336f493719a0e9ec8da7d266f0d1ee1de",
+      "sha256": "401cccf8945793bd9d7f7558966964760ed1bb8c6dba6ec2a7a4595b59d69798",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 3369324,
-      "decodedSha256": "bf7706fd0b6c5ff5edf55d639a74f9797eff4f801deaa1e6ac7a7dae2cc9eed7"
+      "decodedSha256": "38c850b24139d828618e19b5d656c69164b753e52d004f53acf3d6cf328838c2"
     },
     {
-      "path": "terrain-preload-chunks/f-5-36-ff591dfb802fc9c8.json.gz",
+      "path": "terrain-preload-chunks/f-5-36-0c5672eb92fe522c.json.gz",
       "bytes": 412228,
-      "sha256": "ff591dfb802fc9c8ddf24800b59d4049fd6505afee85e464a0307dae9edeff49",
+      "sha256": "0c5672eb92fe522c7606aff00c44e387d30e8a617cb3d3b3359649b980689205",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 1479249,
-      "decodedSha256": "bf1e88b89b841f053512eb71689fe17efbffccdf0889d11cb3f4c5a0245d1e37"
+      "decodedSha256": "3023ab37a4f48da7647cb220c6dd3d4495eaf9fe148cc96097ba8e12ce2ced01"
     },
     {
-      "path": "terrain-preload-chunks/f-5-37-a1f4338573fbfb41.json.gz",
+      "path": "terrain-preload-chunks/f-5-37-47f777fe54fe8be6.json.gz",
       "bytes": 1075880,
-      "sha256": "a1f4338573fbfb413d542ef08fb176a48a4289378dc1c15e370984436304f9bb",
+      "sha256": "47f777fe54fe8be6ea0c3d71a5f42b9e54c1de0a80c178b28f43a045fe83e94a",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 3945843,
-      "decodedSha256": "66e8efeac8f138813559060fb765c0023076d1fc77c76b699536a6afd1a8f309"
+      "decodedSha256": "c4a127902e2f22fe7f8d4a8ff6571f63c95abd7c127370bf9eb9d35f1dc0188a"
     },
     {
-      "path": "terrain-preload-chunks/f-5-38-841495392570c6b2.json.gz",
-      "bytes": 253536,
-      "sha256": "841495392570c6b2dd47d26e0bd1788e6a956f8ba056b75f3925bc9106098fba",
+      "path": "terrain-preload-chunks/f-5-38-83d1ef9261bc6bc2.json.gz",
+      "bytes": 253537,
+      "sha256": "83d1ef9261bc6bc2673b895ae3f3d52ea089c0dc498826249abe8fe919cc477c",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 919147,
-      "decodedSha256": "7c6bd1961a028a5067dd235f85c3c95de1af78d1bb36a391b55d42a8a597915c"
+      "decodedSha256": "89d92604d0193440e57996c1e6cd8eb4386fd78f949b1089ee83ffb594ae692b"
     },
     {
-      "path": "terrain-preload-chunks/f-5-39-a2c719f844a1d2ff.json.gz",
+      "path": "terrain-preload-chunks/f-5-39-412eb0846f2dfa58.json.gz",
       "bytes": 205785,
-      "sha256": "a2c719f844a1d2ff2b820acc08e708e1b30443bc4b8c701a4bde106aa262769d",
+      "sha256": "412eb0846f2dfa58f25935e3a249fb4d46c565c91c51c902e54896075bd88a6d",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 726224,
-      "decodedSha256": "5c46db36ad7a64e99d1f299aaf9003c58021d03c31b3e5f05e7ea71f8fdbbdac"
+      "decodedSha256": "e88de6ddb983ae9afd23ca703ac94dbc4409188c8427b1dcdeeed35f7ab9135c"
     },
     {
-      "path": "terrain-preload-chunks/f-6-35-c2b01380eab2a185.json.gz",
+      "path": "terrain-preload-chunks/f-6-35-1e22a424aba2b7f2.json.gz",
       "bytes": 641269,
-      "sha256": "c2b01380eab2a1853b0b992eff7df233db183b59488f94ec1c6e5d2a24249258",
+      "sha256": "1e22a424aba2b7f27c69b4da1b04293e5df077beb19e8285aef9e349ce5438c3",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 2408854,
-      "decodedSha256": "cb0810a3dedf5f626ffc7493751dbad9242460c578149f91025d7e3192d3f24d"
+      "decodedSha256": "6fecb9a0db43b32b6b6d3a57da8f17535e1ff21d15dbdf8109e30a145c316cd7"
     },
     {
-      "path": "terrain-preload-chunks/f-6-36-140ac13627b31789.json.gz",
+      "path": "terrain-preload-chunks/f-6-36-9df5ed114611af37.json.gz",
       "bytes": 96294,
-      "sha256": "140ac13627b31789dc23f7a6195f0734ddd1cbae10d9cd7db51b7298ed2e4787",
+      "sha256": "9df5ed114611af371a84f109011bc8f71260446589113d37789030ccdfd6c7f1",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 321377,
-      "decodedSha256": "5017aebc79fa68edda326ba44fd636bace11761b602e36ff94905131f409af0b"
+      "decodedSha256": "d78812254690e235e059f7d0df873f03bfabca3e39817b67046a5a0db08ccbce"
     },
     {
-      "path": "terrain-preload-chunks/f-6-37-0010440074639712.json.gz",
+      "path": "terrain-preload-chunks/f-6-37-410eccb24795135d.json.gz",
       "bytes": 145767,
-      "sha256": "0010440074639712b0ccc0f3b61bd073aee6cf39d1e2610eedf1e380480ccdc7",
+      "sha256": "410eccb24795135da36f497689602427087be1c69c626ece61caccc318bc3c0d",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 519288,
-      "decodedSha256": "0b43d783e4f30b6bb1238c475b4aab76ba8ac991eebb9f32e413e4c04dbfc177"
+      "decodedSha256": "a4e364b495129dd1d29ef54d72f2f026f5256d26952e01c4cce54551b8f84b9e"
     },
     {
-      "path": "terrain-preload-chunks/f-6-38-89c6928a9a5f216d.json.gz",
+      "path": "terrain-preload-chunks/f-6-38-fbac287385fb7dd1.json.gz",
       "bytes": 1577025,
-      "sha256": "89c6928a9a5f216d4b82902ece28b71cd8e37a2f922feccd56214691a94e0fc9",
+      "sha256": "fbac287385fb7dd11bdd940b9175e540f73db83f96654c06931869c14a995cd4",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 5737674,
-      "decodedSha256": "4645c1020d35b41b33b300df412812ef6e4859373ea3a2dc66a78d0498caf54a"
+      "decodedSha256": "ccaa6af3a42ce8cc07017cd82cdc11307891d8ec9c142ddeb90255f2834a1d7a"
     },
     {
-      "path": "terrain-preload-chunks/f-6-39-9747ef003071912d.json.gz",
+      "path": "terrain-preload-chunks/f-6-39-73f2577f5d53aaca.json.gz",
       "bytes": 1982980,
-      "sha256": "9747ef003071912d63d319a407145b93c5725e211ccf31c8120fee9f8de35ddf",
+      "sha256": "73f2577f5d53aacac58827b8a6a2683a0686320fcd476676a15a572539edd302",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 7269177,
-      "decodedSha256": "0455c82327d924932b8f91fa63d9f69d203d61612dcf560642a16a0d0f159276"
+      "decodedSha256": "3ad1d467e08f1c7976568fc3d7ed985395ace4d656a0221953690ee2cbc00a60"
     },
     {
-      "path": "terrain-preload-chunks/f-6-40-68870c46274fe81d.json.gz",
-      "bytes": 616016,
-      "sha256": "68870c46274fe81d439ffe1c55fd30361d14c4c9766a33578f5cb2771c0bc0bf",
+      "path": "terrain-preload-chunks/f-6-40-0efd23ed242b3884.json.gz",
+      "bytes": 616015,
+      "sha256": "0efd23ed242b3884aeecd34a37516e2fb339a7db5c332483a87982856d214c38",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 2818445,
-      "decodedSha256": "80b515242c94e5347e9372dc2ed7c7017254ce25567585fd87ba4825c6672bed"
+      "decodedSha256": "d228707ddc447b5e67ade4a58f4c0579c7a9a92e6f5a9c92961a14ee767fd622"
     },
     {
-      "path": "terrain-preload-chunks/f-7-39-26f7af408c7e113f.json.gz",
+      "path": "terrain-preload-chunks/f-7-39-4a2469b2e0464543.json.gz",
       "bytes": 234722,
-      "sha256": "26f7af408c7e113f5068e91cab4dadec9f94e2db1a1c2b717de45ee071497161",
+      "sha256": "4a2469b2e0464543b7a983bb23112378b4f34d115be6cbf6fbfd8e6db0ab1f38",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 815887,
-      "decodedSha256": "1b746486e907a6b62ecc6a97ffb5144fe8a21e2c296947769aad6ffaf9e5c189"
+      "decodedSha256": "ef3a1abf227b4573d09cc530aef203a4127892b2f12288d31dc48ad58e99061c"
     },
     {
-      "path": "terrain-preload-chunks/f-7-40-549bc295a8a8b235.json.gz",
-      "bytes": 1273663,
-      "sha256": "549bc295a8a8b23549b917129f6151f9e4378d5fd3b519cdf65c9c03ad185101",
+      "path": "terrain-preload-chunks/f-7-40-2eed44a7f66fc100.json.gz",
+      "bytes": 1273662,
+      "sha256": "2eed44a7f66fc1007a1997ba9b3908a7eaaae904a6371fb09d8cc729a2b3f25b",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 4955784,
-      "decodedSha256": "fd323cafb7283ac25ec68b09672c7283c32b54f621d11f2a607d76b6af2d1f9c"
+      "decodedSha256": "a5cde19a89ae3bedc1ee4ffea43b9808ac4666f2554ef165a45e935aef36be11"
     },
     {
-      "path": "terrain-preload-chunks/f-8-34-20bab7831efa3aa1.json.gz",
+      "path": "terrain-preload-chunks/f-8-34-d3611870987ce17f.json.gz",
       "bytes": 73930,
-      "sha256": "20bab7831efa3aa10178140e7be3d00ecd83dcb640ad619d8043d5e02b2de93f",
+      "sha256": "d3611870987ce17f02d1bf910d677b3a83203973fec905b4a61a79c1585e2548",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 241104,
-      "decodedSha256": "f8ffc448ae27e4acaaa6280c2be153d4bb764045d725fd96047fb954bc2064a3"
+      "decodedSha256": "5b6ec2a1e70649343ca72e2c2ea90ba7013b6bc58b28f253ec7b43e23f954f67"
     },
     {
-      "path": "terrain-preload-chunks/f-8-35-876ed8be61b77f71.json.gz",
+      "path": "terrain-preload-chunks/f-8-35-b1cc12fa5f476a79.json.gz",
       "bytes": 288346,
-      "sha256": "876ed8be61b77f71716fbed24e2550e0426f78bcefabb9826d9bec6fb8326b47",
+      "sha256": "b1cc12fa5f476a7975591cfdf8e2af7fef3d4515ba36f56a8d5db974265953fd",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 1129304,
-      "decodedSha256": "f6c13187c1e7bb7091a0397cf4386d0fa7be2ade9a28099fb24b0dab3da03769"
+      "decodedSha256": "9a0255b4c718d0989ca6615b3467044dd8c4ba56ae558c95d48cb09d2282357f"
     },
     {
-      "path": "terrain-preload-chunks/f-8-36-904afc734fcf94aa.json.gz",
+      "path": "terrain-preload-chunks/f-8-36-3f80ab778bea0897.json.gz",
       "bytes": 148713,
-      "sha256": "904afc734fcf94aa7649aeabfab8289793dbfbec767e8193a250c8abeae66482",
+      "sha256": "3f80ab778bea0897f05859d9d9d1a00bfdf84cf8ee2dd0327f477a4f30e5d77b",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 615867,
-      "decodedSha256": "2c44200f18a23fa511edde760c244adf6c2372f35cb2180362741dd36b09e1fb"
+      "decodedSha256": "9d1248ac069e412315b9086ebb6f60e32522588edfac8f7a58eff1b34920753f"
     },
     {
-      "path": "terrain-preload-chunks/f-8-37-e810c837ef846799.json.gz",
+      "path": "terrain-preload-chunks/f-8-37-8dc98669e4a7c4c0.json.gz",
       "bytes": 3918,
-      "sha256": "e810c837ef846799e215e302c81efba573d4da87aaa99805a5e2f6f2191530e2",
+      "sha256": "8dc98669e4a7c4c0645904b7422b22d98de188e6c79af2f51a85625b6fcc6aef",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 12351,
-      "decodedSha256": "cf90df29aa28fbadc57462aebe75f46cee119b8f7bf9e74763ca8c0b7d2f739e"
+      "decodedSha256": "61ba5483968cdf37015f434f7b2631696095ead51abbd17e51265d1698716ecb"
     },
     {
-      "path": "terrain-preload-chunks/f-8-40-1f0fc81e82985313.json.gz",
+      "path": "terrain-preload-chunks/f-8-40-dfc3f189d8fc0bf5.json.gz",
       "bytes": 1020928,
-      "sha256": "1f0fc81e829853132a4416185c004466e381255383c3295978069e80932ae6f1",
+      "sha256": "dfc3f189d8fc0bf5a5bbb0167f9cc653f5a2596dd33b764862b7018b00372106",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 4238603,
-      "decodedSha256": "88fcaa0b2e272afb9a137098c929af741740b6743f02c15d18c910c06b15851d"
+      "decodedSha256": "713f5280f9ee0b55759e6c6890eac3a3692993f05cded5ae0f5162698aa1f8ed"
     },
     {
-      "path": "terrain-preload-chunks/f-9-34-03e6ee754aff20f5.json.gz",
+      "path": "terrain-preload-chunks/f-9-34-bdb2dd36eccf2f3b.json.gz",
       "bytes": 45057,
-      "sha256": "03e6ee754aff20f521b7f692ede3e75ef57604a177047a5cb58523e5712535b1",
+      "sha256": "bdb2dd36eccf2f3b3640a341d4885c60600a0e12267e66fd7cd020cebd92b941",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 134562,
-      "decodedSha256": "1e9e68ad256ab765bcde139122f8f887f7bdec3b2606d8542491c553aaf484fd"
+      "decodedSha256": "493d9626451fb7181b16845b3fd2e1daf76909cde40dee46425986661a880597"
     },
     {
-      "path": "terrain-preload-chunks/f-9-35-74c3597bcb4407da.json.gz",
+      "path": "terrain-preload-chunks/f-9-35-091f595cfb48aaf3.json.gz",
       "bytes": 69382,
-      "sha256": "74c3597bcb4407da914704af8888d58bddb858f0e6b710c40d19faebf84fef0d",
+      "sha256": "091f595cfb48aaf3e156ec1741d564f269d5b6515f9b7f9e9bafa40dd9f03a98",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 229631,
-      "decodedSha256": "0029ae8cb551c6b426af34001f4ea6b9ccfa0d1c213e4fdfc0ed7016fa1712eb"
+      "decodedSha256": "dbc3053f69c7a151c46a70b93bf0d70a2ff0a3a59f05524a3aa5f1be7a3b9f65"
     },
     {
-      "path": "terrain-preload-chunks/f-9-36-d0d85136be34de40.json.gz",
+      "path": "terrain-preload-chunks/f-9-36-ac81814e79efdd86.json.gz",
       "bytes": 99363,
-      "sha256": "d0d85136be34de403693702d321764fd61189124f2c66364ce07bbc43b723221",
+      "sha256": "ac81814e79efdd86a0e798ebd983162662a4d41e5659eca86b6ebf2c1e2b8849",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 414086,
-      "decodedSha256": "251ade7dc8e23309e665087aecb7811ac2929e243eb9981356e380bedd737c1b"
+      "decodedSha256": "9f9e834ba98da50354ce89049b5ffb27ec17ed0a284fd112e4d952f6d62d71d2"
     },
     {
-      "path": "terrain-preload-chunks/f-9-41-fa8f816aae31d886.json.gz",
+      "path": "terrain-preload-chunks/f-9-41-565961a3ab0ed55e.json.gz",
       "bytes": 212084,
-      "sha256": "fa8f816aae31d8862454a7a04a93d2303fce0310235edd6059d2487c0052a8a2",
+      "sha256": "565961a3ab0ed55e7accc2e33c1ec129f5930fac30ad79e8ab3ba6c9c87af588",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 924175,
-      "decodedSha256": "d6b45afd266bc63f612fbb1585751e72f6a37839dfebe9c04779e2a51ed08b4f"
+      "decodedSha256": "86fea6dc888bc1c89e4a87cb03f0c2d394967592293d4190fd6e4165a7beb3d5"
     },
     {
       "path": "terrain-preload-manifest.json",
       "bytes": 13092,
-      "sha256": "7e97c33a5dc730d81fdd4f3eaa8c7cf78b60e98c068a05823e98c9a27c71203b",
+      "sha256": "8bb2c540133ac1e34aea8ee806f6483ac15e05e5be31199fb95ddf925d541944",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 13092,
-      "decodedSha256": "7e97c33a5dc730d81fdd4f3eaa8c7cf78b60e98c068a05823e98c9a27c71203b"
+      "decodedSha256": "8bb2c540133ac1e34aea8ee806f6483ac15e05e5be31199fb95ddf925d541944"
     },
     {
       "path": "terrain-preload.json.gz",
-      "bytes": 18099377,
-      "sha256": "02ee61e025492ec21027a159d40b1fc7ec5a3efe4e5cb07afb399a7376fbbfab",
+      "bytes": 18099378,
+      "sha256": "59c7c9238a2e9606369575ad605250e953037e67145846174a0bbbcc01e1e52d",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:52:38.137Z",
+      "sourceTime": "2026-12-29T12:45:10.426Z",
       "decodedBytes": 73634333,
-      "decodedSha256": "c838199c978e48cb1ec3706570e689edef72839579b9a228ed996476f21a8966"
+      "decodedSha256": "e4d95a50080b33d8e5a00500da3dd2cb6db7930eff3fb6e2d95dcbf8402a9a87"
     },
     {
       "path": "terrain-render-cache/-1-17-7299db9253f8cf63.json.gz",
@@ -1585,20 +1585,20 @@
     {
       "path": "transit-preload.json",
       "bytes": 3516263,
-      "sha256": "e16237ade087f3eecfeaa679b5905e9c11e05ab877e19c03ad5ceb004433edff",
+      "sha256": "92dc5ce2e59395990721f7831786e1cab1a11f19b3370b5eb5927d6ad217c8e5",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:08:11.155Z",
+      "sourceTime": "2026-12-29T12:02:31.401Z",
       "decodedBytes": 3516263,
-      "decodedSha256": "e16237ade087f3eecfeaa679b5905e9c11e05ab877e19c03ad5ceb004433edff"
+      "decodedSha256": "92dc5ce2e59395990721f7831786e1cab1a11f19b3370b5eb5927d6ad217c8e5"
     },
     {
       "path": "transit-relations.json",
       "bytes": 7936078,
-      "sha256": "626675dbc4a9173c38c3a4f52e9d078241c93b5fdf3a40debc1b68a0fd6eb83f",
+      "sha256": "c3b7ea842b95d9bbf02db50a86a303e588338521bee427b7a07301e5821421df",
       "kind": "data",
-      "sourceTime": "2026-12-29T07:07:49.859Z",
+      "sourceTime": "2026-12-29T12:02:12.078Z",
       "decodedBytes": 7936078,
-      "decodedSha256": "626675dbc4a9173c38c3a4f52e9d078241c93b5fdf3a40debc1b68a0fd6eb83f"
+      "decodedSha256": "c3b7ea842b95d9bbf02db50a86a303e588338521bee427b7a07301e5821421df"
     },
     {
       "path": "transit-services.json",
