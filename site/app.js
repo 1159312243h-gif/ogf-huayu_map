@@ -1344,6 +1344,8 @@
         style: id === "huayu-satellite" ? JSON.parse(JSON.stringify(huayuSatelliteStyle)) : style.url,
         interactive: false,
         maxPitch: VECTOR_MAX_PITCH,
+        // Three.js shares this context. Multisampling must be requested at creation.
+        canvasContextAttributes: {antialias: isHuayuBasemapId(id) && id !== "huayu-satellite"},
         transformCameraUpdate: keepVectorCameraAboveGround,
         transformRequest: isHuayuBasemapId(id) ? window.HuayuBuildingTiles?.request : undefined,
         pane: "tilePane",
@@ -21408,7 +21410,7 @@
               batch.forEach(entry=>entry.data.features.forEach(feature=>merged.set(String(feature.id),feature)));
             }
             ensureHuayuLiveBuildingLayer(glMap);
-            glMap.getSource(HUAYU_LIVE_BUILDING_SOURCE).setData({type:"FeatureCollection",features:[...merged.values()]});
+            glMap.getSource(HUAYU_LIVE_BUILDING_SOURCE).setData({type:"FeatureCollection",features:huayuVisibleBuildingParts([...merged.values()])});
             for(const layer of [HUAYU_LIVE_BUILDING_LAYER,...Object.values(HUAYU_ANCIENT_BUILDING_LAYERS)]) {
               if(glMap.getLayer(layer))glMap.setLayoutProperty(layer,"visibility","visible");
             }
@@ -31701,6 +31703,20 @@
       : huayuLiveBuildingTags(tags) && !huayuPavilionKind(tags);
     const waysById = new Map(sourceElements.filter((element) => element.type === "way")
       .map((element) => [String(element.id), element]));
+    // Keep membership on the outline across worker / IndexedDB round trips.
+    // Parts can arrive in other tiles. Decide ownership only after the complete
+    // render window has been assembled, never during an individual tile decode.
+    const outlineParts = new Map();
+    if (!pavilionOnly) for (const group of sourceElements) {
+      if (group.type !== "relation" || group.tags?.type !== "building" || !Array.isArray(group.members)) continue;
+      const outlines = group.members.filter(member => member.role === "outline");
+      const parts = group.members.filter(member => member.role === "part");
+      if (outlines.length !== 1 || !parts.length) continue;
+      const key = `${outlines[0].type}:${outlines[0].ref}`;
+      const ids = outlineParts.get(key) || new Set();
+      for (const member of parts) ids.add(`live-building:${member.type}:${member.ref}`);
+      outlineParts.set(key, ids);
+    }
     const buildingRelations = sourceElements.filter((element) => element.type === "relation"
       && matchesRequestedStructure(element.tags));
     const isClosedTaggedBuildingWay = (way) => {
@@ -31784,6 +31800,7 @@
       features.push({
         type: "Feature",
         id: `${pavilionOnly ? "live-pavilion-roof" : "live-building"}:${key}`,
+        ...(outlineParts.has(key) ? {outlinePartIds: [...outlineParts.get(key)]} : {}),
         properties: structureKind === "pavilion"
           ? { ...baseProperties, pavilionPart: "roof" } : baseProperties,
         geometry,
@@ -32060,6 +32077,8 @@
     if (!glMap.getSource(HUAYU_LIVE_BUILDING_SOURCE)) {
       glMap.addSource(HUAYU_LIVE_BUILDING_SOURCE, {
         type: "geojson",
+        // Preserve thin glass, mullions and roof corners when tiling detailed parts.
+        tolerance: 0,
         data: { type: "FeatureCollection", features: [] },
       });
     }
@@ -32309,7 +32328,7 @@
       + `way["barrier"~"^(wall|fence)$"](${bbox})->.barrierWays;`
       + `(.buildingWays;.buildingRelations;.buildingPartWays;.buildingPartRelations;.ancientWays;.ancientRelations;`
       + `.ancientArchitectureWays;.ancientArchitectureRelations;.barrierWays;way(r.buildingRelations);way(r.buildingPartRelations);`
-      + `way(r.ancientRelations);way(r.ancientArchitectureRelations););out body geom;`;
+      + `way(r.ancientRelations);way(r.ancientArchitectureRelations););out body geom;rel["type"="building"](${bbox});out body;`;
   }
 
   function huayuModelTileWorkerSource() {
@@ -32835,7 +32854,7 @@
       externalSignal?.addEventListener("abort", abortFromCaller, { once: true });
       const timer = window.setTimeout(() => controller.abort(), 35000);
       try {
-        const response = await fetch(`/api/buildings/${tile.z}/${tile.x}/${tile.y}.json?refresh=live-2m`, {
+        const response = await fetch(`/api/buildings/${tile.z}/${tile.x}/${tile.y}.json?refresh=live-2m&schema=parts-v1`, {
           headers: { Accept: "application/json" },
           cache: "no-cache",
           signal: controller.signal,
@@ -32872,6 +32891,29 @@
 
   function huayuLiveBuildingEntryFresh(entry) {
     return entry && Date.now() < (entry.refreshAt ?? (entry.cachedAt || entry.loadedAt) + HUAYU_LIVE_BUILDING_CACHE_MS);
+  }
+
+  function huayuVisibleBuildingParts(features) {
+    if (!features.some(feature => feature.outlinePartIds?.length)) return features;
+    const parts = new Map();
+    for (const feature of features) {
+      const kind = feature.properties?.buildingPart;
+      if (kind && kind !== "no" && !feature.outlinePartIds) parts.set(feature.id, feature.properties);
+    }
+    return features.filter(feature => {
+      const ids = feature.outlinePartIds;
+      if (!ids?.length) return true;
+      // Only complete, explicitly linked models can replace the shell.
+      // Windows or an elevated canopy alone cannot stand in for a building.
+      let hasBase = false;
+      for (const id of ids) {
+        const part = parts.get(id);
+        if (!part) return true;
+        if (part.renderMinHeight <= feature.properties.renderMinHeight && !part.roofOnly
+          && part.buildingPart !== "roof") hasBase = true;
+      }
+      return !hasBase;
+    });
   }
 
   function mergeHuayuLiveBuildingTiles(state) {
@@ -32950,7 +32992,8 @@
     });
     state.loadedAt = loadedAt;
     state.contextData = {type:"FeatureCollection",features};
-    state.data = { type: "FeatureCollection", features:features.filter(feature=>huayuModelFeatureInside(feature,renderCoverage)) };
+    state.data = { type: "FeatureCollection", features:huayuVisibleBuildingParts(
+      features.filter(feature=>huayuModelFeatureInside(feature,renderCoverage))) };
     state.renderCoverage = renderCoverage;
     state.dataReady = true;
     state.coverageReady = complete;

@@ -2,7 +2,7 @@
   "schema": "huayu-desktop-assets-v1",
   "runtime": 1,
   "version": "9.0.7",
-  "revision": "7437677df700e56b07797c041efedffd6ab5c171813629fdff7161542a55fc7a",
+  "revision": "8f9f6a59b2eb2a42dcc3cf56417162863412c7b59ba34c55289736ac9344c77b",
   "files": [
     {
       "path": "BUILDING_MODEL_VERSION.md",
@@ -58,7 +58,7 @@
     {
       "path": "app-cache-version.js",
       "bytes": 93,
-      "sha256": "7832e7eefcb30c31c532426a3064baf2961d54fd62f10f82b4285db6b8f9aea0",
+      "sha256": "b93aebd3b5fe9c88364f17e31a5408fcb78e8d342e2a5d4ccfd94633a0a59288",
       "kind": "code"
     },
     {
@@ -114,8 +114,8 @@
     },
     {
       "path": "app.js",
-      "bytes": 2019615,
-      "sha256": "e12e8096b16910a7a718e8a69316710252870e50ca77b3b3a381d562c355e81f",
+      "bytes": 2021970,
+      "sha256": "2526321bdb39189a2667c5e5c314b209ac7da1d141f75f95175ef0db7e1621ef",
       "kind": "code"
     },
     {
@@ -237,8 +237,8 @@
     },
     {
       "path": "building-roofs.js",
-      "bytes": 32146,
-      "sha256": "225f5aaf563d39a6ce00bc4fb06f837fade252a80e1689500d15b095bda40bfa",
+      "bytes": 32152,
+      "sha256": "c71759770e717e8c202acafb46f23a42dab1b6fa9e72155fb627c7320cb0698c",
       "kind": "code"
     },
     {
@@ -330,8 +330,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 237622,
-      "sha256": "cafa8819e55e0bd984ed83d6b136790fbd5b53db14ed253cccb79d3838d85da3",
+      "bytes": 237643,
+      "sha256": "d46ed38e3cca626357db5ba86770279495faeb2e7bae13322682bd0b94ede24c",
       "kind": "code"
     },
     {

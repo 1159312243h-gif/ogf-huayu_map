@@ -172,7 +172,7 @@ const factory=vm.createContext({});
 const names=declaration("huayuModelTileWorkerSource").match(/const functions = \[([^]*?)\];/u)[1].split(",").map(s => s.trim());
 for(const name of [...names,"createHuayuGardenModels","huayuTrafficBuildingTags","huayuModelEntryBytes","huayuModelTileWorkerMain","huayuModelTileWorkerSource"])
   vm.runInContext(declaration(name),factory);
-// Reviewed roof-only height parsing invalidates shared building/structure
+// Reviewed building membership parsing invalidates shared building/structure
 // geometry as intended. Freeze the unchanged garden factory independently,
 // including its cache version, as well as testing actual geometry below.
 assert.equal(createHash("sha256").update(declaration("createHuayuGardenModels")).digest("hex"),
@@ -185,8 +185,8 @@ const reviewedGeometry=JSON.parse(await readFile(new URL('./fixtures/geometry-pa
 assert.equal(models.version,'gardens-v2-3753287207');
 assert.equal(createHash("sha256").update(names.map(name=>['huayuWallJoinRings','huayuCityWallRelationGeometry'].includes(name)
   ? reviewedGeometry[name].trimStart() : factory[name].toString()).join("\n")).digest("hex"),
-  "b6ce9c6a815b46af726311a7112ba443726b82396e5926fb31353e628d8a9f0b",
-  "the reviewed roof-only height fix invalidates building/structure geometry without changing garden caches");
+  "c5142e3160236c88e5f202db58917bd0875b4e1e3b07bc2cd8ebee5d092cdbae",
+  "outline/part membership invalidates shared building geometry without changing garden caches");
 const worker=new Worker(`const {parentPort}=require("node:worker_threads");
 global.self={postMessage:value=>parentPort.postMessage(value)};
 parentPort.on("message",data=>self.onmessage({data}));

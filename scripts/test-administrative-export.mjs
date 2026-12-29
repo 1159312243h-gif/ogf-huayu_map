@@ -427,6 +427,7 @@ const retryContext=vm.createContext({AbortController,DOMException,Date,Map,
 });
 retryContext.window={setTimeout:(callback,delay)=>{retryDelays.push(delay);return setTimeout(callback,0);},clearTimeout,
   HuayuMapExport:{vectorCanvas:async({prepare})=>{let cleanup;try{cleanup=await prepare(exportMap,12);}finally{cleanup?.();}}}};
+vm.runInContext(app.match(/  function huayuVisibleBuildingParts\([^]*?\n  \}/u)[0],retryContext);
 for(const name of ["loadAdministrativeBuildingTile","renderAdministrativeHuayuBasemap"])
   vm.runInContext(app.match(new RegExp(`  async function ${name}\\([^]*?\\n  \\}`,"u"))[0],retryContext);
 const retryOptions={basemapStyle:"huayu",includeBuildings:true,onProgress:message=>retryProgress.push(message)};

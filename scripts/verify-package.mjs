@@ -600,7 +600,7 @@ const mergeBuildingTiles = Function("clearHuayuLiveBuildingPrimarySync",
   "syncHuayuLiveBuildingPrimaryLayers", "updateHuayuLiveBuildingDiagnostics",
   "applyHuayuLiveBuildings", "huayuModelResidentTiles", "pruneHuayuLiveBuildingTileCache",
   "HUAYU_BUILDING_SOURCE_BYTES","huayuModelCoverage","huayuModelFeatureInside",
-  `"use strict"; return (${mergeBuildingTilesSource});`)(
+  `"use strict"; ${modelCacheFunction("huayuVisibleBuildingParts")} return (${mergeBuildingTilesSource});`)(
   () => {},
   (_map, state, enabled) => {
     state.primaryActive = Boolean(enabled);
@@ -676,13 +676,14 @@ assert.ok(app.includes('way["barrier"~"^(wall|fence|gate|entrance)$"](${bbox})->
   && app.includes("wallData:huayuWallFeatureCollection(payload.elements)")
   && app.includes("fetch(`/api/structures/${tile.z}/${tile.x}/${tile.y}.json?schema=huayu-structures-v5-wall-gates&refresh=live-2m`")
   && worker.includes('schema", "huayu-structures-v5-wall-gates"')
-  && worker.includes('schema", "huayu-building-v8-roof-only"')
+  && worker.includes('schema", "huayu-building-v9-parts"')
   && !app.includes("function refreshHuayuWalls")
   && !app.includes("glMap.getZoom() < 14.75"),
 "墙和栅栏必须使用独立轻量分片与两分钟刷新，不得被建筑查询超时连带清空");
 const buildingWorkerQuerySource = worker.match(/function buildingOverpassQuery\(bounds\) \{[\s\S]*?\n\}/u)?.[0] || "";
 const buildingClientQuerySource = app.match(/function huayuLiveBuildingTileQuery\(tile\) \{[\s\S]*?\n  \}/u)?.[0] || "";
 assert.ok(buildingWorkerQuerySource && buildingClientQuerySource
+  && [buildingWorkerQuerySource,buildingClientQuerySource].every(query => query.includes('rel["type"="building"](${bbox});out body;'))
   && !buildingWorkerQuerySource.includes("pavilionStructures")
   && !buildingClientQuerySource.includes("pavilionStructures")
   && !buildingWorkerQuerySource.includes('nwr["amenity"="shelter"]')

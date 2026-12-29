@@ -111,6 +111,27 @@ assert.deepEqual(JSON.parse(JSON.stringify(canopyDecoded.data)),
 assert.equal(canopyDecoded.data.features[0].properties.roofOnly, 1);
 assert.equal(canopyDecoded.data.features[0].properties.renderMinHeight, 4);
 assert.equal(canopyDecoded.data.features[0].properties.renderHeight, 4.5);
+// A complex parent flat cap used to cover its own gables and glass.
+vm.runInContext(declaration("huayuVisibleBuildingParts"), factory);
+const detailed = [
+  closedWay(801,{building:"yes",height:"50"}),
+  closedWay(802,{"building:part":"yes","roof:shape":"gabled",height:"13","roof:height":"2"}),
+  closedWay(803,{"building:part":"yes","min_height":"1",height:"4","building:material":"glass"}),
+  {type:"relation",id:804,tags:{type:"building"},members:[
+    {type:"way",ref:801,role:"outline"},{type:"way",ref:802,role:"part"},{type:"way",ref:803,role:"part"}]},
+];
+const readParts = async elements => (await request({action:"decode",kind:"building",text:JSON.stringify({elements})})).data.features;
+const [parent,base,glass] = await readParts(detailed);
+const visible = list => Array.from(factory.huayuVisibleBuildingParts(list),f=>f.id);
+assert.deepEqual(visible([parent,base,glass]),[base.id,glass.id]);
+assert.equal(base.properties.roofModel,1);
+assert.deepEqual(visible([parent,base]),[parent.id,base.id],"A missing or clipped part retains the parent");
+assert.deepEqual(visible([parent,glass]),[parent.id,glass.id]);
+assert.deepEqual(visible([{...parent,outlinePartIds:[glass.id]},glass]),[parent.id,glass.id]);
+assert.deepEqual(visible([parent,base,{...glass,id:"live-building:relation:803"}]).length,3);
+assert.equal(visible(await readParts(detailed.slice(0,3))).length,3,"Unlinked geometry must not hide a building");
+const [firstTile] = await readParts([detailed[0],detailed[3]]);
+assert.deepEqual(visible([glass,firstTile,base]),[glass.id,base.id],"Resolve membership across tile boundaries");
 const residential=closedWay(90,{building:"apartments",height:"18",population:"240","building:levels":"6"});
 const residentialDecoded=await request({action:"decode",kind:"building",text:JSON.stringify({elements:[residential]})});
 assert.deepEqual(JSON.parse(JSON.stringify(residentialDecoded.trafficTags)),[["way:90",{population:"240","building:levels":"6"}]],
@@ -462,7 +483,7 @@ residency.clamp=selection.clamp;
 for(const name of ["huayuModelEntryBytes","huayuModelTileWindow","huayuModelWindowTiles","huayuModelCoverage",
   "huayuLiveBuildingTileAt","huayuLiveBuildingTileBounds","huayuModelFeatureInside","huayuModelReadyTiles","huayuModelResidentTiles","pruneHuayuModelTileCache",
   "pruneHuayuLiveBuildingTileCache","pruneHuayuStructureTileCache",
-  "mergeHuayuLiveBuildingTiles","mergeHuayuStructureTiles"]) vm.runInContext(declaration(name),residency);
+  "huayuVisibleBuildingParts","mergeHuayuLiveBuildingTiles","mergeHuayuStructureTiles"]) vm.runInContext(declaration(name),residency);
 // Count source submissions, including the production no-op on an unchanged revision.
 residency.applyHuayuLiveBuildings=residency.applyHuayuStructures=(_,state)=>{
   if(state.appliedRevision!==state.renderRevision){commits++;state.appliedRevision=state.renderRevision;}

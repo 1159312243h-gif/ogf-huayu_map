@@ -273,7 +273,7 @@ function buildingOverpassQuery(bounds) {
     + `way["barrier"~"^(wall|fence)$"](${bbox})->.barrierWays;`
     + `(.buildingWays;.buildingRelations;.buildingPartWays;.buildingPartRelations;.ancientWays;.ancientRelations;`
     + `.ancientArchitectureWays;.ancientArchitectureRelations;.barrierWays;way(r.buildingRelations);way(r.buildingPartRelations);`
-    + `way(r.ancientRelations);way(r.ancientArchitectureRelations););out body geom;`;
+    + `way(r.ancientRelations);way(r.ancientArchitectureRelations););out body geom;rel["type"="building"](${bbox});out body;`;
 }
 
 function structureOverpassQuery(bounds, zoom) {
@@ -460,7 +460,7 @@ async function fetchBuildingTile(request, context, z, x, y) {
 
   const cacheUrl = new URL(request.url);
   cacheUrl.search = "";
-  cacheUrl.searchParams.set("schema", "huayu-building-v8-roof-only");
+  cacheUrl.searchParams.set("schema", "huayu-building-v9-parts");
   cacheUrl.searchParams.set("refresh", "live-2m");
   const cacheKey = new Request(cacheUrl.toString(), { method: "GET" });
   const cached = await caches.default.match(cacheKey);
