@@ -195,6 +195,15 @@ await runWorkflow(workflowOrigin, workflowDestination, guard);
 assert.ok(displayed.some((item) => item.path.edges.every((edge) => edge.route.type === "bus")));
 assert.ok(displayed.every((item) => item.path.edges.every((edge) => edge.route.type !== "train")));
 assert.equal(busReads, 1);
+{
+  const close={id:"near",name:"near",lat:0,lon:0,routes:[bus]};
+  const last={...close,id:"line-end",name:"line-end",lon:0.06};
+  const dense=Array.from({length:48},(_,n)=>({...close,id:"dense"+n,lon:0.1+n*0.0001,routes:[buses[n%12]]}));
+  const kept=context.findRoutingStations([...dense,last],{lat:0,lng:0.1},"transit","destination",null,[{stop:close,distance:140}]);
+  assert.ok(kept.some(p=>p.stop.id===last.id));
+  assert.equal(context.estimateGroundConnector(1200,"auto").mode,"cycling");
+  assert.equal(context.estimateGroundConnector(1200,"walking").mode,"walking");
+}
 assert.equal(supplementalRailReads, 0);
 context.includeUrbanRail = true;
 await runWorkflow(workflowOrigin, workflowDestination, guard);

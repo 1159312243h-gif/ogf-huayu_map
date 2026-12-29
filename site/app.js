@@ -5070,7 +5070,7 @@
     const network = transitNetworkData || { stops: [], lines: [], displayStops: [] };
     const combined = service === "mixed" || service === "default";
     const urbanRail = combined && includeUrbanRail;
-    const connectorMode = combined ? routeConnectorMode : "walking";
+    const connectorMode = routeConnectorMode;
     const pilot = await loadNavigationPilot([origin,destination],service !== "metro");
     check();
     const corridor = service === "metro" ? [] : transitBusCorridorPoints(origin, destination);
@@ -5110,7 +5110,7 @@
     const findPlans = (routingGraph, busOnly) => {
       routingGraph.departureTime = departureTime;
       const candidates = findRoutingStations(network.stops, origin, "transit", "origin", routingGraph);
-      const targets = findRoutingStations(network.stops, destination, "transit", "destination", routingGraph);
+      const targets = findRoutingStations(network.stops, destination, "transit", "destination", routingGraph,candidates);
       const starts = pilot && ["walking","auto"].includes(connectorMode) ? measurePilotStations(pilot,origin,candidates) : candidates;
       const ends = pilot && ["walking","auto"].includes(connectorMode) ? measurePilotStations(pilot,destination,targets,true) : targets;
       routingGraph.startAccessSeconds = new Map(starts.map(({stop,distance,walkDuration}) =>
@@ -5576,7 +5576,7 @@
     return [...new Map(chosen.map(item=>[String(item.stop.id),item])).values()];
   }
 
-  function findRoutingStations(stops, point, mode, endpoint, graph = null) {
+  function findRoutingStations(stops, point, mode, endpoint, graph = null, boarding = []) {
     if (mode === "rail") return passengerRailStations(stops,point);
     const airportMode = mode === "airport";
     const eligible = graph && (endpoint === "origin" ? graph.departureStops : graph.arrivalStops);
@@ -5614,6 +5614,19 @@
       const ordered = new Map();
       const append = (items) => items.forEach(item=>ordered.set(String(item.stop.id),item));
       append(localCandidates.slice(0, 8));
+      // A dense destination district can crowd out the terminus of the line
+      // outside the origin. Keep its closest useful alighting stop as well.
+      if (endpoint === "destination" && boarding.length) {
+        for (const item of boarding.slice(0,8)) {
+          if (item.distance > 1200 || ordered.size >= 14) break;
+          const before = distanceMeters({lat:item.stop.sourceLat??item.stop.lat,lon:item.stop.sourceLon??item.stop.lon},{lat:point.lat,lon:point.lng??point.lon});
+          for (const route of item.stop.routes || []) {
+            if (ordered.size >= 14) break;
+            const last = nearestByRoute.get(transitRoutingRouteIdentity(route))?.[0];
+            if (last && last.distance <= Math.min(8000,before*0.8)) append([last]);
+          }
+        }
+      }
       // Reserve one station per line first. A busy hub should not crowd
       // every direct service out of the search before it is evaluated.
       append([...nearestByRoute.values()].map(list=>list[0]).filter(item=>item.distance<=3000));
@@ -9455,7 +9468,7 @@
 
   function estimateGroundConnector(distance, preference = "auto", roadDuration = null) {
     const mode = preference === "auto"
-      ? distance <= 2000 ? "walking" : distance <= 4000 ? "cycling" : "taxi"
+      ? distance <= 900 ? "walking" : distance <= 10000 ? "cycling" : "taxi"
       : preference;
     const speed = mode === "walking" ? WALKING_SPEED_KMH : mode === "cycling" ? CYCLING_SPEED_KMH : mode === "ebike" ? 22 : 28;
     const travelDuration = ["taxi", "driving"].includes(mode) && Number.isFinite(roadDuration)
@@ -9612,8 +9625,8 @@
 
   function automaticGroundConnectorPriority(connector) {
     if (!connector || connector.excessiveDetour || connector.roadGeometryUnavailable) return 3;
-    if (connector.mode === "walking") return connector.distance <= 2000 ? 0 : connector.distance <= 4000 ? 1 : 2;
-    return connector.mode === "cycling" && connector.distance <= 4000 ? 1 : 2;
+    if (connector.mode === "walking") return connector.distance <= 900 ? 0 : connector.distance <= 2000 ? 1 : 2;
+    return connector.mode === "cycling" && connector.distance <= 10000 ? 1 : 2;
   }
 
   function compareAutomaticGroundConnectors(a, b) {
@@ -10993,7 +11006,7 @@
       const feeders = [plan.accessConnector,plan.egressConnector];
       const gap = feeders.reduce((sum,c,i)=>sum+(c?.endpointOffsets?.[i===0?1:0]||0),0);
       const accessBurden = feeders.reduce((sum,c)=>sum+Math.max(0,(c?.distance||0)-500)
-        * (c?.mode==="walking" ? 0.85 : 0.35),0);
+        * (c?.mode==="walking" ? 0.85 : 0.45),0);
       const recommended = plan.duration + transitRecommendationBurden(transfers, walking)
         + accessBurden + gap*2 + (fare ?? 0) * 10 + (plan.fallbackRoutes || 0) * 1800;
       const primary = preference === "fastest" ? plan.duration
@@ -11053,6 +11066,8 @@
     // if a farther express initially wins every time-based ranking.
     const nearest = [...pool].sort((a,b)=>a.access+a.egress-b.access-b.egress || a.duration-b.duration);
     const closeLines = new Set();
+    add(nearest.find(plan=>plan.access<=900));
+    add(nearest.find(plan=>plan.egress<=900));
     for (const plan of nearest) {
       const line = publicTransitRouteSequence(plan);
       if (closeLines.has(line)) continue;
@@ -11458,7 +11473,7 @@
         ? "公交地铁 + 铁路组合导航"
         : routeMode === "transit" && plan.publicTransitRail
           ? "公交地铁 + 城铁组合导航"
-          : plan.physicalRail ? "铁路路网导航" : "公交地铁组合导航";
+          : plan.physicalRail ? "铁路路网导航" : publicTransitMode === "bus" ? "只坐公交" : publicTransitMode === "metro" ? "只坐地铁" : "公交地铁组合导航";
     const connectorNote = [plan.accessConnector, plan.egressConnector].some((connector) => connector?.endpointOffsets?.some((offset) => offset > 3))
       ? "；选点已就近吸附到可通行道路" : "";
     const sourceNote = plan.sharedTimetables?.length ? "用户共享班次时刻与实际路径；未匹配段按默认估算（非实时运营）" : plan.airport
@@ -11481,7 +11496,9 @@
     const groundNote = plan.groundAccessDataIncomplete ? "；部分接驳未能在本次查询中核验" : "";
     const railStationNote = intermediateRailStops.length ? `；沿线标出 ${intermediateRailStops.length} 个中途铁路站` : "";
     const optionNote = routeMode === "transit" ? `${elements.routeOptions.childElementCount} 个方案 · ` : "";
-    setStatus(elements.routeStatus, `${optionNote}${modeLabel} · ${routeNames} · ${sourceNote}${stationNote}${geometryNote}${serviceNote}${busNote}${groundNote}${railStationNote}`);
+    const longAccessNote = routeMode === "transit" && Math.max(plan.access,plan.egress)>4000
+      ? "接驳较远" + (["bus","metro"].includes(publicTransitMode) ? "，可用公交＋地铁比较更近的站点" : "") + " · " : "";
+    setStatus(elements.routeStatus, `${optionNote}${longAccessNote}${modeLabel} · ${routeNames} · ${sourceNote}${stationNote}${geometryNote}${serviceNote}${busNote}${groundNote}${railStationNote}`);
     elements.routeSummary.replaceChildren(
       createRouteStat(formatDuration(plan.duration), "预计用时"),
       createRouteStat(formatDistance(plan.access + plan.ride + plan.egress + (plan.transferDistance || 0)), "总距离"),
@@ -18582,7 +18599,7 @@
     elements.urbanRailOption.hidden = !combined;
     elements.urbanRailToggle.checked = includeUrbanRail;
     elements.connectorOptions.hidden = elements.multimodalOptions.hidden
-      || routeMode === "airport" || (routeMode === "transit" && !combined);
+      || routeMode === "airport";
     elements.publicTransitModeButtons.forEach((button) => {
       const active = button.dataset.publicTransitMode === publicTransitMode;
       button.classList.toggle("is-active", active);
@@ -38742,10 +38759,12 @@
       showView("directions");setRouteMode(mode);setRoutePoint("origin",point(origin));setRoutePoint("destination",point(destination));
       if (mode === "transit") {
         setPublicTransitOptions(options);
+        if (options.connectorMode) elements.connectorModeButtons.find(button =>
+          button.dataset.connectorMode === options.connectorMode && !button.hidden)?.click();
       }
       if (options.sort && ["transit","rail","airport"].includes(mode)) setRoutePreference(options.sort);
       if(options.departureAt){const date=new Date(options.departureAt);if(!Number.isFinite(date.getTime()))throw Error("出发时间无效");document.getElementById("timetable-departure").value=new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);}
-      if (mode === "transit") return { transitMode: publicTransitMode, includeUrbanRail: ["default","mixed"].includes(publicTransitMode) && includeUrbanRail, sort: routePreference };
+      if (mode === "transit") return { transitMode: publicTransitMode, connectorMode: routeConnectorMode, includeUrbanRail: ["default","mixed"].includes(publicTransitMode) && includeUrbanRail, sort: routePreference };
     },
     openAgentPanel: panel => {
       if(!window.HuayuAgentContract.panels.some(p=>p.id===panel))throw Error("未知地图功能");

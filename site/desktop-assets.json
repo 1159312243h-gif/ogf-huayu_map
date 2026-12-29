@@ -2,7 +2,7 @@
   "schema": "huayu-desktop-assets-v1",
   "runtime": 1,
   "version": "9.0.7",
-  "revision": "09590a095902ee7279d994b96325e44b6096208d33f10ca640fd35734324e453",
+  "revision": "0ee4580e0f5c90eb3c5ac368e43c3576b24ad2fa1de20181f7dc9744265eadfa",
   "files": [
     {
       "path": "BUILDING_MODEL_VERSION.md",
@@ -58,7 +58,7 @@
     {
       "path": "app-cache-version.js",
       "bytes": 93,
-      "sha256": "36f831d49f98fa64566fe697f65733a95b6c1ff08a26b5e795fab07cc2b44b30",
+      "sha256": "f246c21d29c97c9b6dff295b7d44eb3ccc6fc7739e7dcd88d4a9bb91da59225d",
       "kind": "code"
     },
     {
@@ -99,12 +99,12 @@
     },
     {
       "path": "app-releases.json",
-      "bytes": 3287,
-      "sha256": "2f78edad0e28823447f06b5272b34c7ffadc8beb1aefe90b90eaeccab51c706a",
+      "bytes": 3304,
+      "sha256": "2e6d2a77b1066088cf8591ed7fb341ad8eaa4d879b091babb8400df7d9a00654",
       "kind": "data",
-      "sourceTime": "2026-12-28T12:30:17.373Z",
-      "decodedBytes": 3287,
-      "decodedSha256": "2f78edad0e28823447f06b5272b34c7ffadc8beb1aefe90b90eaeccab51c706a"
+      "sourceTime": "2026-12-29T05:28:42.784Z",
+      "decodedBytes": 3304,
+      "decodedSha256": "2e6d2a77b1066088cf8591ed7fb341ad8eaa4d879b091babb8400df7d9a00654"
     },
     {
       "path": "app-sw.js",
@@ -114,8 +114,8 @@
     },
     {
       "path": "app.js",
-      "bytes": 2015203,
-      "sha256": "0ab1f1b880c8c575472205aaf6edb490e8f964e832390ef68ae8e15df3e63998",
+      "bytes": 2016604,
+      "sha256": "369b79aff13352d8a9a02b980659f9833b0cc3a96772f5bb26a6ebe4de6bdeb1",
       "kind": "code"
     },
     {
@@ -330,8 +330,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 237332,
-      "sha256": "36dd25dd20bec26953e83d3a02237a8dfd6c057ae49e0fd2145ad84b165ec208",
+      "bytes": 237460,
+      "sha256": "02a2e64ee9cbf0c89a04cea291b000bf18998ffc6650de299ed62336778f0e47",
       "kind": "code"
     },
     {
@@ -366,8 +366,8 @@
     },
     {
       "path": "map-agent-contract.js",
-      "bytes": 16378,
-      "sha256": "440cbf241c0372838351aed4c75631339981e880fa747aa4aa79612bbea9565b",
+      "bytes": 16551,
+      "sha256": "9ec9729162da53ce69474c7195eac4008e0c2ff5e6c6d77b23bb5fb28fc0a1f8",
       "kind": "code"
     },
     {
@@ -378,8 +378,8 @@
     },
     {
       "path": "map-agent-tools.js",
-      "bytes": 14247,
-      "sha256": "c10780bbb56826159c4ea61d26020ff2a96f7615f7f364a6ba4b5b451ef91641",
+      "bytes": 14299,
+      "sha256": "5f2fc7ecc21c539fd4ecd65c1212c2521a11f1b2af0e4e7be3db2e80aca02f6d",
       "kind": "code"
     },
     {
