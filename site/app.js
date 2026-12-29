@@ -10997,6 +10997,11 @@
   }
 
   function rankPublicTransitPlans(plans, preference) {
+    // Compare both ends against the shortest feasible feeder in this pool.
+    // A long bike ride should not win just because it contributes no walking.
+    const feederLength = p => (p.accessConnector?.distance || 0) + (p.egressConnector?.distance || 0);
+    const shortest = preference === "recommended"
+      ? plans.reduce((best,p)=>Math.min(best,feederLength(p)),Infinity) : Infinity;
     return plans.map((plan) => {
       const walking = multimodalWalkingDistance(plan);
       const fare = multimodalEstimatedFare(plan);
@@ -11014,7 +11019,13 @@
           : preference === "few-transfers" ? transfers
             : preference === "less-walking" ? walking : recommended;
       const taxiTier = preference === "recommended" ? transitAutoTaxiFallbackTier(plan) : 0;
-      return { plan, metrics: [taxiTier, primary, plan.duration, transfers, walking] };
+      const length = feederLength(plan);
+      const access = plan.accessConnector?.distance || 0;
+      const auto = plan.connectorPreference==="auto" || Boolean(plan.autoConnectorAlternative);
+      const long = preference==="recommended" && auto && length>Math.max(4000,shortest+2500);
+      const boardingBurden = preference==="recommended" && auto
+        ? Math.min(1800,Math.max(0,access-500)*0.65) : 0;
+      return { plan, metrics: [taxiTier, Number(long), primary+boardingBurden, plan.duration, transfers, walking] };
     }).sort((a, b) => compareTransitMetrics(a.metrics, b.metrics)).map(({ plan }) => plan);
   }
 
@@ -11066,7 +11077,16 @@
     // if a farther express initially wins every time-based ranking.
     const nearest = [...pool].sort((a,b)=>a.access+a.egress-b.access-b.egress || a.duration-b.duration);
     const closeLines = new Set();
-    add(nearest.find(plan=>plan.access<=900));
+    // Verify the closest useful boarding stop on several distinct lines.
+    const nearbyLines = new Set();
+    for (const plan of nearest) {
+      if (!(plan.access<=900)) continue;
+      const line=publicTransitRouteSequence(plan);
+      if (nearbyLines.has(line)) continue;
+      nearbyLines.add(line);
+      add(plan);
+      if (nearbyLines.size>=3) break;
+    }
     add(nearest.find(plan=>plan.egress<=900));
     for (const plan of nearest) {
       const line = publicTransitRouteSequence(plan);

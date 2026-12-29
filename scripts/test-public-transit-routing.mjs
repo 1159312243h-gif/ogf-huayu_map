@@ -239,6 +239,13 @@ assert.equal(done,true);
   const far=plan(route("bus:distant","bus"),750,0,1150,2);
   assert.equal(context.rankPublicTransitPlans([far,near],"recommended")[0].id,near.id);
   assert.equal(context.rankPublicTransitPlans([far,near],"fastest")[0].id,far.id);
+  const trip=(access,egress,duration)=>({...near,duration,connectorPreference:"auto",
+    accessConnector:{mode:access>900?"cycling":"walking",distance:access},
+    egressConnector:{mode:"cycling",distance:egress}});
+  const longBike=trip(7000,4000,2600),nearby=trip(280,1100,3200),distant=trip(2200,500,2800);
+  assert.equal(context.rankPublicTransitPlans([longBike,distant,nearby],"recommended")[0],nearby);
+  assert.equal(context.rankPublicTransitPlans([longBike,distant,nearby],"fastest")[0],longBike);
+  assert.equal(context.rankPublicTransitPlans([longBike,nearby],"less-walking")[0],longBike);
   const before=context.filterReasonableTransitAccessPlans;
   const oldEnrich=context.enrichPlanGroundConnectors;
   const tested=new Set();
