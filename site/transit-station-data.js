@@ -109,18 +109,61 @@
   const exactName=v=>String(v||'').normalize('NFKC').trim().toLocaleLowerCase('zh-CN');
   const metres=(a,b)=>Math.hypot((a.lat-b.lat)*111320,(a.lon-b.lon)*111320*Math.cos((a.lat+b.lat)*Math.PI/360));
   function orderRailStops(stops,relation,items){
-    const memberIds=(relation.members||[]).filter(m=>m.type==='way'&&!/stop|platform/u.test(m.role||'')).map(m=>m.ref);
-    const ways=memberIds.map(id=>items.find(e=>e.type==='way'&&e.id===id)).filter(Boolean);
     const fallback=reason=>({stops,orderBasis:'members',orderWarning:reason});
+    const master=relation.tags?.type==='route_master';
+    let family=[relation];
+    if(master){
+      // A line overview can contain both directions and several construction
+      // phases. Use only tracks belonging to this family, never nearby lines.
+      try {family=checkedRailFamily([relation],items);}
+      catch {return fallback('全线分段不完整，保留关系站序');}
+    }
+    const memberIds=new Set();
+    for(const route of family)for(const m of route.members||[]){
+      if(m.type==='way'&&!/stop|platform|station/iu.test(m.role||''))memberIds.add(m.ref);
+    }
+    const ways=items.filter(e=>e.type==='way'&&memberIds.has(e.id));
+    // Keep the declared order available for loop direction and tied projections.
+    const byId=new Map(ways.map(w=>[w.id,w]));
+    const trackWays=Array.from(memberIds,id=>byId.get(id)).filter(Boolean);
     if(!ways.length)return fallback('未取得完整轨道几何，暂保留关系站序');
-    if(ways.length!==memberIds.length||ways.some(w=>!Array.isArray(w.geometry)||w.geometry.length<2||w.geometry.some(p=>!Number.isFinite(p?.lat)||!Number.isFinite(p?.lon))))return fallback('轨道几何不完整，暂保留关系站序');
-    const nodes=new Map(),edges=new Map(),key=(w,i)=>w.nodes?.length===w.geometry.length?'n/'+w.nodes[i]:'p/'+w.geometry[i].lat.toFixed(7)+'/'+w.geometry[i].lon.toFixed(7);
-    for(const w of ways)for(let i=0;i<w.geometry.length-1;i++){
+    if(trackWays.length!==memberIds.size||trackWays.some(w=>!Array.isArray(w.geometry)||w.geometry.length<2||w.geometry.some(p=>!Number.isFinite(p?.lat)||!Number.isFinite(p?.lon))))return fallback('轨道几何不完整，暂保留关系站序');
+    const nodes=new Map(),key=(w,i)=>w.nodes?.length===w.geometry.length?'n/'+w.nodes[i]:'p/'+w.geometry[i].lat.toFixed(7)+'/'+w.geometry[i].lon.toFixed(7);
+    for(const w of trackWays)for(let i=0;i<w.geometry.length-1;i++){
       const a=key(w,i),b=key(w,i+1);if(a===b)continue;
       if(!nodes.has(a))nodes.set(a,{...w.geometry[i],links:new Set()});if(!nodes.has(b))nodes.set(b,{...w.geometry[i+1],links:new Set()});
-      nodes.get(a).links.add(b);nodes.get(b).links.add(a);edges.set([a,b].sort().join('|'),[a,b]);
+      nodes.get(a).links.add(b);nodes.get(b).links.add(a);
     }
     if(!nodes.size||[...nodes.values()].some(n=>n.links.size>2))return fallback('轨道包含分支，需选择明确运行方向；保留关系站序');
+    if(!master)return orderRailPath(stops,relation,nodes,fallback);
+
+    // Shared segments have already been deduplicated. Opposite tracks may
+    // legitimately be disjoint. Each must independently cover the whole line
+    // in the same order (up to reversal); never join endpoints by proximity.
+    const visited=new Set();
+    let result=null;
+    for(const [start,node] of nodes){
+      if(node.links.size!==1||visited.has(start))continue;
+      const path=new Map(),stack=[start];
+      while(stack.length){
+        const id=stack.pop();
+        if(visited.has(id))continue;
+        visited.add(id);
+        const point=nodes.get(id);
+        path.set(id,point);
+        for(const next of point.links)if(!visited.has(next))stack.push(next);
+      }
+      const order=orderRailPath(stops,relation,path,fallback);
+      if(order.orderBasis!=='connected-track')return order;
+      if(result&&!order.stops.every((s,i)=>s===result.stops[i])
+        &&!order.stops.every((s,i)=>s===result.stops[result.stops.length-1-i]))
+        return fallback('上下行轨道站序不一致，保留关系站序');
+      result=order;
+    }
+    if(!result||visited.size!==nodes.size)return fallback('全线含闭合轨道，保留原有环线站序');
+    return result;
+  }
+  function orderRailPath(stops,relation,nodes,fallback){
     const ends=[...nodes].filter(([,n])=>n.links.size===1).map(([k])=>k),loop=!ends.length;
     if(!loop&&ends.length!==2)return fallback('轨道未组成一条完整连续路径，保留关系站序');
     const from=stops.find(v=>exactName(v.name)===exactName(relation.tags?.from)),to=stops.find(v=>exactName(v.name)===exactName(relation.tags?.to));
@@ -133,7 +176,12 @@
     const segments=[];let length=0;
     for(let i=1;i<walk.length;i++){const a=nodes.get(walk[i-1]),b=nodes.get(walk[i]),d=metres(a,b);segments.push({a,b,d,start:length});length+=d;}
     function project(stop){let best=null;for(const edge of segments){const c=Math.cos(stop.lat*Math.PI/180),dx=(edge.b.lon-edge.a.lon)*c,dy=edge.b.lat-edge.a.lat,den=dx*dx+dy*dy,t=den?Math.max(0,Math.min(1,((stop.lon-edge.a.lon)*c*dx+(stop.lat-edge.a.lat)*dy)/den)):0;const p={lat:edge.a.lat+t*(edge.b.lat-edge.a.lat),lon:edge.a.lon+t*(edge.b.lon-edge.a.lon)},distance=metres(stop,p);if(!best||distance<best.distance)best={distance,along:edge.start+t*edge.d};}return best;}
-    const mapped=stops.map((stop,i)=>({stop,i,p:Number.isFinite(stop.lat)&&Number.isFinite(stop.lon)?project(stop):null}));
+    const mapped=stops.map((stop,i)=>{
+      // Display markers may already be snapped to a simplified centreline.
+      const point=Number.isFinite(stop.sourceLat)&&Number.isFinite(stop.sourceLon)
+        ? {lat:stop.sourceLat,lon:stop.sourceLon}:stop;
+      return {stop,i,p:Number.isFinite(point.lat)&&Number.isFinite(point.lon)?project(point):null};
+    });
     if(mapped.some(v=>!v.p||v.p.distance>350))return fallback('部分站点未能投影到本站所属轨道，保留全部关系站序');
     let sorted=[...mapped].sort((a,b)=>a.p.along-b.p.along||a.i-b.i);
     if(loop){

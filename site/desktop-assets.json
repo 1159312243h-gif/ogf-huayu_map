@@ -2,7 +2,7 @@
   "schema": "huayu-desktop-assets-v1",
   "runtime": 1,
   "version": "9.0.7",
-  "revision": "8f9f6a59b2eb2a42dcc3cf56417162863412c7b59ba34c55289736ac9344c77b",
+  "revision": "9db333a84cb3b06cf2f6510438bdda3b9ac33c18ba66df82d9bac5ba5b7ebe92",
   "files": [
     {
       "path": "BUILDING_MODEL_VERSION.md",
@@ -58,7 +58,7 @@
     {
       "path": "app-cache-version.js",
       "bytes": 93,
-      "sha256": "b93aebd3b5fe9c88364f17e31a5408fcb78e8d342e2a5d4ccfd94633a0a59288",
+      "sha256": "959851fdcebe7595093134ff257259adb300b3248be9cdd6d5220c4cc24c2457",
       "kind": "code"
     },
     {
@@ -114,8 +114,8 @@
     },
     {
       "path": "app.js",
-      "bytes": 2021970,
-      "sha256": "2526321bdb39189a2667c5e5c314b209ac7da1d141f75f95175ef0db7e1621ef",
+      "bytes": 2022579,
+      "sha256": "20bcd22c60d45cb534e7e97cef8d1e26afb1a543bff9ce5de92f08d15429e166",
       "kind": "code"
     },
     {
@@ -330,8 +330,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 237643,
-      "sha256": "d46ed38e3cca626357db5ba86770279495faeb2e7bae13322682bd0b94ede24c",
+      "bytes": 237664,
+      "sha256": "f7226f3fe48dc9594c6c021ea29b3e8cb22d51bab63cc6d600d33f79fd44fa17",
       "kind": "code"
     },
     {
@@ -1608,8 +1608,8 @@
     },
     {
       "path": "transit-station-data.js",
-      "bytes": 44718,
-      "sha256": "69998c66efec762625e8b6897a7007ad65e5c8deca107197c3cdd5dce5df28f6",
+      "bytes": 46883,
+      "sha256": "3e878925c536672309c7462a69fc0b6feb90e88d46700d4e471847ba3a9aa000",
       "kind": "code"
     },
     {

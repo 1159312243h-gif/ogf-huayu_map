@@ -441,6 +441,53 @@ assert.equal(guideOrder[0].name,'鹿山公园');assert.equal(guideOrder.at(-1).n
 console.log('Passed: actual main-guide handler delegates to the same continuous-track order and preserves original member list.');
 
 
+// A route master may have a mostly correct member sequence with a reversed tail.
+// Two real directions, a shared phase segment, shuffled ways and a bend make
+// sorting by source order, straight-line distance or direction interleaving fail.
+{
+  const D=globalThis.HuayuTransitStationData;
+  const points=Array.from({length:24},(_,i)=>({lat:14+(i>18?.012:0),lon:152+(i>18?36-i:i)*.01}));
+  const stops=points.map((p,i)=>({...p,id:i+1,name:'S'+i,sourceId:i+1}));
+  const members=[...stops.slice(0,19),...stops.slice(19).reverse()];
+  const items=[],master={type:'relation',id:500,tags:{type:'route_master',route_master:'subway'},members:[]};
+  items.push(master);
+  for (const dir of [0,1]){
+    const ways=[[0,12],[12,15],[15,23]].map(([lo,hi],k)=>{
+      const geometry=points.slice(lo,hi+1).map(p=>({...p,lat:p.lat+dir*.00008}));
+      const nodes=geometry.map((_,i)=>dir*1000+lo+i+1);
+      if(k===1||dir){nodes.reverse();geometry.reverse();}
+      const way={type:'way',id:100*dir+k+1,nodes,geometry};
+      items.push(way);return {type:'way',ref:way.id,role:'route'};
+    });
+    for(const phase of [0,1]){
+      const id=600+dir*10+phase;
+      master.members.push({type:'relation',role:'route',ref:id});
+      items.push({type:'relation',id,tags:{type:'route',route:'subway'},members:[ways[1],ways[phase*2]]});
+    }
+  }
+  const original=JSON.stringify([items,members]);
+  const locals=vm.createContext({window:{HuayuTransitStationData:D},selectedTransitItems:items,
+    RAIL_ROUTE_TYPES:new Set(['subway']),transitRelationRouteType:r=>r.tags.route||r.tags.route_master,
+    normalizeTransitStopName:s=>String(s||'').trim()});
+  for(const name of ['transitGuideDirectRoundtripInfo','transitGuideRoundtripInfo','isTransitGuideRoundtrip',
+    'transitGuideNamedStopIndex','alignTransitGuideOrder','orientTransitGuideOrder','orderTransitGuideStops']){
+    vm.runInContext(app.match(new RegExp('  function '+name+'\\([^]*?\\n  \\}','u'))[0],locals);
+  }
+  const sorted=r=>Array.from(locals.orderTransitGuideStops(members,items.filter(e=>e.type==='way'),r,items),s=>s.id);
+  assert.deepEqual(sorted(master),stops.map(s=>s.id),'whole-line guide must follow the bend through the last station');
+  assert.deepEqual(sorted({...master,tags:{...master.tags,from:'S23',to:'S0'}}),stops.map(s=>s.id).reverse());
+  assert.equal(JSON.stringify([items,members]),original);
+  assert.equal(D.orderRailStops(members,master,items.filter(e=>e.id!==3)).orderBasis,'members','missing geometry cannot prove a full path');
+  const fork=structuredClone(items);
+  fork.find(e=>e.type==='relation'&&e.id===600).members.push({type:'way',ref:900});
+  fork.push({type:'way',id:900,nodes:[6,990],geometry:[points[5],points[23]]});
+  assert.equal(D.orderRailStops(members,master,fork).orderBasis,'members','branches do not define a single ordered track');
+  const disagreement=structuredClone(items);
+  const opposite=disagreement.find(e=>e.type==='way'&&e.id===103).geometry;
+  [opposite[4],opposite[5]]=[opposite[5],opposite[4]];
+  assert.equal(D.orderRailStops(members,master,disagreement).orderBasis,'members','incompatible directions must not be merged');
+}
+
 // Real endpoint composition and a selectable stopping pattern share every rail export.
 const stop=i=>({sourceId:'node/'+(99000+i),name:'贯通站'+i,lat:14.6,lon:152.9+i*.001,transfers:[]});
 const sourceA={type:'subway',sourceId:'relation/99001',ref:'A',title:'贯通甲线',color:'#cc3131',from:'贯通站0',to:'贯通站3',roundtrip:false,stops:[0,1,2,3].map(stop)};

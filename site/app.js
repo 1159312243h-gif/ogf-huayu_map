@@ -16872,6 +16872,16 @@
       const railOrder = window.HuayuTransitStationData.orderRailStops(stops, relation, items);
       if (railOrder.orderBasis === "connected-track") return railOrder.stops;
     }
+    if (relation?.tags?.type === "route_master" && RAIL_ROUTE_TYPES.has(transitRelationRouteType(relation))
+      && !isTransitGuideRoundtrip(relation, items)) {
+      const track = window.HuayuTransitStationData.orderRailStops(stops, relation, items);
+      if (track.orderBasis === "connected-track") {
+        // Member order can select the reading direction, never reorder a
+        // connected stretch. A reversed tail can still pass a 90% global vote.
+        const oriented = alignTransitGuideOrder(track.stops, stops);
+        return orientTransitGuideOrder(oriented, relation, items);
+      }
+    }
     const geometryOrder = collectTransitGuideGeometryOrder(stops, ways, relation);
     // Bus route masters often contain two opposite direction relations. Do
     // not merge both member arrays into one interleaved sequence: OGF's
