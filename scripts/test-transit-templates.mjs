@@ -5,7 +5,7 @@ import "../site/transit-template-core.js";
 import "../site/transit-station-data.js";
 import "../site/shared-dataset-core.js";
 const T=globalThis.HuayuTransitTemplates,D=globalThis.HuayuDatasetTools;
-assert.equal(T.builtins.length,53);
+assert.equal(T.builtins.length,54);
 assert.deepEqual(new Set(T.builtins.map(v=>v.template.family)),new Set(Object.keys(T.families)));
 const route={...T.demo,demo:false,title:'线路 <script>alert(1)</script>',sourceId:'relation/123',stops:Array.from({length:113},(_,i)=>({name:'站点'+i,nameEn:'Stop '+i,transfers:i%9===0?['换乘 <img onerror="x">']:[]}))};
 const snapshot=JSON.stringify(route);
@@ -165,7 +165,7 @@ for(const {template} of T.builtins){
  const rotated={...local,stops:[...local.stops.slice(3),...local.stops.slice(0,3)]};
  const image=T.render(template,rotated,{current:1});assert.doesNotMatch(visible(image.svg),/环线|循环|首站|始发/u);
 }
-console.log('Passed: no assumed ring origin in all 53 templates, explicit multi-route dividers, metadata retained, arbitrary rotations and reverse previews.');
+console.log('Passed: no assumed ring origin in all 54 templates, explicit multi-route dividers, metadata retained, arbitrary rotations and reverse previews.');
 
 // A loop may have a tagged terminal; missing tags must not erase its terminal
 // field or turn an arbitrary first member into an operational destination.
@@ -186,7 +186,7 @@ assert.match(visible(T.render(buses[1].template,open,{current:2,reverse:true}).s
 context.focusedTransitGuideRelation.tags={...context.focusedTransitGuideRelation.tags,from:'端点甲',to:'端点乙'};
 let adapter=vm.runInContext('('+getter+')()',context);assert.equal(adapter.from,'端点甲');assert.equal(adapter.to,'端点乙');
 context.focusedTransitGuideReversed=true;adapter=vm.runInContext('('+getter+')()',context);assert.equal(adapter.to,'端点乙');
-console.log('Passed: tagged and missing ring terminals, open-route reversal, endpoint adapter and matching main/closure widths across all 53 templates.');
+console.log('Passed: tagged and missing ring terminals, open-route reversal, endpoint adapter and matching main/closure widths across all 54 templates.');
 
 for(const {template} of T.builtins){
  const tagged={...open,from:'属性起点',to:'属性终点'};
@@ -202,11 +202,11 @@ const nonterminal={...open,to:'另一个运营终点',stops:[{name:'列表末站
 assert.ok(visible(T.render(buses[1].template,nonterminal,{current:0}).svg).replace(/\s+/gu,' ').includes('下一站 未提供'));
 const arrived={...nonterminal,to:'列表末站'};
 assert.ok(visible(T.render(buses[1].template,arrived,{current:0}).svg).replace(/\s+/gu,' ').includes('下一站 终点站'));
-console.log('Passed: endpoints remain line attributes in every family; no first/last member fallback or preview rewrite; terminal arrival requires tagged destination.');
+console.log('Passed: bus endpoints remain line attributes in every family; no first/last member fallback or preview rewrite; terminal arrival requires tagged destination.');
 
 // Complete screen exports, declarative imports, and generated-only animations.
 const screens=T.builtins.filter(p=>p.template.style.screenLayout);
-assert.equal(screens.length,21);assert.equal(screens.filter(p=>p.template.family==='bus-interior').length,9);
+assert.equal(screens.length,22);assert.equal(screens.filter(p=>p.template.family==='bus-interior').length,9);
 for(const {template} of screens){
   for(const current of [-1,0,112])for(const reverse of [false,true]){
     const o=T.render(template,route,{current,reverse});assert.equal(o.renderedStations,113);assert.equal(o.screenLayout,template.style.screenLayout);assert.equal(o.realtime,false);
@@ -227,7 +227,7 @@ assert.throws(()=>T.normalize({...screens[0].template,style:{...screens[0].templ
 assert.throws(()=>T.normalize({...buses[0].template,style:{...buses[0].template.style,screenLayout:'marquee'}}));
 assert.throws(()=>T.normalize({...T.builtins[2].template,style:{...T.builtins[2].template.style,screenLayout:'marquee'}}));
 assert.equal(T.normalize({...screens[0].template,style:{...screens[0].template.style,screenLayout:undefined}}).style.screenLayout,'alternating');
-console.log('Passed: 21 interior screens, complete 113-station static exports, safe generated marquee/pulse, roundtrip-only closure, new shared schema and legacy family restrictions.');
+console.log('Passed: 22 interior screens, complete 113-station static exports, safe generated marquee/pulse, roundtrip-only closure, new shared schema and legacy family restrictions.');
 
 
 // Missing data may be simulated only on the presentation copy, never on source data.
@@ -288,7 +288,7 @@ for(const {template} of buses){
 assert.ok(index.includes('line-template-line-choice'));
 for(const marker of ['simulate-missing','simulate-again','time-refresh','simulation-status'])assert.ok(index.includes('line-template-'+marker));
 assert.ok(ui.includes('selectedData()')&&ui.includes('getPreviewOptions'));
-console.log('Passed: stable missing-data simulation, source and topology preservation, real timetables/headways, midnight/overnight arrivals, all 53 exports clean with metadata provenance, all 26 station layouts and loaded-line picker.');
+console.log('Passed: stable missing-data simulation, source and topology preservation, real timetables/headways, midnight/overnight arrivals, all 54 exports clean with metadata provenance, all 26 station layouts and loaded-line picker.');
 
 
 // Artwork suppresses generated annotations without erasing real text or provenance.
@@ -420,17 +420,43 @@ const railThrough={type:'subway',sourceId:'relation/900001',ref:'1',title:'贯�
 const throughSnapshot=JSON.stringify(railThrough);
 for(const {id,template}of T.builtins.filter(e=>e.template.family.startsWith('metro'))){
  const result=T.render(template,railThrough,{current:6});assert.equal(result.stationCount,20);
- for(const svg of [result.svg,result.motionSvg].filter(Boolean)){assert.match(svg,/data-through-interval="JS02"/u,id);assert.match(svg,/data-through-interval="JS08"/u,id);assert.match(svg,/站点2 → 站点14/u,id);assert.match(svg,/站点6 → 站点19/u,id);assert.match(svg,/data-transfer-ref="8"/u,id);assert.match(svg,/#469ab4/u,id);}
- const reverse=T.render(template,railThrough,{reverse:true,current:13});assert.match(reverse.svg,/站点14 → 站点2/u,id);assert.match(reverse.svg,/站点19 → 站点6/u,id);assert.equal(reverse.renderedStations,20);
- if(template.family==='metro-guide'||template.style.screenLayout)assert.match(result.svg,/data-through-track="JS02"/u,id+' draws actual diagram range stripe');
+ const single=T.render(template,{...railThrough,throughServices:[]},{current:6});
+ assert.equal(result.height,single.height,id);
+ assert.deepEqual(result.throughServices.map(v=>[v.fromIndex,v.toIndex]),[[2,14],[6,19]]);
+ for(const key of ['svg','motionSvg']){
+  const svg=result[key];if(!svg)continue;
+  assert.doesNotMatch(svg,/data-through-(?:interval|track|line-source|services)|贯通运营 · 运行区间/u,id);
+  assert.equal(svg.replace(/<metadata>.*?<\/metadata>/gsu,''),single[key].replace(/<metadata>.*?<\/metadata>/gsu,''),id+' keeps single-line artwork');
+  assert.match(svg,/JS02/u,id);assert.match(svg,/JS08/u,id);
+  assert.match(svg,/data-transfer-ref="8"/u,id);assert.match(svg,/#469ab4/u,id);
+ }
+ const reverse=T.render(template,railThrough,{reverse:true,current:13});
+ assert.deepEqual(reverse.throughServices.map(v=>[v.fromIndex,v.toIndex]),[[5,17],[0,13]]);
+ assert.equal(reverse.renderedStations,20);
 }
 assert.equal(JSON.stringify(railThrough),throughSnapshot,'no source mutation by static, motion or reverse');
-const ringThrough={...railThrough,roundtrip:true,throughServices:[{ref:'X',color:'#126743',fromIndex:17,toIndex:3}]};assert.match(T.render(T.builtins.find(v=>v.id==='metro-screen-wuxi-screen').template,ringThrough).svg,/站点17 → 站点3/u);
+const ringThrough={...railThrough,roundtrip:true,throughServices:[{ref:'X',color:'#126743',fromIndex:17,toIndex:3}]};assert.deepEqual(T.render(wxTemplate,ringThrough).throughServices.map(v=>[v.fromIndex,v.toIndex]),[[17,3]]);
 const valid=T.normalizeThroughServices(railThrough,railThrough.throughServices);assert.deepEqual(T.normalizeThroughServices(railThrough,valid),valid,'normalized values remain valid on redraw');
 for(const values of [[{ref:'X',color:'red',fromIndex:0,toIndex:4}],[{ref:'X',color:'#123456',fromIndex:3,toIndex:1}],[{ref:'X',color:'#123456',fromIndex:0,toIndex:99}],[{ref:'',color:'#123456',fromIndex:0,toIndex:3}],[{ref:'X',color:'#123456',fromIndex:0,toIndex:0}],[{ref:'X',color:'#123456',fromIndex:0,toIndex:4,script:'x'}]])assert.throws(()=>T.normalizeThroughServices(railThrough,values));
 assert.throws(()=>T.normalizeThroughServices({...railThrough,type:'bus'},railThrough.throughServices));
 assert.throws(()=>T.parse({...T.builtins[0].template,throughServices:railThrough.throughServices}),'shared templates cannot contain manual operational data');
-console.log('Passed: every rail template shows multiple through intervals and colour keys in static/motion exports; exact real ranges, reverse/ring ranges, no mutation, strict validation, roundtrip-safe normalized controls and shared-template data isolation.');
+console.log('Passed: through intervals preserved in metadata with identical single-line artwork.');
+for(const [ref,expected] of [['JS01','1'],['JSS1','S1'],['01','1'],['JS00','0'],['S1','S1'],['AB01','AB01'],['EW','EW']]){
+ assert.equal(T.diagramRef(ref,'subway'),expected);
+ assert.equal(T.diagramRef(ref,'bus'),ref);
+ assert.equal(T.diagramRef(ref,'train'),ref);
+}
+assert.equal(T.diagramRef('AB02','light_rail','示例轨道交通2号线'),'2');
+const untagged={...railThrough,ref:'JSS1',to:'',from:'',endpointState:'choose-direction',stops:railThrough.stops.map((v,i)=>i!==6?v:{...v,transfers:[{ref:'JS01',type:'subway',label:'JS01',color:'#469ab4'}]})};
+assert.deepEqual(T.diagramEndpoints(untagged),{from:'站点0',to:'站点19'});
+assert.deepEqual(T.diagramEndpoints(untagged,true),{from:'站点19',to:'站点0'});
+assert.deepEqual(T.diagramEndpoints({...railThrough,guideReversed:true,stops:[...railThrough.stops].reverse()}),{from:'站点19',to:'站点0'});
+assert.equal(T.diagramEndpoints({...untagged,roundtrip:true}).to,'');
+const numbered=T.render(wxTemplate,untagged,{});
+assert.match(numbered.svg,/data-transfer-ref="JS01"[^>]*>.*?<text [^>]+>1<\/text>/u);
+assert.match(numbered.svg,/>S1<\/text>/u);
+assert.doesNotMatch(visible(numbered.svg),/JS01|JSS1|请选择具体方向|未提供/u);
+assert.match(visible(numbered.svg),/站点19/u);
 
 // The main focused-line guide shares the station-template's real connected-track ordering.
 const topologyFixture=JSON.parse(await readFile(new URL('./fixtures/transit-nanguoda-topology.json',import.meta.url),'utf8')),topologyItems=[...new Map(topologyFixture.responses.flatMap(r=>r.payload.elements.filter(e=>e.type!=='count')).map(e=>[e.type+'/'+e.id,e])).values()],topologyRelation=topologyItems.find(e=>e.type==='relation'&&e.id===540664);
@@ -440,6 +466,27 @@ const originalStops=topologyRelation.members.filter(m=>m.role==='stop').map(m=>{
 assert.equal(guideOrder[0].name,'鹿山公园');assert.equal(guideOrder.at(-1).name,'农园路');assert.equal(guideOrder[7].name,'津川火车站');assert.equal(originalStops[0].name,'津川火车站','shared app handler never mutates source member order');
 console.log('Passed: actual main-guide handler delegates to the same continuous-track order and preserves original member list.');
 
+
+// Two tracks at one terminal, shuffled stops and one common trunk.
+{
+ const stationData=globalThis.HuayuTransitStationData;
+ const p=i=>({lat:15,lon:153+(i===2?0.00115:i*.001)});
+ const stops=[1,6,5,4,2].map(i=>({sourceId:'node/'+i,name:i<=2?'端站':'车站'+i,...p(i)}));
+ const ways=[[1,3],[2,3],[3,4,5,6]].map((nodes,i)=>({type:'way',id:i+7,nodes,geometry:nodes.map(p)}));
+ const relation={type:'relation',id:111,tags:{type:'route',route:'subway',from:'端站',to:'车站6'},members:ways.map(w=>({type:'way',ref:w.id}))};
+ const order=(values=stops,tags={})=>stationData.orderRailStops(values,{...relation,tags:{...relation.tags,...tags}},ways);
+ const regular=order();
+ assert.equal(regular.orderBasis,'connected-track');
+ assert.deepEqual(regular.stops.map(v=>v.name),['端站','车站4','车站5','车站6']);
+ assert.deepEqual(regular.originalStopOrder,stops.map(v=>v.sourceId));
+ assert.deepEqual(regular.stops[0].alternateSourceIds,['node/2']);
+ assert.deepEqual(order(stops,{from:'车站6',to:'端站'}).stops.map(v=>v.name),['车站6','车站5','车站4','端站']);
+ for(const mismatch of [{name:'另一站'},{lon:154},{sourceId:'node/700'}]){
+  assert.equal(order([...stops.slice(0,-1),{...stops.at(-1),...mismatch}]).orderBasis,'members');
+ }
+ assert.equal(order(stops,{roundtrip:'yes'}).orderBasis,'members');
+ assert.equal(order(stops,{to:'车站4'}).orderBasis,'members');
+}
 
 // A route master may have a mostly correct member sequence with a reversed tail.
 // Two real directions, a shared phase segment, shuffled ways and a bend make
@@ -515,16 +562,30 @@ assert.equal(T.stopState(journey,0),'outside');assert.equal(T.stopState(journey,
 assert.equal(T.nextStoppingIndex(journey,journey.stops,2),4);assert.equal(T.nextStoppingIndex(journey,journey.stops,7),-1);
 const railTemplates=T.builtins.filter(v=>['metro-guide','metro-lcd','metro-led'].includes(v.template.family));
 for(const {id,template} of railTemplates){
+ const fullRoute={...prefixed,from:'',to:'',throughRoute:{...prefixed.throughRoute,segments:prefixed.throughRoute.segments.map(v=>({...v,from:'',to:''}))}};
+ for(const reverse of [false,true]){
+  const full=T.render(template,fullRoute,{reverse});
+  const ordinary=T.render(template,{...fullRoute,throughRoute:null},{reverse});
+  assert.equal(full.height,ordinary.height,id);
+  for(const key of ['svg','motionSvg']){
+   if(!full[key])continue;
+   assert.equal(full[key].replace(/<metadata>.*?<\/metadata>/gsu,''),ordinary[key].replace(/<metadata>.*?<\/metadata>/gsu,''),id);
+   assert.match(full[key],reverse?/displayTerminus&quot;:&quot;贯通站8/u:/displayTerminus&quot;:&quot;贯通站6/u,id);
+  }
+ }
  const out=T.render(template,journey,{current:2});
+ assert.match(out.svg,/displayTerminus&quot;:&quot;贯通站5/u,id);
  assert.equal(out.stationCount,9,id);assert.deepEqual(out.stoppingIndexes,[2,4,6,7],id);
  for(const svg of [out.svg,out.motionSvg].filter(Boolean)){
   assert.match(svg,/data-stop-index="0" data-stop-state="outside" filter="url\(#huayu-inactive-stop\)"/u,id);
   assert.match(svg,/data-stop-index="3" data-stop-state="skipped" filter="url\(#huayu-inactive-stop\)"/u,id);
   assert.match(svg,/data-stop-index="4" data-stop-state="stopping"/u,id);
-  assert.match(svg,/data-through-line-source="relation\/99002"/u,id);
+  assert.doesNotMatch(svg,/data-through-(?:interval|track|line-source|services)|贯通运营 · 运行区间/u,id);
+  assert.match(svg,/relation\/99002/u,id);
   assert.match(svg,/小交路快车/u,id);assert.match(svg,/贯通站8/u,id);assert.match(svg,/贯通站6/u,id);
  }
  const reversed=T.render(template,journey,{reverse:true,current:6});
+ assert.match(reversed.svg,/displayTerminus&quot;:&quot;贯通站0/u,id);
  assert.deepEqual(reversed.operatingPattern.skipIndexes,[3,5],id);
  assert.deepEqual(reversed.stoppingIndexes,[1,2,4,6],id);
  const skippedCurrent=T.render(template,journey,{current:3});
@@ -568,7 +629,7 @@ for(const {id,template} of T.builtins)for(const roundtrip of [false,true])for(co
  }
  assert.equal(out.stationCount,31,id);assert.equal(out.renderedStations,template.family==='bus-rollsign'?0:31,id);
 }
-console.log('Passed: all 53 templates keep return/loop paths below complete station rows in open/ring, forward/reverse and animated outputs.');
+console.log('Passed: all 54 templates keep return/loop paths below complete station rows in open/ring, forward/reverse and animated outputs.');
 
 
 // The running-direction arrow belongs above the first station row, independent of line length.
@@ -585,3 +646,25 @@ for(const {id,template} of T.builtins)for(const count of [1,27,61])for(const rev
  }
 }
 console.log('Passed: running-direction arrows align above the first row for one-stop, normal and long lines; static, animated and reversed previews share placement.');
+
+// Wide display uses real stops, manual states and the existing pattern controls.
+{
+ const t=T.builtins.find(v=>v.id==='metro-screen-huayu-wide').template;
+ const trip={...journey,passenger:richRoute.passenger};
+ const view=T.render(t,trip,{current:2});
+ assert.equal(view.width,1920);
+ assert.match(view.motionSvg,/viewBox="0 0 1920 480"/u);
+ assert.match(view.motionSvg,/data-passenger-page="platform"/u);
+ assert.match(view.motionSvg,/data-door-leaf/u);
+ assert.match(view.svg,/3车 4门/u);
+ assert.match(view.svg,/data-pictogram="wc"/u);
+ assert.equal([...view.svg.matchAll(/data-carriage=/gu)].length,8);
+ assert.match(visible(view.svg),/本站 HERE 贯通站0/u);
+ const travel=T.render(t,{...trip,passenger:{phase:"running"}},{current:2});
+ assert.match(visible(travel.svg),/下一站 NEXT 贯通站2/u);
+ assert.match(visible(travel.svg),/开门侧未提供/u);
+ assert.deepEqual([T.previewNeighbour(trip,-1,1),T.previewNeighbour(trip,2,1),T.previewNeighbour(trip,4,-1),T.previewNeighbour(trip,7,1)],[2,4,2,-1]);
+ assert.equal(T.previewNeighbour(trip,4,1,true),6);
+ assert.equal(T.previewNeighbour(ringThrough,19,1),0);
+ assert.equal(T.previewNeighbour(ringThrough,0,-1),19);
+}

@@ -2,7 +2,7 @@
   "schema": "huayu-desktop-assets-v1",
   "runtime": 1,
   "version": "9.0.7",
-  "revision": "9db333a84cb3b06cf2f6510438bdda3b9ac33c18ba66df82d9bac5ba5b7ebe92",
+  "revision": "d8e626e0e1fcd0cf93ad3702ef5a52fe63d26041a552082b72ffc3120c00a19f",
   "files": [
     {
       "path": "BUILDING_MODEL_VERSION.md",
@@ -58,7 +58,7 @@
     {
       "path": "app-cache-version.js",
       "bytes": 93,
-      "sha256": "959851fdcebe7595093134ff257259adb300b3248be9cdd6d5220c4cc24c2457",
+      "sha256": "7f56dde4a211bb595a2ade079c53843f1f37ce538e11706c2a8c6045ad42b913",
       "kind": "code"
     },
     {
@@ -114,8 +114,8 @@
     },
     {
       "path": "app.js",
-      "bytes": 2022579,
-      "sha256": "20bcd22c60d45cb534e7e97cef8d1e26afb1a543bff9ce5de92f08d15429e166",
+      "bytes": 2023273,
+      "sha256": "d512a47238fe7f18422ad3a06bc203c8bbfeb3e92b50e8d7cf23866e7c8846c5",
       "kind": "code"
     },
     {
@@ -330,8 +330,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 237664,
-      "sha256": "f7226f3fe48dc9594c6c021ea29b3e8cb22d51bab63cc6d600d33f79fd44fa17",
+      "bytes": 242614,
+      "sha256": "4e50ade88cacaeed8a597ea7052105e4eba054755b5db6601a5416d89cf59638",
       "kind": "code"
     },
     {
@@ -366,8 +366,8 @@
     },
     {
       "path": "map-agent-contract.js",
-      "bytes": 16742,
-      "sha256": "c2b207653211d499ab393891cc920f2e82812ed473665ae3d44c0f63e1a6cd28",
+      "bytes": 16871,
+      "sha256": "854993bb676f06dd3f50b105288be6819958d65556a9362b91cc8dd4e85204c5",
       "kind": "code"
     },
     {
@@ -378,8 +378,8 @@
     },
     {
       "path": "map-agent-tools.js",
-      "bytes": 14299,
-      "sha256": "5f2fc7ecc21c539fd4ecd65c1212c2521a11f1b2af0e4e7be3db2e80aca02f6d",
+      "bytes": 14600,
+      "sha256": "29ce3a4c0053c3d388aaa6240e190b0ab5923fb5ebb07cde7a8858e11405e7ca",
       "kind": "code"
     },
     {
@@ -1577,6 +1577,12 @@
       "kind": "code"
     },
     {
+      "path": "transit-announcements.js",
+      "bytes": 14369,
+      "sha256": "27171d83bdb487bf1f0876b7deb2ef93fbc1c4defb9d1b3afa640290675d871e",
+      "kind": "code"
+    },
+    {
       "path": "transit-atlas-options.js",
       "bytes": 7734,
       "sha256": "673416de7944ccf712e17dffb2401cbd3921cee2e64cb2ef1b0f953c6a6c7483",
@@ -1608,14 +1614,14 @@
     },
     {
       "path": "transit-station-data.js",
-      "bytes": 46883,
-      "sha256": "3e878925c536672309c7462a69fc0b6feb90e88d46700d4e471847ba3a9aa000",
+      "bytes": 48883,
+      "sha256": "2110a37aa5bae5212b043e4418f0b1552e6a06be2e5ac1aa658c4335329b82cd",
       "kind": "code"
     },
     {
       "path": "transit-template-core.js",
-      "bytes": 152761,
-      "sha256": "2e2fc2e566e4d29a1834171584f17d64c237bed7ec765a8e0c3624ad64f07508",
+      "bytes": 160221,
+      "sha256": "c52ace3f28593ea4b16e34ee17c8c65856f377659aa16def32c1626b8e57d55e",
       "kind": "code"
     },
     {
@@ -1626,14 +1632,14 @@
     },
     {
       "path": "transit-templates.css",
-      "bytes": 4076,
-      "sha256": "9b7355fdb6b24ae10d680cc8774ba4c2abe4c5943cf294f5f1e04af517f910b2",
+      "bytes": 4802,
+      "sha256": "827a5818cc93efd5ba2cf414c39880e127c5924a7d6ace653adc277ffa7a75c4",
       "kind": "code"
     },
     {
       "path": "transit-templates.js",
-      "bytes": 60955,
-      "sha256": "a1ecd7906070e96aa1d3abff81219f68cdd4ce26333fa2a8789b2ce8283f21c4",
+      "bytes": 63281,
+      "sha256": "c085df82cf190db6c57b2f713c8db3e17e7621a89dae0f77573fe3df4169013c",
       "kind": "code"
     },
     {

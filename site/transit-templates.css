@@ -46,3 +46,13 @@
 
 #line-template-operating-stops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;max-height:260px;overflow:auto;}
 #line-template-connect-list p{border-left:3px solid #469ab4;padding-left:8px;}
+
+#line-template-voice-panel{padding:12px;border:1px solid #c9ddd9;border-radius:9px;background:#f7fbfa;}
+#line-template-voice-panel summary small{margin-left:6px;font-weight:400;color:#55746c;}
+#line-template-voice-panel .line-template-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+#line-template-voice-panel label{min-width:0;}
+#line-template-voice-panel input[type=range]{padding:0;accent-color:#007c70;}
+#line-template-voice-panel #line-template-voice-start{background:#00786b;border-color:#00786b;color:white;}
+#line-template-voice-panel button:disabled{opacity:.55;}
+#line-template-voice-status,#line-template-voice-large-status{color:#176956;overflow-wrap:anywhere;}
+#line-template-dialog header{flex-wrap:wrap;}

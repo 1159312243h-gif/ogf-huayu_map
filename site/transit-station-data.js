@@ -134,7 +134,12 @@
       if(!nodes.has(a))nodes.set(a,{...w.geometry[i],links:new Set()});if(!nodes.has(b))nodes.set(b,{...w.geometry[i+1],links:new Set()});
       nodes.get(a).links.add(b);nodes.get(b).links.add(a);
     }
-    if(!nodes.size||[...nodes.values()].some(n=>n.links.size>2))return fallback('轨道包含分支，需选择明确运行方向；保留关系站序');
+    const forks=[...nodes].filter(([,node])=>node.links.size>2);
+    if(!master&&forks.length===1&&forks[0][1].links.size===3&&!isRoundtrip(relation,items)){
+      const ordered=terminalForkOrder(stops,relation,nodes,forks[0][0]);
+      if(ordered)return ordered;
+    }
+    if(!nodes.size||forks.length)return fallback('轨道包含分支，需选择明确运行方向；保留关系站序');
     if(!master)return orderRailPath(stops,relation,nodes,fallback);
 
     // Shared segments have already been deduplicated. Opposite tracks may
@@ -162,6 +167,38 @@
     }
     if(!result||visited.size!==nodes.size)return fallback('全线含闭合轨道，保留原有环线站序');
     return result;
+  }
+  // Two platform tracks can fork at a terminal. Accept only identical
+  // station sequences on both branches using exact stop node membership.
+  function terminalForkOrder(stops,relation,nodes,fork){
+    const from=exactName(relation.tags?.from),to=exactName(relation.tags?.to);
+    if(!from||!to||from===to||stops.length<4)return null;
+    const byNode=new Map(stops.map(s=>[String(s.sourceId||'').replace(/^node\//u,'n/'),s]));
+    if(byNode.size!==stops.length||byNode.has(fork))return null;
+    const visited=new Set([fork]),arms=[];
+    for(const first of nodes.get(fork).links){
+      const arm=[];let prev=fork,id=first;
+      while(id){
+        if(visited.has(id))return null;
+        visited.add(id);
+        if(byNode.has(id))arm.push(byNode.get(id));
+        const next=[...nodes.get(id).links].find(k=>k!==prev);
+        prev=id;id=next;
+      }
+      arms.push(arm);
+    }
+    arms.sort((a,b)=>a.length-b.length);
+    const [[a],[b],main]=arms;
+    if(!a||!b||arms[1].length!==1||main.length!==stops.length-2)return null;
+    const end=exactName(a.name);
+    if(end!==exactName(b.name)||![from,to].includes(end)||!(metres(a,b)<=80))return null;
+    if(exactName(main.at(-1).name)!==(end===from?to:from))return null;
+    const [primary,alternate]=stops.indexOf(a)<stops.indexOf(b)?[a,b]:[b,a];
+    // Keep the alternate selectable without inventing an extra through junction.
+    const terminal={...primary,alternateSourceIds:[...new Set([alternate.sourceId,...alternate.memberSourceIds||[]])]};
+    const ordered=[terminal,...main];
+    return {stops:end===from?ordered:ordered.reverse(),trackEndpointIds:[],orderBasis:'connected-track',
+      orderWarning:'',originalStopOrder:stops.map(s=>s.sourceId)};
   }
   function orderRailPath(stops,relation,nodes,fallback){
     const ends=[...nodes].filter(([,n])=>n.links.size===1).map(([k])=>k),loop=!ends.length;
@@ -245,7 +282,7 @@
       stops.push({sourceId,lat:point(e)?.lat,lon:point(e)?.lon,memberSourceIds:aliases,name:tags.name||tags.local_ref||tags.ref||"未命名站点",nameEn:tags["name:en"]||"",tags,transfers:[...(tags.railway==="station"||tags.train==="yes"?[{type:"train",label:"铁路"}]:[]),...(tags.subway==="yes"?[{type:"subway",label:"地铁"}]:[]),...(tags.aeroway==="terminal"?[{type:"flight",label:"航空"}]:[])]});
     }
     const order=relation.tags.route==='bus'?{stops,orderBasis:'members',orderWarning:''}:orderRailStops(stops,relation,items);stops=order.stops;
-    const current=stops.findIndex(s=>s.sourceId===ref);
+    const current=stops.findIndex(s=>s.sourceId===ref||s.alternateSourceIds?.includes(ref));
     if(current<0&&!allowUnserved)throw Error("线路 "+relation.id+" 未把所选物体登记为停靠站点，未替换原站牌");
     const parent=items.find(r=>r.type==="relation"&&r.tags?.type==="route_master"&&(r.members||[]).some(m=>m.type==="relation"&&m.ref===relation.id));
     const tags={...(parent?.tags||{}),...relation.tags},named={red:'#b63637',green:'#16805b',blue:'#235b92',yellow:'#caa322',orange:'#b76322'};

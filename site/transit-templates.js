@@ -10,7 +10,7 @@
     const status=(message,error=false)=>{$("status").textContent=message;$("status").classList.toggle("is-error",error);};
     const button=(title,handler)=>{const b=el("button",title);b.type="button";b.className="text-button";b.onclick=handler;return b;};
     const guard=fn=>async()=>{try{await fn();}catch(e){if(e.name!=="AbortError")status(e.message,true);}};
-    const richLayouts=new Set(["nanjing","chongqing-screen","wuxi-screen","fuzhou","platform","ningbo","suzhou","songjiang","macau","macau-fold","wayfinding"]);
+    const richLayouts=new Set(["nanjing","chongqing-screen","wuxi-screen","fuzhou","platform","ningbo","suzhou","songjiang","macau","macau-fold","wayfinding","huayu-wide"]);
     const rich=t=>t.family==="metro-guide"||richLayouts.has(t.style.screenLayout);
     function catalog(){return entries.map(v=>({id:v.id,title:v.template.title,family:v.template.family,busLayout:v.template.style.busLayout,screenLayout:v.template.style.screenLayout,animated:Boolean(v.template.style.screenLayout)||v.template.family==="metro-guide",author:v.template.author,shared:v.shared||false}));}
     function fillOptions(){
@@ -40,7 +40,7 @@
       const previous=$("line-choice").value,lines=activeStationBoard()?.lines||[],guide=atlas.getTransitTemplateLine(),options=[];
       if(guide&&!stationPending){const option=el("option","当前地图线路 · "+(guide.ref||guide.title));option.value="";options.push(option);}
       for(const dir of stationPending?[]:loadedDirections()){const option=el("option",dir.title+" · "+dir.sourceId);option.value="mapdir/"+dir.sourceId;options.push(option);}
-      for(const entry of lines){const option=el("option",(entry.overview?"全线总览 · "+entry.route.title:entry.route.title+" → "+(entry.route.to||"未提供终点"))+" · "+entry.route.sourceId);option.value=entry.key;options.push(option);}
+      for(const entry of lines){const option=el("option",(entry.overview?"全线总览 · "+entry.route.title:entry.route.title+" → "+(core.diagramEndpoints(entry.route).to||"未提供终点"))+" · "+entry.route.sourceId);option.value=entry.key;options.push(option);}
       $("line-choice").replaceChildren(...options);if(options.some(o=>o.value===previous))$("line-choice").value=previous;
       $("line-choice-row").hidden=$("source").value!=="selected"||(!lines.length&&!loadedDirections().length);
     }
@@ -143,7 +143,7 @@
       const loaded=[...availableConnectionRoutes(),...loadedDirections()],previous=$("through-known").value,custom=el('option','手动填写贯通线路');custom.value='';
       $("through-known").replaceChildren(custom,...[...new Map(loaded.map(r=>[r.sourceId,r])).values()].filter(r=>r.sourceId!==route.sourceId).map(r=>{const o=el('option',(r.ref||r.title)+' · '+r.sourceId);o.value=r.sourceId;return o;}));$("through-known").value=previous;
       $("through-list").replaceChildren(...throughValues(route).map((v,index)=>{const card=el('div'),text=el('span',v.ref+(v.name&&v.name!==v.ref?' · '+v.name:'')+'：'+route.stops[v.fromIndex].name+' → '+route.stops[v.toIndex].name);text.style.borderLeft='5px solid '+v.color;text.style.paddingLeft='8px';card.append(text,button('移除此区间',()=>{const next=throughValues(route).filter((_,i)=>i!==index);throughOverrides.set(throughKey(route),next);render();}));return card;}));
-      $("through-status").textContent='当前 '+(route.ref||route.title)+' 已设置 '+throughValues(route).length+' 个贯通运行区间。本站标注仅用于本页及图片，未改变线路关系或导航。';
+      $("through-status").textContent='当前 '+(route.ref||route.title)+' 已设置 '+throughValues(route).length+' 个贯通运行区间。区间仅记录在本页和 SVG 元数据中，不改变线路图和导航。';
     }
     function addThroughService(){
       const route=joinedData();if(!route||stationPending)throw Error('请等待真实线路读取完成');
@@ -280,23 +280,47 @@
     const motionObserver=new IntersectionObserver(items=>{previewVisible=items.some(item=>item.isIntersecting);syncMotion();scheduleSimulation();});
     motionObserver.observe($("preview"));document.addEventListener("visibilitychange",()=>{syncMotion();if(!document.hidden&&$("simulate-missing").checked){simulationNow=Date.now();if(previewVisible||$("dialog").open)render();}scheduleSimulation();});$("workspace").addEventListener("toggle",scheduleSimulation);
     reducedMotion.addEventListener("change",()=>{if(reducedMotion.matches){playing=false;syncMotion();}});
+    let voicePage=null;
+    const announcements=root.HuayuAnnouncements.mount({$,release(){
+      if(!voicePage)return;
+      voicePage=null;
+      queueMicrotask(()=>{if(!voicePage&&$("workspace").open&&$("screen-page").value==="cycle")render();});
+    },draw(index,phase){
+      voicePage=$("screen-page").value==="cycle"&&rich(template)?(["arrived","closing"].includes(phase)?"platform":"route"):null;
+      $("current").value=String(index);
+      $("vehicle-phase").value=phase;
+      render();
+      if(!output)throw Error("无法刷新线路图");
+    }});
     function render(){
       passengerOptions();simulationNow=Date.now();lineChoices();
       epoch++;output=null;$("motion-preview").replaceChildren();$("large-motion").replaceChildren();syncMotion();if(url){URL.revokeObjectURL(url);url=null;}$("image").removeAttribute("src");
       refreshBoard();serviceControls();throughControls();simulationSummary();scheduleSimulation();const route=data(),multi=stationMode(),subject=multi?board():route;
-      $("order-status").textContent=route?.type!=="bus"&&route?(route.orderBasis==="line-page"?"全线总览，包含全部已读分期；不表示全程贯通。":route.orderBasis==="connected-track"?"站序按实际轨道校正；起终点取线路属性。":route.orderWarning||"站序沿用已读线路方向；换乘按完整站体关系显示。"):"";
-      $("endpoint-status").textContent=multi||!route?"":route.endpointState==="choose-direction"?"总关系未填写统一终点，各方向／分段终点不同。请在上方选择已读取的具体方向，再按该关系的 from/to 显示。":route.endpointState==="incomplete"?"总关系的方向数据尚未读全；不能据此推定终点，请重新读取线路。":!route.to?"当前关系未填写 to 终点属性；不会用成员顺序或随机资料代替终点。":"起终点来自 "+route.sourceId+"："+(route.from||"未提供起点")+" → "+route.to;$("demo-note").hidden=!subject?.demo;
+      const canStep=!multi&&route?.stops?.length&&(template.family.startsWith("metro")||template.family==="bus-interior")&&!stationPending;
+      $("station-steps").hidden=!canStep;
+      if(canStep)for(const [id,step] of [["prev-stop",-1],["next-stop",1]]){
+        const target=core.previewNeighbour(route,Number($("current").value),step,$("reverse").checked);
+        $(id).disabled=target<0;
+        $(id).title=target<0?"":$("current").options[target+1]?.textContent||"";
+        $(id).onclick=()=>{if(target>=0){announcements.stop();$("current").value=String(target);render();}};
+      }
+      $("order-status").textContent=route?.type!=="bus"&&route?(route.orderBasis==="line-page"?"全线总览，包含全部已读分期；不表示全程贯通。":route.orderBasis==="connected-track"?"站序按实际轨道校正。":route.orderWarning||"站序沿用已读线路方向；换乘按完整站体关系显示。"):"";
+      const ends=!multi&&route&&core.diagramEndpoints(route,$("reverse").checked);
+      const railDirection=ends&&ends.to&&route.type!=="bus"&&(!route.roundtrip||route.operatingPattern);
+      $("endpoint-status").textContent=multi||!route?"":railDirection?"预览开往 "+ends.to+"。可在“本次运行交路与跳停”中修改区间。":route.endpointState==="choose-direction"?"总关系未填写统一终点，各方向／分段终点不同。请在上方选择已读取的具体方向，再按该关系的 from/to 显示。":route.endpointState==="incomplete"?"总关系的方向数据尚未读全；不能据此推定终点，请重新读取线路。":!route.to?"当前关系未填写 to 终点属性；不会用成员顺序或随机资料代替终点。":"起终点来自 "+route.sourceId+"："+(route.from||"未提供起点")+" → "+route.to;$("demo-note").hidden=!subject?.demo;
       for(const id of ["svg","png","queue","zoom"])$(id).disabled=!subject;
+      announcements.sync(!multi&&!stationPending?route:null,Number($("current").value),$("reverse").checked,selected.id);
       if(!subject){$("preview").hidden=true;if(stationPending){status("已选中 "+(stationTarget?.name||selectedStation()?.name||"车站")+"，正在准备本站真实线路，读取后自动更新；当前没有套用示例。");return;}if(multi){status("请先选中公交线路及本站，点击‘加入本站牌’；换线时会保留本站牌，按相同要素编号核对归属。");return;}status("请在下方搜索并选中一条线路，待站序读取后即可套用模板；也可切换示例线路。");return;}
       try{
-        output=multi?core.renderStation(template,subject,{simulation:simulationOptions()}):core.render(template,route,{current:Number($("current").value),reverse:$("reverse").checked,simulation:simulationOptions()});
+        const screenRoute=voicePage&&!multi?{...route,passenger:{...route.passenger,page:voicePage}}:route;
+        output=multi?core.renderStation(template,subject,{simulation:simulationOptions()}):core.render(template,screenRoute,{current:Number($("current").value),reverse:$("reverse").checked,simulation:simulationOptions()});
         for(const option of $("scale").options)option.textContent=option.value+"× · 宽 "+output.width*Number(option.value)+" px";
         url=URL.createObjectURL(new Blob([output.svg],{type:"image/svg+xml"}));$("image").src=url;$("image").alt=(multi?subject.stationName:route.title)+" · "+template.title;if($("dialog").open)$("large-image").src=url;
         scheduleGeography();mountMotion("motion-preview");if($("dialog").open)mountMotion("large-motion");
         $("preview").hidden=false;syncMotion();
         if(multi){status((subject.demo?"示例站牌":"已收录 "+subject.stationName)+" · "+output.lineCount+" 条线路／方向 · 共 "+output.stationCount+" 个站次。"+(subject.complete?"本站已登记公交停靠关系已读完；":"当前为手动收录清单；")+($("simulate-missing").checked?"已补全模拟资料与到站演示，非实时运营。":"到站预报未接入。"));return;}
         status((route.demo?"示例线路":route.title)+" · "+output.stationCount+" 站 · 手动预览，非实时。"+($("simulate-missing").checked?"已含模拟补全。":""));
-      }catch(e){$("preview").hidden=true;status(e.message,true);}
+      }catch(e){announcements.stop();$("preview").hidden=true;status(e.message,true);}
     }
     function edit(){
       try{template=core.normalize({...template,title:$("title").value,author:$("author").value,license:$("license").value,sourceUrl:$("source-url").value,
@@ -387,6 +411,13 @@
     $("station-selected").onclick=guard(()=>loadStation(selectedStation()));$("station-cancel").onclick=()=>{cancelStation();restoreStationView();$("station-load-status").textContent='已取消读取，原完整线路图保留。';};
     $("service-line").onchange=fillService;for(const key of ["hours","first","last","fare","operator","interval","departures"])$("service-"+key).onchange=()=>{const id=$("service-line").value;if(!id)return;const values=Object.fromEntries(["hours","first","last","fare","operator","interval","departures"].map(k=>[k,$("service-"+k).value]));serviceOverrides.set(id,values);render();};
     $("service-reset").onclick=()=>{serviceOverrides.delete($("service-line").value);render();};
+    $("station-steps").onkeydown=e=>{
+      if(e.altKey||e.metaKey||e.ctrlKey||!["ArrowLeft","ArrowRight"].includes(e.key))return;
+      e.preventDefault();$(e.key==="ArrowLeft"?"prev-stop":"next-stop").click();
+    };
+    $("workspace").addEventListener("change",e=>{
+      if(!e.target.closest("#line-template-voice-panel")&&!["line-template-motion-speed","line-template-full-map"].includes(e.target.id))announcements.stop();
+    },true);
     $("current").onchange=render;$("reverse").onchange=()=>{$("current").value="-1";refreshStops(true);render();};
     for(const id of ["title","background","text","accent","use-route-color","columns","bus-layout","screen-layout","author","license","source-url"])$(id).onchange=guard(edit);
     $("svg").onclick=guard(()=>exportImage("svg"));$("png").onclick=guard(()=>exportImage("png"));$("queue").onclick=guard(()=>exportImage($("format").value,true));
@@ -412,7 +443,7 @@
       }catch(e){status(e.message,true);}
     };
     fillOptions();
-    root.HuayuLineTemplateUI=Object.freeze({catalog,loadStation,loadGeography,loadThroughCandidates,getDirections:loadedDirections,getPreviewOptions:()=>({throughConnections:rawData()?rawConnections(rawData()).map(v=>({lineSourceId:v.route.sourceId,attach:v.attach,reverse:v.reverse})):[],connectionOptions:core.throughConnectionOptions(joinedData(),availableConnectionRoutes()),operatingPattern:operatingValue(),throughServices:throughValues(),stops:joinedData()?.stops.map((v,i)=>({index:String(i),sourceId:v.sourceId,name:v.name}))||[],passenger:passengerOptions(),simulateMissing:$("simulate-missing").checked,realtime:false}),getContext:()=>{const route=joinedData(selectedData());return route?{throughConnections:route.throughRoute?.segments||[],operatingPattern:operatingValue(route),title:route.title,sourceId:route.sourceId,overview:Boolean(route.overview),stationCount:route.stops.length,from:route.from,to:route.to,endpointState:route.endpointState||null}:null;},
+    root.HuayuLineTemplateUI=Object.freeze({catalog,loadStation,loadGeography,loadThroughCandidates,getDirections:loadedDirections,getPreviewOptions:()=>({announcements:{manualOnly:true,available:!$("voice-panel").hidden,synthesis:Boolean(root.speechSynthesis&&root.SpeechSynthesisUtterance),playing:announcements.playing},throughConnections:rawData()?rawConnections(rawData()).map(v=>({lineSourceId:v.route.sourceId,attach:v.attach,reverse:v.reverse})):[],connectionOptions:core.throughConnectionOptions(joinedData(),availableConnectionRoutes()),operatingPattern:operatingValue(),throughServices:throughValues(),stops:joinedData()?.stops.map((v,i)=>({index:String(i),sourceId:v.sourceId,name:v.name}))||[],passenger:passengerOptions(),simulateMissing:$("simulate-missing").checked,realtime:false}),getContext:()=>{const route=joinedData(selectedData());return route?{throughConnections:route.throughRoute?.segments||[],operatingPattern:operatingValue(route),title:route.title,sourceId:route.sourceId,overview:Boolean(route.overview),stationCount:route.stops.length,from:route.from,to:route.to,endpointState:route.endpointState||null}:null;},
       getStationContext:()=>{const b=activeStationBoard();return b?{stationName:b.stationName,stationId:b.stationId,mode:b.rail?'rail':'bus',lineCount:b.lines.length,complete:Boolean(b.complete),pending:stationPending,scope:b.scope||'手动收录',sourceTime:b.sourceTime||null,lines:b.lines.map(e=>({sourceId:e.route.sourceId,title:e.route.title,ref:e.route.ref,overview:Boolean(e.overview),servesSelectedStation:e.current>=0}))}:null;},
       prepare({templateId,source="selected",display="line",lineSourceId,simulateMissing,passenger,throughServices,throughConnections,operatingPattern}){
         const entry=entries.find(v=>v.id===templateId);if(!entry)throw Error("请先查询模板目录，使用返回的真实模板编号");

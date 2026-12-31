@@ -17335,12 +17335,19 @@
     const guideRoutes = stop => uniqueTransitRoutes(stop.routes || []).filter(route => !busGuide || route.type !== "bus" || route.identity === transitRouteInfo(guideRelation).identity);
     const transferCount = stops.filter((stop) => guideRoutes(stop).length > 1).length;
     const focusedRouteIdentity = selectedTransitRoot ? transitRouteInfo(selectedTransitRoot).identity : "";
-    const endpoints = window.HuayuTransitStationData.endpointsFor(guideRelation, selectedTransitItems);
+    const tags = window.HuayuTransitStationData.endpointsFor(guideRelation, selectedTransitItems);
+    const diagrams = window.HuayuTransitTemplates;
+    const type = transitRelationRouteType(guideRelation);
+    const endpoints = diagrams?.diagramEndpoints({
+      ...tags, type, stops, roundtrip: roundtripInfo.roundtrip, guideReversed: focusedTransitGuideReversed
+    }) || tags;
     const start = endpoints.from;
     const end = endpoints.to || (window.HuayuTransitStationData.endpointStatus(guideRelation,selectedTransitItems)==="choose-direction"?"请选择具体方向":"未提供");
-    elements.transitGuideTitle.textContent = focusedTransitGuideLabel;
+    const ref = String(guideRelation?.tags?.ref || "").trim();
+    const shortRef = diagrams?.diagramRef(ref, type, focusedTransitGuideLabel);
+    elements.transitGuideTitle.textContent = shortRef && (focusedTransitGuideLabel === ref || focusedTransitGuideLabel.startsWith(ref + " · "))
+      ? shortRef + focusedTransitGuideLabel.slice(ref.length) : focusedTransitGuideLabel;
     elements.transitLineGuide.style.setProperty("--guide-color", focusedTransitGuideColor);
-    // Member order is a display sequence, not evidence of an operational origin.
     elements.transitGuideStart.parentElement.hidden = false;
     elements.transitGuideStart.parentElement.classList.toggle("is-terminal-only", !start);
     elements.transitGuideStart.hidden = !start;
@@ -17398,7 +17405,8 @@
           routeBadge.className = "transit-guide-transfer-route";
           routeBadge.style.setProperty("--transfer-color", route.color || "#7a8589");
           routeBadge.title = route.label || "换乘线路";
-          routeBadge.textContent = transitRouteShortLabel(route);
+          const number = transitRouteShortLabel(route);
+          routeBadge.textContent = diagrams?.diagramRef(number, route.type, route.label) || number;
           transfer.appendChild(routeBadge);
         });
         entry.appendChild(transfer);
@@ -38906,6 +38914,7 @@
         ...serviceData,
         passenger:{cars:Number(tags["train:cars"]||tags.carriages)||undefined},
         ...endpoints,endpointState:window.HuayuTransitStationData.endpointStatus?.(relation,selectedTransitItems)||"missing",
+        guideReversed:typeof focusedTransitGuideReversed!=="undefined"&&focusedTransitGuideReversed,
         title:focusedTransitGuideLabel,ref:String(relation?.tags?.ref || ""),color:focusedTransitGuideColor,
         roundtrip:tags.route==="bus"?window.HuayuTransitStationData.isRoundtrip(relation,[...transitFareRelations({id:relation?.id}),...selectedTransitItems]):transitGuideRoundtripInfo(relation).roundtrip,source:"OpenGeofiction 当前已读取线路关系",
         sourceId:relation?.id ? "relation/"+relation.id : "",stops:currentTransitGuideStopOrder(relation).map(stop => {

@@ -55,7 +55,7 @@ for (const file of files) {
   assert.equal(actual, manifest.get(relative), `文件校验失败：${relative}`);
 }
 
-for (const required of ["transport-timetable-core.js","transport-timetable-server.js","transport-timetable-navigation.js","transport-timetables.js","_routes.json","updater-jwks.json","transit-station-data.js","transit-template-core.js","transit-templates.js","transit-templates.css","transit-template-references.json","brand-management.js","brand-management-server.js","brand-logo-core.js","brand-logo-cache.js","brand-logo-server.js","brand-logos.js","brand-logos.css","brand-logos.json","map-agent-providers.js","map-agent-contract.js","map-agent-tools.js","map-agent-server.js","map-agent.js","_headers", "_worker.js", "app.js", "personal-data.js", "feature-info.js", "shared-datasets.js", "shared-dataset-core.js", "shared-dataset-theme.js", "shared-dataset-worker.js", "index.html", "huayu-style.json",
+for (const required of ["transport-timetable-core.js","transport-timetable-server.js","transport-timetable-navigation.js","transport-timetables.js","_routes.json","updater-jwks.json","transit-station-data.js","transit-template-core.js","transit-announcements.js","transit-templates.js","transit-templates.css","transit-template-references.json","brand-management.js","brand-management-server.js","brand-logo-core.js","brand-logo-cache.js","brand-logo-server.js","brand-logos.js","brand-logos.css","brand-logos.json","map-agent-providers.js","map-agent-contract.js","map-agent-tools.js","map-agent-server.js","map-agent.js","_headers", "_worker.js", "app.js", "personal-data.js", "feature-info.js", "shared-datasets.js", "shared-dataset-core.js", "shared-dataset-theme.js", "shared-dataset-worker.js", "index.html", "huayu-style.json",
   "transit-preload.json", "transit-relations.json", "station-access.json", "railway-routing.json",
   "terrain-preload.json.gz", "terrain-preload-manifest.json", "model-appearance.js", "model-options.js", "model-assets.js", "building-roofs.js", "building-tiles.js",
   "bridge-models.js", "facility-models.js", "sunlight.js", "sunlight-shadows.js", "map-export.js", "feature-data.js", "saved-places.js", "overlay-bounds.js", "map-help.js",
@@ -1528,6 +1528,8 @@ const logoTest = await runCheck([path.join(root,"scripts","test-brand-logos.mjs"
 assert.equal(logoTest.status,0,"品牌共享 logo 回归失败："+logoTest.stderr);
 const transitStationDataTest = await runCheck([path.join(root,"scripts","test-transit-station-data.mjs")]);
 assert.equal(transitStationDataTest.status,0,"车站全部公交关系及排版回归失败："+transitStationDataTest.stderr);
+const voiceCheck=await runCheck([path.join(root,"scripts","test-transit-announcements.mjs")]);
+assert.equal(voiceCheck.status,0,"语音报站回归失败："+voiceCheck.stderr);
 const transitTemplateTest = await runCheck([path.join(root,"scripts","test-transit-templates.mjs")]);
 assert.equal(transitTemplateTest.status, 0, "线路显示模板回归失败");
 for (const name of ["test-map-agent-providers.mjs","test-map-agent-client.mjs"]) {

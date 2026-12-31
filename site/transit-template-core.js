@@ -5,7 +5,7 @@
   const busLayouts={strip:"横排竖写纸质站牌",column:"纵向灯箱线路牌",pole:"杆挂横式线路牌",lcd:"LCD 站台信息屏",led:"LED 到站预报屏",ink:"电子墨水站牌",compact:"紧凑横条纸质牌",split:"左右分区灯箱",wide:"横屏多线路看板",cards:"双列分卡电子牌",hub:"公交枢纽索引牌",bilingual:"横写双语线路牌"};
   Object.assign(busLayouts,{"gaoyang":"高阳 · 黑黄多线路站牌","gaoyang-detail":"高阳 · 线路地图与发车表","wuxi":"无锡 · 黑站头红白灯箱","mint":"薄荷绿 · 圆角线路与定位针","chengdu":"成都 · 右栏到站电子牌","shenzhen":"深圳 · 蓝底黄条本站牌","shanghai":"上海 · 双列纸质线路卡","qingdao":"青岛 · 蓝白杆挂叠牌","weifang":"潍坊 · 大箭头纸质站牌","lanzhou":"兰州 · 运营公司分组横牌","wuhan":"武汉 · 红号方向箭头横牌","chongqing":"重庆 · 斜排站序到站分栏","chengmai":"澄迈 · 绿白方向与黄底道路条","xiamen":"厦门 · 重点线路与发车卡阵"});
   const screenLayouts={marquee:"LED 全线横向走马灯",alternating:"上下交错站名条屏",diagonal:"斜排站名全线屏",return:"双行折返线路屏",loop:"闭合回接线路屏",focus:"局部站段＋全线总览"};
-  Object.assign(screenLayouts,{"nanjing":"南京 · 蓝顶下一站斜排屏","chongqing-screen":"重庆 · 黄顶红绿站灯屏","wuxi-screen":"无锡 · 园林拱灯双页屏","fuzhou":"福州 · 蓝白快线站序屏","platform":"站台 · 邻站与开门信息屏","ningbo":"宁波 · 底部彩带斜排屏","suzhou":"苏州 · 弧顶邻站放大屏","songjiang":"松江 · 粉色三站放大车厢屏","macau":"澳门 · 站段与侧栏车厢屏","macau-fold":"澳门 · 蓝黄折返车厢屏","wayfinding":"黑黄 · 双语大字导视屏"});
+  Object.assign(screenLayouts,{"huayu-wide":"华域 · 宽屏动态导视","nanjing":"南京 · 蓝顶下一站斜排屏","chongqing-screen":"重庆 · 黄顶红绿站灯屏","wuxi-screen":"无锡 · 园林拱灯双页屏","fuzhou":"福州 · 蓝白快线站序屏","platform":"站台 · 邻站与开门信息屏","ningbo":"宁波 · 底部彩带斜排屏","suzhou":"苏州 · 弧顶邻站放大屏","songjiang":"松江 · 粉色三站放大车厢屏","macau":"澳门 · 站段与侧栏车厢屏","macau-fold":"澳门 · 蓝黄折返车厢屏","wayfinding":"黑黄 · 双语大字导视屏"});
   const plain=v=>v!==null&&typeof v==="object"&&!Array.isArray(v);
   const fail=message=>{throw Error(message);};
   const text=(v,max=400)=>{if(typeof v!=="string"||v.length>max||/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/u.test(v))fail("模板文字无效");return v;};
@@ -85,6 +85,7 @@
   builtins.push(builtin("bus-interior-macau","澳门 · 站段与侧栏车厢屏","bus-interior","#f6f9fa","#244450","#7b9197","#278b99",12,"round",undefined,"macau"));
   builtins.push(builtin("bus-interior-macau-fold","澳门 · 蓝黄折返车厢屏","bus-interior","#fffdf4","#203b57","#7b8996","#286ba1",12,"round",undefined,"macau-fold"));
   builtins.push(builtin("metro-screen-wayfinding","黑黄 · 双语大字导视屏","metro-lcd","#101216","#ffffff","#adb5bf","#ffd049",12,"round",undefined,"wayfinding"));
+  builtins.push(builtin("metro-screen-huayu-wide","华域 · 宽屏动态导视","metro-lcd","#f9fbfc","#142d40","#62778a","route",12,"round",undefined,"huayu-wide"));
   function parse(input){
     let v;try{v=typeof input==="string"?JSON.parse(input.replace(/^\uFEFF/u,"")):input;}catch{fail("JSON 无法解析");}
     if(Array.isArray(v)){
@@ -106,15 +107,28 @@
   function busTransfers(values){return (values||[]).filter(v=>transferKind(v)).map(v=>typeof v==="object"?transferKind(v)+" "+String(v.label||v.ref||""):String(v));}
   const signHints=stop=>[...new Set([...(stop.transfers||[]).map(transferKind).filter(Boolean),...(stop.facilities||[]).map(v=>v==="hospital"?"医":v==="school"?"学":"").filter(Boolean)])].join(" · ");
   function busStops(stops){return stops.map(stop=>({...stop,transfers:busTransfers(stop.transfers),facilities:stop.facilities||[]}));}
+  // Keep identifiers intact for joins, tooltips and exported metadata.
+  function diagramRef(value,type,label=''){
+    const ref=String(value||'').trim();
+    if(!['subway','light_rail','monorail','tram'].includes(type))return ref;
+    const compact=v=>v.replace(/^([A-Z]?)0+(?=\d+$)/u,'$1');
+    const parts=ref.match(/^([A-Z]{2})([A-Z]?\d+)$/u);
+    if(!parts)return compact(ref);
+    const number=compact(parts[2]);
+    // JS is the Jinchuan operator code. Elsewhere require corroboration in the line name.
+    const named=String(label).match(/(?:^|[^A-Za-z0-9])([A-Z]?\d+)\s*号线/u)?.[1];
+    return parts[1]==='JS'||(named&&compact(named)===number)?number:ref;
+  }
+
   function transferBadges(stop,x,y,maxWidth=120,size=14,align='middle'){
     const badges=stop?.transferBadges?.length?stop.transferBadges:(stop?.transfers||[]).map(label=>({label}));
     if(!badges.length)return '';
-    const values=[...new Map(badges.map(b=>{const label=String(b.label||b.ref||''),ref=String(b.ref||'').trim()||label.match(/(?:^|[ ·])([A-Za-z]*\d+[A-Za-z]*)(?:\s*号线|[ ·]|$)/u)?.[1]||label.replace(/^(?:地铁|轻轨|单轨|有轨电车)\s*/u,'').replace(/\s*号线$/u,'');return [b.identity||ref+'|'+b.color,{...b,label,ref}];})).values()];
+    const values=[...new Map(badges.map(b=>{const label=String(b.label||b.ref||''),ref=String(b.ref||'').trim()||label.match(/(?:^|[ ·])([A-Za-z]*\d+[A-Za-z]*)(?:\s*号线|[ ·]|$)/u)?.[1]||label.replace(/^(?:地铁|轻轨|单轨|有轨电车)\s*/u,'').replace(/\s*号线$/u,'');return [b.identity||ref+'|'+b.color,{...b,label,sourceRef:ref,ref:diagramRef(ref,b.type||'subway',label)}];})).values()];
     const gap=3,h=size+9,rows=[[]];let used=0;
     for(const b of values){const w=Math.min(maxWidth,Math.max(h,units(b.ref)*size+12));if(used&&used+gap+w>maxWidth){rows.push([]);used=0;}rows.at(-1).push({...b,w});used+=w+gap;}
     return rows.map((row,r)=>{const width=row.reduce((a,b)=>a+b.w,0)+gap*(row.length-1);let left=align==='start'?x:align==='end'?x-width:x-width/2;
       return row.map(b=>{const w=b.w,c=/^#[0-9a-f]{6}$/iu.test(b.color||'')?b.color:'#6d797f',rgb=c.slice(1).match(/../gu).map(v=>parseInt(v,16)),ink=rgb[0]*.299+rgb[1]*.587+rgb[2]*.114>165?'#16242b':'#ffffff',cx=left+w/2,top=y-(rows.length-1-r)*(h+3);
-        const mark='<g data-transfer-badge="true" data-transfer-ref="'+esc(b.ref)+'"><title>'+esc(b.label)+'</title><rect x="'+left+'" y="'+top+'" width="'+w+'" height="'+h+'" rx="3" fill="'+esc(c)+'"/><text x="'+cx+'" y="'+(top+size+3)+'" text-anchor="middle" font-size="'+size+'" font-weight="700" fill="'+ink+'"'+(units(b.ref)*size>w-5?' textLength="'+Math.max(1,w-5)+'" lengthAdjust="spacingAndGlyphs"':'')+'>'+esc(b.ref)+'</text></g>';left+=w+gap;return mark;}).join('');}).join('');
+        const mark='<g data-transfer-badge="true" data-transfer-ref="'+esc(b.sourceRef)+'"><title>'+esc(b.label)+'</title><rect x="'+left+'" y="'+top+'" width="'+w+'" height="'+h+'" rx="3" fill="'+esc(c)+'"/><text x="'+cx+'" y="'+(top+size+3)+'" text-anchor="middle" font-size="'+size+'" font-weight="700" fill="'+ink+'"'+(units(b.ref)*size>w-5?' textLength="'+Math.max(1,w-5)+'" lengthAdjust="spacingAndGlyphs"':'')+'>'+esc(b.ref)+'</text></g>';left+=w+gap;return mark;}).join('');}).join('');
   }
   function coordinate(s){const lat=s.lat,lon=s.lon??s.lng;return typeof lat==="number"&&typeof lon==="number"&&Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=85&&Math.abs(lon)<=180?{lat,lon}:{};}
 
@@ -182,11 +196,27 @@
       let i=current+step;
       if(i>=stops.length){if(!route.roundtrip)return -1;i%=stops.length;}
       const repeated=stops.length>1&&stops[0].sourceId&&stops[0].sourceId===stops.at(-1).sourceId;
-      if(repeated&&current===stops.length-1&&i===0)continue;
+      if(repeated&&current===stops.length-1&&i===0){if(p?.toIndex===0)return -1;continue;}
       if(stopState(route,i)==='stopping')return i;
       if(p&&i===p.toIndex)return -1;
     }
     return -1;
+  }
+  // Use the same stopping sequence for the station controls and the screen.
+  function previewNeighbour(route,current,step,reverse=false){
+    const n=route.stops.length,p=route.operatingPattern;
+    if(!n)return -1;
+    let calls=(p?rangeIndexes(route,p.fromIndex,p.toIndex):route.stops.map((_,i)=>i)).filter(i=>!p?.skipIndexes?.includes(i));
+    if(reverse)calls=calls.reverse().map(i=>n-1-i);
+    if(current<0)return (step>0?calls[0]:calls.at(-1))??-1;
+    const i=calls.indexOf(current);
+    if(i<0||calls.length<2)return -1;
+    const repeated=route.roundtrip&&route.stops[0].sourceId&&route.stops[0].sourceId===route.stops.at(-1).sourceId;
+    let k=i+step;
+    if(repeated&&((current===n-1&&calls[k]===0)||(current===0&&calls[k]===n-1)))k+=step;
+    if(k>=0&&k<calls.length)return calls[k];
+    if(!route.roundtrip||p)return -1;
+    return step>0?calls[repeated?1:0]:calls.at(repeated?-2:-1);
   }
   function withOperatingPattern(result,data){
     if(!data.operatingPattern)return result;
@@ -214,56 +244,13 @@
       return {ref,name,color,fromIndex,toIndex,manual:true};
     });
   }
-  function throughIntervals(out,data,stops,positions,width){
-    if(data.throughRoute?.segments?.length){
-      const paths=[];
-      for(const segment of data.throughRoute.segments)for(let i=segment.fromIndex+1;i<=segment.toIndex;i++){
-        const a=positions[i-1],b=positions[i];if(!a||!b)continue;
-        const d=a.y===b.y?'M '+a.x+' '+a.y+' H '+b.x:foldedJoin(a,b,a.x>width/2?width-32:32);
-        paths.push('<path data-line-to="'+i+'" data-through-line-source="'+esc(segment.sourceId)+'" d="'+d+'" fill="none" stroke="'+esc(segment.color||data.color)+'" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>');
-      }
-      for(const path of paths){const index=Number(path.match(/data-line-to="(\d+)"/u)?.[1]),a=positions[index-1],b=positions[index];
-        const row=a.y===b.y?positions.findIndex(p=>p?.y===a.y):-1,at=row<0?-1:out.findIndex(v=>v.startsWith('<g data-stop-index="'+row+'"'));
-        out.splice(at<0?out.length:at,0,path);
-      }
-    }
-
-    for(const [j,service]of diagramServices(data).entries()){
-      const indexes=[];for(let i=service.fromIndex;;i=(i+1)%stops.length){indexes.push(i);if(i===service.toIndex)break;if(indexes.length>stops.length)break;}
-      out.push('<g data-through-track="'+esc(service.ref)+'"><title>'+esc('贯通 '+service.ref+' · '+stops[service.fromIndex].name+' → '+stops[service.toIndex].name)+'</title>');
-      for(let k=1;k<indexes.length;k++){
-        const a=positions[indexes[k-1]],b=positions[indexes[k]];if(!a||!b)continue;const offset=16+(j%4)*7,p={x:a.x,y:a.y-offset},q={x:b.x,y:b.y-offset};
-        if(indexes[k]<indexes[k-1]){loopPath(out,p,q,26,width-26,Math.min(...positions.filter(Boolean).map(p=>p.y))-38-j*7,service.color,3);continue;}
-        const d=p.y===q.y?'M '+p.x+' '+p.y+' H '+q.x:foldedJoin(p,q,p.x>width/2?width-28:28);
-        out.push('<path d="'+d+'" fill="none" stroke="'+esc(service.color)+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>');
-      }out.push('</g>');
-    }
-  }
-  function withThroughServices(result,data,template){
-    const services=diagramServices(data);if(!services.length)return result;
-    function append(svg){
-      const h=Number(svg.match(/<svg[^>]*\bheight="([\d.]+)"/u)?.[1]);if(!h)return svg;const extra=52+services.length*67,w=result.width;
-      let body='<g data-through-services="true" font-family="Microsoft YaHei,system-ui,sans-serif"><rect x="0" y="'+h+'" width="'+w+'" height="'+extra+'" fill="'+esc(template.style.background)+'"/><text x="34" y="'+(h+34)+'" font-size="23" font-weight="700" fill="'+esc(template.style.text)+'">贯通运营 · 运行区间</text>';
-      for(const [i,v]of services.entries()){
-        const y=h+49+i*67,a=data.stops[v.fromIndex],b=data.stops[v.toIndex],label=v.name===v.ref?v.ref:v.ref+' · '+v.name;
-        body+='<g data-through-interval="'+esc(v.ref)+'"><title>'+esc(label+' · 用户设置，仅用于本页线路图')+'</title><rect x="34" y="'+y+'" width="146" height="42" rx="5" fill="'+esc(v.color)+'"/><text x="107" y="'+(y+29)+'" text-anchor="middle" font-size="23" font-weight="700" fill="#ffffff" textLength="'+Math.min(126,Math.max(25,units(v.ref)*23))+'" lengthAdjust="spacingAndGlyphs">'+esc(v.ref)+'</text><text x="202" y="'+(y+29)+'" font-size="22" fill="'+esc(template.style.text)+'" textLength="'+Math.min(w-520,Math.max(90,units(a.name+' → '+b.name)*22))+'" lengthAdjust="spacingAndGlyphs">'+esc(a.name+' → '+b.name)+'</text>';
-        const x=w-277,length=230,start=v.fromIndex/(data.stops.length-1)*length,end=v.toIndex/(data.stops.length-1)*length;
-        body+='<path d="M '+x+' '+(y+21)+' h '+length+'" stroke="#d0d7da" stroke-width="5"/>';
-        const mark=(a,b)=>'<path d="M '+(x+a)+' '+(y+21)+' H '+(x+b)+'" stroke="'+esc(v.color)+'" stroke-width="8"/>';
-        body+=v.toIndex>v.fromIndex?mark(start,end):mark(start,length)+mark(0,end);body+='</g>';
-      }
-      body+='</g><metadata>'+esc(JSON.stringify({throughServices:services,manualPreview:true,sourceId:data.sourceId}))+'</metadata>';
-      return svg.replace(/(<svg[^>]*\bheight=")[\d.]+"/u,'$1'+(h+extra)+'"').replace(/(<svg[^>]*\bviewBox="0 0 [\d.]+ )[\d.]+"/u,'$1'+(h+extra)+'"').replace(/<\/svg>\s*$/u,body+'</svg>');
-    }
-    return {...result,svg:append(result.svg),...(result.motionSvg?{motionSvg:append(result.motionSvg)}:{}),height:result.height+52+services.length*67,throughServices:services};
-  }
   function line(value){
     if(!plain(value)||!Array.isArray(value.stops)||!value.stops.length)fail("请先选择一条已读取站序的线路");
     return {type:String(value.type||""),relationKind:String(value.relationKind||""),title:String(value.title||"未命名线路"),ref:String(value.ref||""),color:/^#[0-9a-f]{6}$/iu.test(value.color||"")?value.color:"#326da6",
-      from:String(value.from||"").trim(),to:String(value.to||"").trim(),endpointState:String(value.endpointState||""),
+      from:String(value.from||"").trim(),to:String(value.to||"").trim(),endpointState:String(value.endpointState||""),guideReversed:Boolean(value.guideReversed),
       throughRoute:value.throughRoute||null,operatingPattern:normalizeOperatingPattern(value,value.operatingPattern),throughServices:normalizeThroughServices(value,value.throughServices||[]),orderBasis:value.orderBasis||'',orderWarning:value.orderWarning||'',geography:value.geography||null,passenger:value.passenger||{},simulation:value.simulation||null,serviceNote:String(value.serviceNote||""),serviceSources:value.serviceSources||{},service:Object.fromEntries(["hours","first","last","fare","operator","interval","departures"].map(key=>[key,String(value.service?.[key]||"")])),
       roundtrip:typeof value.roundtrip==="boolean"?value.roundtrip:/(?:循环|环线|环城|环状|环形)|\b(?:circle|circular|loop|ring)\b/iu.test(value.title||""),demo:Boolean(value.demo),source:String(value.source||"OpenGeofiction 当前线路关系"),sourceId:String(value.sourceId||""),
-      stops:value.stops.map(s=>({sourceId:String(s.sourceId||""),memberSourceIds:stopRefs(s),stopAreaIds:s.stopAreaIds||[],...coordinate(s),street:String(s.street||s.tags?.["addr:street"]||""),name:String(s.name||"未命名站点"),nameEn:String(s.nameEn||""),transferBadges:(s.transferBadges||s.transfers||[]).filter(v=>typeof v==="object"&&v).map(v=>({ref:String(v.ref||""),identity:String(v.identity||v.sourceId||""),label:String(v.label||v.ref||v.type||""),color:/^#[0-9a-f]{6}$/iu.test(v.color||"")?v.color:null})),facilities:[...new Set([...(s.facilities||[]),...(["hospital","school","university","college","kindergarten"].includes(s.tags?.amenity)?[s.tags.amenity==="hospital"?"hospital":"school"]:[])])].filter(v=>["hospital","school"].includes(v)),transfers:(value.type==="bus"?busTransfers(s.transfers):(s.transfers||[]).map(v=>typeof v==="object"?String(v.label||v.ref||v.type||""):String(v)))}))};
+      stops:value.stops.map(s=>({sourceId:String(s.sourceId||""),memberSourceIds:stopRefs(s),stopAreaIds:s.stopAreaIds||[],...coordinate(s),street:String(s.street||s.tags?.["addr:street"]||""),name:String(s.name||"未命名站点"),nameEn:String(s.nameEn||""),transferBadges:(s.transferBadges||s.transfers||[]).filter(v=>typeof v==="object"&&v).map(v=>({type:String(v.type||""),ref:String(v.ref||""),identity:String(v.identity||v.sourceId||""),label:String(v.label||v.ref||v.type||""),color:/^#[0-9a-f]{6}$/iu.test(v.color||"")?v.color:null})),facilities:[...new Set([...(s.facilities||[]),...(["hospital","school","university","college","kindergarten"].includes(s.tags?.amenity)?[s.tags.amenity==="hospital"?"hospital":"school"]:[])])].filter(v=>["hospital","school"].includes(v)),transfers:(value.type==="bus"?busTransfers(s.transfers):(s.transfers||[]).map(v=>typeof v==="object"?String(v.label||v.ref||v.type||""):String(v)))}))};
   }
 
   const clockMinutes=value=>{const m=String(value||'').match(/(?:^|\D)([01]?\d|2[0-3]):([0-5]\d)(?!\d)/u);return m?Number(m[1])*60+Number(m[2]):null;};
@@ -321,7 +308,17 @@
     return lines.flatMap(v=>wrapService(v,width,size));
   }
   const busNotice=route=>[route.demo?"示例线路 · 非真实运营数据":"",/用户补填/u.test(route.serviceNote)?"用户补填，未核验":""].filter(Boolean).join(" · ");
-  const terminus=route=>route.displayTerminus??(route.operatingPattern?route.stops[route.operatingPattern.toIndex].name:route.throughRoute?(route.throughRoute.segments.at(-1).reverse?route.throughRoute.segments.at(-1).from:route.throughRoute.segments.at(-1).to)||"未提供":route.to||(route.endpointState==="choose-direction"?"请选择具体方向":"未提供"));
+  function diagramEndpoints(route,reverse=false){
+    const {stops=[],operatingPattern:pattern}=route;
+    if(!pattern&&(!railModes.has(route.type)||route.roundtrip||stops.length<2))
+      return {from:route.from,to:route.to};
+    const name=i=>stops[i]?.name&&stops[i].name!=='未命名站点'?stops[i].name:'';
+    const useTags=!pattern&&!route.throughRoute&&route.endpointState!=='choose-direction';
+    const from=(useTags&&(route.guideReversed?route.to:route.from))||name(pattern?.fromIndex??0);
+    const to=(useTags&&(route.guideReversed?route.from:route.to))||name(pattern?.toIndex??stops.length-1);
+    return reverse?{from:to,to:from}:{from,to};
+  }
+  const terminus=route=>route.displayTerminus??(route.to||(route.endpointState==="choose-direction"?"请选择具体方向":"未提供"));
   const nextLabel=(route,stops,current)=>"下一站  "+busNext(route,stops,current);
   const busDirection=(route,stops=route.stops,current=-1)=>route.roundtrip?"终点站  "+(terminus(route,stops)||"未提供"):"开往  "+terminus(route,stops);
   function busNext(route,stops,current){
@@ -329,7 +326,7 @@
     const i=nextStoppingIndex(route,stops,current);if(i>=0)return stops[i].name;
     return route.operatingPattern&&current===route.operatingPattern.toIndex||terminus(route)!=="未提供"&&stops[current]?.name.normalize("NFKC").trim()===terminus(route).normalize("NFKC").trim()?"终点站":"未提供";
   }
-  const busMetadata=(template,entries,board)=>'<metadata>'+esc(JSON.stringify({template:{title:template.title,author:template.author,license:template.license,sourceUrl:template.sourceUrl},routes:entries.map(e=>({source:e.route.source,sourceId:e.route.sourceId,title:e.route.title,from:e.route.from,to:e.route.to,roundtrip:e.route.roundtrip,service:e.route.service,serviceSources:e.route.serviceSources,serviceNote:e.route.serviceNote,orderBasis:e.route.orderBasis,orderWarning:e.route.orderWarning,throughServices:e.route.throughServices,throughRoute:e.route.throughRoute,operatingPattern:e.route.operatingPattern,geography:e.route.geography?{complete:e.route.geography.complete,sourceTime:e.route.geography.sourceTime,fetchedAt:e.route.geography.fetchedAt,roadCount:e.route.geography.roads.length,routeGeometry:Boolean(e.route.geography.routeWayIds?.length)}:null,simulation:e.route.simulation})),stationId:board?.stationId,complete:board?.complete||false,sourceTime:board?.sourceTime,manualPreview:true,realtime:false}))+'</metadata>';
+  const busMetadata=(template,entries,board)=>'<metadata>'+esc(JSON.stringify({template:{title:template.title,author:template.author,license:template.license,sourceUrl:template.sourceUrl},routes:entries.map(e=>({source:e.route.source,sourceId:e.route.sourceId,title:e.route.title,ref:e.route.ref,displayOrigin:e.route.displayOrigin,displayTerminus:e.route.displayTerminus,from:e.route.from,to:e.route.to,roundtrip:e.route.roundtrip,service:e.route.service,serviceSources:e.route.serviceSources,serviceNote:e.route.serviceNote,orderBasis:e.route.orderBasis,orderWarning:e.route.orderWarning,throughServices:e.route.throughServices,throughRoute:e.route.throughRoute,operatingPattern:e.route.operatingPattern,geography:e.route.geography?{complete:e.route.geography.complete,sourceTime:e.route.geography.sourceTime,fetchedAt:e.route.geography.fetchedAt,roadCount:e.route.geography.roads.length,routeGeometry:Boolean(e.route.geography.routeWayIds?.length)}:null,simulation:e.route.simulation})),stationId:board?.stationId,complete:board?.complete||false,sourceTime:board?.sourceTime,manualPreview:true,realtime:false}))+'</metadata>';
   function routeSegment(out,x1,y1,x2,y2,color,width){out.push('<path data-route-segment="true" d="M '+x1+' '+y1+' L '+x2+' '+y2+'" fill="none" stroke="'+esc(color)+'" stroke-width="'+width+'" stroke-linecap="round"/>');}
   function foldedJoin(a,b,edge){
     const sign=edge>=a.x?1:-1,dy=b.y>=a.y?1:-1;
@@ -825,14 +822,14 @@
     function label(v,x,y,z=22,c=fg,max=0,extra=""){out.push('<text x="'+x+'" y="'+y+'" font-size="'+z+'" fill="'+esc(c)+'"'+(max&&units(v)*z>max?' textLength="'+max+'" lengthAdjust="spacingAndGlyphs"':"")+' '+extra+'>'+esc(v)+'</text>');}
     function header(){
       rect(0,0,W,headerH,bg);
-      out.push(passengerIcon("train",28,26,38,ac));label(data.ref||"轨道交通",80,49,27,fg,240,'font-weight="750"');label("RAIL TRANSIT",81,69,12,mut,210);
+      out.push(passengerIcon("train",28,26,38,ac));label(data.displayRef||"轨道交通",80,49,27,fg,240,'font-weight="750"');label("RAIL TRANSIT",81,69,12,mut,210);
       out.push('<g data-wuxi-canopy="true">');
       let d='M 470 0 H 1450 V 9';for(let x=1450;x>470;x-=35)d+=' q -17.5 24 -35 0';out.push('<path d="'+d+' Z" fill="'+esc(ac)+'"/>');
       rect(642,5,636,73,"#366d69",22);rect(647,10,626,63,"#f2dfb0",18);rect(652,15,616,53,ac,15);
       label(p.phase==="arrived"?"当前站":"下一站",677,39,18,"#fff8ed",85);label(p.phase==="arrived"?"THIS STATION":"NEXT STATION",677,57,10,"#fff8ed",95);
       label(current<0?"请选择当前站":target?.name||terminus(data),996,51,30,"#fff8ed",505,'text-anchor="middle" font-weight="750"');out.push('</g>');
       label("终点站  DESTINATION",1510,25,12,mut,375);label(terminus(data),1510,58,27,fg,375,'font-weight="650"');
-      if(data.from)label("从 "+data.from,1510,80,12,mut,375);
+      if(data.displayOrigin)label("从 "+data.displayOrigin,1510,80,12,mut,375);
     }
     function background(h){rect(0,0,W,h,bg);for(let x=50;x<W;x+=180){path('M'+x+' '+(h-4)+'q80 -42 160 0',"#dce9e5",1,'opacity=".4"');}}
     function route(top,animated=false){
@@ -861,7 +858,6 @@
       });
       for(let i=1;i<positions.length;i++){const a=positions[i-1],b=positions[i];if(a.y!==b.y){const d=foldedJoin(a,b,a.x>W/2?W-32:32);path(d,"#9baea9",4,'data-route-segment="true" data-route-join="true"');}}
       if(data.roundtrip)loopPath(out,positions[0],positions.at(-1),24,W-24,top+3,"#9baea9",4);
-      throughIntervals(out,data,stops,positions,W);
       const mid=positions.length>1?(positions[0].x+positions[1].x)/2:W/2;
       out.push('<g data-flow-chevron="true">'+(animated?'<animateTransform attributeName="transform" type="translate" values="0 0;12 0;0 0" dur="1.8s" repeatCount="indefinite"/>':'')+'<path d="M '+(mid-6)+' '+(positions[0].y-5)+' l 6 5 -6 5" fill="none" stroke="'+esc(ac)+'" stroke-width="2"/></g>');
     }
@@ -941,7 +937,7 @@
       }
       const ink=profile==="chongqing-screen"?"#26313c":"#ffffff";
       out.push(passengerIcon(isBus?"bus":"train",24,30,53,guide?color:ink));
-      label(data.ref||"线路",92,58,31,guide?color:ink,195,'font-weight="800"');
+      label(data.displayRef||"线路",92,58,31,guide?color:ink,195,'font-weight="800"');
       label(isBus?"BUS":"RAIL TRANSIT",94,87,13,ink,180);
       label(p.phase==="arrived"?"当前站  THIS STATION":"下一站  NEXT STATION",375,42,17,guide?color:ink,680);
       label(selected<0?"请选择当前站":(p.phase==="arrived"?active:next)?.name||terminus(data),375,89,38,guide?color:ink,660,'font-weight="750"');
@@ -992,7 +988,6 @@
       });
       for(let i=1;i<positions.length;i++){const a=positions[i-1],b=positions[i];if(a.y!==b.y){const side=a.x>W/2?1400:40;const d=foldedJoin(a,b,side);path(d,mut,11,'data-route-casing="true"');path(d,ac,6,'data-route-segment="true" data-route-join="true"');}}
       if(data.roundtrip)loopPath(out,positions[0],positions.at(-1),30,1410,top+6,ac,6);
-      throughIntervals(out,data,stops,positions,W);
       arrow(positions[0].x,positions[0].y-26,ac,.6,"running");
       return positions;
     }
@@ -1071,7 +1066,7 @@
       rect(28,top,1384,156,"#111416",8);
       out.push(passengerIcon("train",56,top+32,65,"#ffffff"));arrow(146,top+65,"#ffffff",1.2);
       label("乘车 / TO TRAIN",245,top+53,18,"#ffffff",580);label("往 "+terminus(data),245,top+111,39,"#ffffff",850);
-      label(data.ref||"线路",1165,top+106,48,color,210,'font-weight="800"');
+      label(data.displayRef||"线路",1165,top+106,48,color,210,'font-weight="800"');
       if(p.leftExit||p.rightExit){rect(28,top+174,1384,98,"#111416",8);out.push(passengerIcon("exit",53,top+197,52,color));if(p.leftExit)label("← "+p.leftExit,136,top+238,32,color,575);if(p.rightExit)label(p.rightExit+" →",780,top+238,32,color,575);}
       return p.leftExit||p.rightExit?294:176;
     }
@@ -1099,7 +1094,142 @@
     return {svg,motionSvg,width:W,height,stationCount:stops.length,renderedStations:stops.length,demo:data.demo,screenLayout:s.screenLayout||null,realtime:false,passenger:p,passengerPages:["route","platform"],rowCounts:rows.map(p=>p.length)};
   }
 
+// A wide route board and a door-side view share one independently sized header.
+  function renderWideRail(template,data,stops,current){
+    const W=1920,s=template.style,ac=s.accent==="route"?data.color:s.accent,p=passengerState(data.passenger);
+    const fg=s.text,bg=s.background,mut=s.muted,navy="#102a40",pale="#e6eef2",gold="#ffcf51";
+    const rgb=ac.slice(1).match(/../gu).map(x=>parseInt(x,16));
+    const ink=rgb[0]*.299+rgb[1]*.587+rgb[2]*.114>155?navy:"#ffffff";
+    const next=nextStoppingIndex(data,stops,current),at=current>=0&&(p.phase==="arrived"||next<0);
+    const focus=at?current:next,active=stops[focus],dest=terminus(data);
+    const phase=current>=0&&next<0?"终点到达":({running:"运行中",approaching:"即将到站",arrived:"已到站",closing:"即将关门"})[p.phase];
+    const out=[],put=v=>out.push(v);
+    const rect=(x,y,w,h,fill,r=0)=>put('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'"/>');
+    const label=(v,x,y,z,c,max,weight=600,anchor="start")=>{
+      if(!v)return;
+      const size=Math.max(.74*z,Math.min(z,max/Math.max(1,units(v))));
+      put('<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+c+'" font-weight="'+weight+'" text-anchor="'+anchor+'"'+(units(v)*size>max?' textLength="'+max+'" lengthAdjust="spacingAndGlyphs"':'')+'>'+esc(v)+'</text>');
+    };
+    const center=(v,x,y,z,c,max,weight)=>label(v,x,y,z,c,max,weight,"middle");
+    const path=(d,stroke,w,attrs="")=>put('<path '+attrs+' d="'+d+'" fill="none" stroke="'+stroke+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>');
+    function header(){
+      rect(0,0,W,120,navy);
+      put('<path d="M0 0H284L230 120H0Z" fill="'+ac+'"/>');
+      put(passengerIcon("train",22,35,48,ink));
+      center(data.displayRef||"轨道",151,72,64,ink,145,800);
+      center("RAIL TRANSIT",151,99,14,ink,148,600);
+      label(current<0?"全线总览":at?"本站":"下一站",304,55,30,gold,155);
+      label(current<0?"LINE MAP":at?"HERE":"NEXT",305,84,17,"#d4e4ec",158,500);
+      const hero=active?.name||(dest==="未提供"?"请选择当前站":dest);
+      label(hero,482,active?.nameEn?69:83,60,"#ffffff",684,750);
+      label(active?.nameEn,485,102,20,"#d4e4ec",680,450);
+      path("M1195 22V98","#526878",2);
+      label(current<0&&!data.roundtrip?"起点站  FROM":"终点站  TO",1236,43,19,"#b7cfdd",352);
+      label(current<0&&!data.roundtrip?data.displayOrigin||"未提供":dest,1234,90,36,"#ffffff",358,700);
+      path("M1630 22V98","#526878",2);
+      label(current<0?"终点站  DESTINATION":phase,1666,43,19,gold,232);
+      label(current<0?dest:(!at?"本站 "+stops[current].name:next>=0?"下站 "+stops[next].name:"请下车"),1666,85,27,"#fff",227);
+    }
+    const rows=measuredRows(stops,1800,stop=>Math.max(63,Math.ceil([...stop.name].length/8)*28+20));
+    const badgeSize=14,groups=stops.map(v=>transferBadges(v,0,0,60,badgeSize));
+    const badgeH=Math.max(0,...groups.flatMap(g=>[...g.matchAll(/<rect x="[^"]+" y="(-?[\d.]+)"/gu)].map(m=>23-Number(m[1]))));
+    const trackY=120+Math.max(104,67+badgeH)+(data.roundtrip?28:0),rowH=trackY-120+256;
+    const mapH=120+rowH*rows.length;
+    function diagram(animated){
+      const points=[];
+      for(const [r,row] of rows.entries()){
+        const gap=(1800-row.reduce((n,a)=>n+a.slot,0))/Math.max(1,row.length-1);
+        let left=60;
+        for(const q of row){
+          const x=row.length===1?W/2:left+q.slot/2;
+          points.push({x:r%2?W-x:x,y:trackY+r*rowH,r});
+          left+=q.slot+gap;
+        }
+      }
+      const passed=i=>current>=0&&!data.roundtrip&&i<current;
+      for(let i=1;i<points.length;i++){
+        const a=points[i-1],b=points[i],turn=a.r!==b.r,edge=a.r%2?42:W-42,dx=a.r%2?-24:24;
+        const d='M '+a.x+' '+a.y+(turn?' H '+(edge-dx)+' Q '+edge+' '+a.y+' '+edge+' '+(a.y+24)+' V '+(b.y-24)+' Q '+edge+' '+b.y+' '+(edge-dx)+' '+b.y:'')+' H '+b.x;
+        path(d,passed(i-1)?"#b9c9d1":ac,14,turn?'data-route-join="true"':'data-route-segment="true"');
+        if(!turn&&b.x!==a.x&&Math.abs(a.x-b.x)>79){
+          const mid=(a.x+b.x)/2,dir=Math.sign(b.x-a.x);
+          path('M '+(mid-4*dir)+' '+(b.y-5)+' l '+(7*dir)+' 5 -'+(7*dir)+' 5',"#ffffff",3);
+        }
+      }
+      if(data.roundtrip)loopPath(out,points[0],points.at(-1),17,W-17,136,ac,14);
+      const first=points[0];
+      path('M '+first.x+' '+(first.y-50-badgeH)+' h 36 m -9 -8 l 9 8 -9 8',fg,4,'data-arrow-role="running" data-direction-arrow="true"');
+      for(const [r,row] of rows.entries()){
+        put('<g data-station-row="'+r+'" data-row-count="'+row.length+'">');
+        for(const {i} of row){
+          const {x,y}=points[i],stop=stops[i],hot=focus===i,here=current===i,quiet=passed(i)||stopState(data,i)!=="stopping";
+          const c=quiet?"#a0aeb8":ac;
+          put('<g data-stop-index="'+i+'"><title>'+esc(stop.name+(stop.nameEn?" · "+stop.nameEn:""))+'</title>');
+          if(hot){
+            const wide=Math.max(50,Math.ceil([...stop.name].length/8)*28+14);
+            rect(x-wide/2,y-26,wide,260,gold,24);
+            if(animated)put('<circle cx="'+x+'" cy="'+y+'" r="26" fill="none" stroke="'+ac+'" stroke-width="4"><animate attributeName="opacity" values="1;.2;1" dur="1.8s" repeatCount="indefinite"/></circle>');
+          }
+          put('<circle cx="'+x+'" cy="'+y+'" r="18" stroke="'+c+'" stroke-width="5" fill="'+(here?ac:"#ffffff")+'"'+(here?' data-current-lamp="true"':'')+'/>');
+          center(String(i+1).padStart(2,"0"),x,y+6,16,here?ink:navy,29,750);
+          const chars=[...stop.name],cols=Math.ceil(chars.length/8);
+          for(const [j,ch] of chars.entries())center(ch,x+(Math.floor(j/8)-(cols-1)/2)*28,y+53+j%8*25,24,hot?navy:quiet?mut:fg,27,hot||here?750:550);
+          if(groups[i])put('<g transform="translate('+x+' '+(y-55)+')">'+groups[i]+'</g>');
+          put('</g>');
+        }
+        put('</g>');
+      }
+    }
+    function platform(animated){
+      const side=({left:"左侧开门",right:"右侧开门",both:"两侧开门",unknown:"开门侧未提供"})[p.doorSide];
+      rect(0,120,W,360,bg);
+      rect(0,120,545,360,pale);
+      for(const [j,dir] of [-1,1].entries()){
+        const x=147+j*128;
+        put('<g data-door-leaf="'+j+'">');
+        if(animated&&p.doorSide!=="unknown")put('<animateTransform attributeName="transform" type="translate" values="0 0;'+(dir*45)+' 0;'+(dir*45)+' 0;0 0" dur="5s" repeatCount="indefinite"/>');
+        rect(x,152,123,197,navy,10);rect(x+12,164,99,111,"#c9e1eb",8);rect(x,298,123,12,ac);
+        put('</g>');
+      }
+      center(side,273,399,35,navy,465,750);
+      center(p.doorLabel,273,439,23,navy,450);
+      label("车厢位置   CAR POSITION",600,174,23,fg,546);
+      label((p.carsKnown?"":"示意 · ")+"第 "+p.car+" 车 / 共 "+p.cars+" 车",1432,174,23,fg,422);
+      const step=1260/p.cars;
+      for(let n=1;n<=p.cars;n++){
+        const x=600+(n-1)*step,selected=p.car===n;
+        put('<g data-carriage="'+n+'">');rect(x,203,step-6,74,selected?ac:pale,8);
+        center(String(n),x+(step-6)/2,251,29,selected?ink:navy,step-14,750);
+        put('</g>');
+      }
+      label("左侧出口   LEFT",600,342,20,mut,460);
+      label(p.leftExit||"未提供",600,398,35,fg,430);
+      label("右侧出口   RIGHT",1090,342,20,mut,430);
+      label(p.rightExit||"未提供",1090,398,35,fg,430);
+      for(const [i,k] of p.facilities.entries())put(passengerIcon(k,1560+i*76,345,56,fg));
+    }
+    const meta=busMetadata(template,[{route:data}])+'<metadata>'+esc(JSON.stringify({passenger:p,manualPreview:true}))+'</metadata>';
+    const shell=h=>'<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+h+'" viewBox="0 0 '+W+' '+h+'" data-screen-layout="huayu-wide" data-passenger-screen="true"><title>'+esc(data.title+" · "+template.title)+'</title><desc>完整站序，手动预览，非实时到站</desc>'+meta+'<g font-family="Microsoft YaHei,system-ui,sans-serif">'+out.join("")+'</g></svg>';
+    function begin(h){out.length=0;rect(0,0,W,h,bg);header();}
+    function stamp(){if(data.demo)label("示例线路",19,114,11,ink,134);}
+    const height=mapH+360;
+    begin(height);diagram(false);put('<g transform="translate(0 '+(mapH-120)+')">');platform(false);put('</g>');stamp();
+    const svg=shell(height);
+    function page(name,draw){
+      const first=name==="route",show=p.page===name||first&&p.page==="cycle";
+      put('<g data-passenger-page="'+name+'" opacity="'+(show?1:0)+'">');
+      if(p.page==="cycle")put('<animate attributeName="opacity" values="'+(first?"1;1;0;0;1":"0;0;1;1;0")+'" keyTimes="0;.58;.62;.96;1" dur="16s" repeatCount="indefinite"/>');
+      draw(true);put('</g>');
+    }
+    const motionH=p.page==="platform"?480:mapH;
+    begin(motionH);page("route",diagram);page("platform",animated=>{
+      put('<g transform="translate(0 '+((motionH-480)/2)+')">');platform(animated);put("</g>");
+    });stamp();
+    return {svg,motionSvg:shell(motionH),width:W,height,stationCount:stops.length,renderedStations:stops.length,demo:data.demo,screenLayout:"huayu-wide",realtime:false,passenger:p,passengerPages:["route","platform"],rowCounts:rows.map(row=>row.length)};
+  }
+
   function renderScreen(template,data,stops,current){
+    if(template.style.screenLayout==="huayu-wide")return renderWideRail(template,data,stops,current);
     if(passengerLayouts.has(template.style.screenLayout))return renderPassengerScreen(template,data,stops,current);
     const s=template.style,screenName=s.screenLayout,layout=({nanjing:"diagonal","chongqing-screen":"alternating","wuxi-screen":"alternating",fuzhou:"alternating",platform:"focus",ningbo:"diagonal",suzhou:"focus",songjiang:"focus",macau:"focus","macau-fold":"return",wayfinding:"alternating"})[screenName]||screenName,accent=s.accent==="route"?data.color:s.accent,width=1440,cols=s.columns;
     const visibleStops=data.type==="bus"?busStops(stops):stops;
@@ -1119,14 +1249,14 @@
       const next=current>=0?busNext(data,stops,current):"未指定当前站",terminal=terminus(data),profile=screenName;
       if(profile==="ningbo"){
         rect(0,footerY+services.length*27+20,width,98,accent);
-        label(data.ref||"线路",36,footerY+services.length*27+83,40,"#ffffff",145,'font-weight="800"');
+        label(data.displayRef||"线路",36,footerY+services.length*27+83,40,"#ffffff",145,'font-weight="800"');
         label("下一站  "+next,210,footerY+services.length*27+81,34,"#ffffff",730);
         label("终点站  "+terminal,980,footerY+services.length*27+80,24,"#ffffff",420);return;
       }
       if(["nanjing","chongqing-screen","wuxi-screen","fuzhou","macau-fold"].includes(profile)){
         const bar=profile==="chongqing-screen"?"#edc443":profile==="macau-fold"?"#276caa":accent,ink=profile==="chongqing-screen"?"#212b35":"#ffffff";
         rect(0,0,width,114,bar);rect(26,18,130,78,profile==="macau-fold"?"#ffdc62":s.background,7);
-        label(data.ref||"线路",91,72,37,profile==="macau-fold"?"#253c59":accent,110,'text-anchor="middle" font-weight="800"');
+        label(data.displayRef||"线路",91,72,37,profile==="macau-fold"?"#253c59":accent,110,'text-anchor="middle" font-weight="800"');
         label("下一站",184,37,18,ink);label(next,184,86,43,ink,760,'font-weight="750"');
         label("终点站",1010,37,18,ink);label(terminal,1010,86,31,ink,390);
         if(profile==="fuzhou"){rect(0,114,1440,18,"#b5d7ee");}
@@ -1134,28 +1264,28 @@
       }
       if(profile==="suzhou"){
         out.push('<path d="M 0 0 H 1440 V 91 Q 720 178 0 91 Z" fill="'+esc(accent)+'"/>');
-        label(data.ref||"线路",38,65,35,"#ffffff",160,'font-weight="800"');label("下一站  "+next,250,72,42,"#ffffff",770,'font-weight="700"');label("终点站  "+terminal,1060,62,24,"#ffffff",340);return;
+        label(data.displayRef||"线路",38,65,35,"#ffffff",160,'font-weight="800"');label("下一站  "+next,250,72,42,"#ffffff",770,'font-weight="700"');label("终点站  "+terminal,1060,62,24,"#ffffff",340);return;
       }
       if(profile==="songjiang"){
-        rect(0,0,width,117,accent);label(data.ref||"线路",34,75,45,"#ffffff",190,'font-weight="800"');
+        rect(0,0,width,117,accent);label(data.displayRef||"线路",34,75,45,"#ffffff",190,'font-weight="800"');
         label("终点站  "+terminal,280,73,35,"#ffffff",1100);return;
       }
       if(profile==="wayfinding"){
         rect(0,0,width,138,s.background);rect(0,0,15,138,accent);
         label(current>=0?stops[current].name:"请选择当前站",44,65,51,s.text,850,'font-weight="800"');
         if(current>=0&&stops[current].nameEn)label(stops[current].nameEn,47,111,24,accent,850);
-        label(data.ref||"线路",1010,55,38,accent,370);label("终点站  "+terminal,1010,108,26,s.text,380);return;
+        label(data.displayRef||"线路",1010,55,38,accent,370);label("终点站  "+terminal,1010,108,26,s.text,380);return;
       }
       if(profile==="platform"){
-        rect(0,0,width,118,accent);label(data.ref||"线路",34,77,42,"#ffffff",160,'font-weight="800"');label("下一站  "+next,245,76,42,"#ffffff",760);
+        rect(0,0,width,118,accent);label(data.displayRef||"线路",34,77,42,"#ffffff",160,'font-weight="800"');label("下一站  "+next,245,76,42,"#ffffff",760);
         label("终点站  "+terminal,1040,74,25,"#ffffff",360);return;
       }
       if(profile==="macau"){
-        rect(0,0,width,118,accent);label(data.ref||"线路",38,76,45,"#ffffff",160,'font-weight="800"');label("终点站  "+terminal,250,74,36,"#ffffff",1140);return;
+        rect(0,0,width,118,accent);label(data.displayRef||"线路",38,76,45,"#ffffff",160,'font-weight="800"');label("终点站  "+terminal,250,74,36,"#ffffff",1140);return;
       }
 
       rect(0,0,width,132,s.background);rect(0,0,width,7,accent);rect(30,28,142,78,accent,8);
-      label(data.ref||"线路",101,80,39,s.background,122,'text-anchor="middle" font-weight="750"');
+      label(data.displayRef||"线路",101,80,39,s.background,122,'text-anchor="middle" font-weight="750"');
       label("下一站",202,49,20,s.muted);label(current>=0?busNext(data,stops,current):"未指定当前站",202,95,39,s.text,690,'font-weight="700"');
       label("终点站",984,49,20,s.muted);label(terminus(data),984,95,31,s.text,420,'font-weight="650"');
       separator(out,30,131,1410,131,s.muted);
@@ -1200,7 +1330,6 @@
         }else label("→",1380,p.y+8,27,accent);
       }
       if(data.roundtrip)loopPath(out,positions[0],positions.at(-1),35,1405,startY-4,accent,6);
-      throughIntervals(out,data,stops,positions,width);
       visibleStops.forEach((stop,i)=>station(stop,i,positions[i].x,positions[i].y,vertical?"vertical":layout==="diagonal"?"diagonal":"wrapped",animated));
     }
     function focus(){
@@ -1411,14 +1540,20 @@
   function renderLineArtwork(value,route,options={}){
     const template=normalize(value),data=options.simulation?.enabled?simulateService(route,{...options.simulation,current:options.current}):line(route),s=template.style,stops=options.reverse?[...data.stops].reverse():data.stops;
     const requested=Number.isInteger(options.current)&&options.current>=0&&options.current<stops.length?options.current:-1;
-    data.displayTerminus=terminus(data);data.stops=stops;
+    const endpoints=diagramEndpoints(data,options.reverse);
+    data.displayOrigin=endpoints.from;
+    data.displayTerminus=endpoints.to||(data.endpointState==="choose-direction"?"请选择具体方向":"未提供");
+    data.displayRef=diagramRef(data.ref,data.type,data.title);
+    data.stops=stops;
     if(options.reverse)data.throughServices=data.throughServices.map(v=>({...v,fromIndex:stops.length-1-v.toIndex,toIndex:stops.length-1-v.fromIndex}));
     if(options.reverse){
       if(data.operatingPattern){const p=data.operatingPattern;data.operatingPattern={...p,fromIndex:stops.length-1-p.toIndex,toIndex:stops.length-1-p.fromIndex,skipIndexes:p.skipIndexes.map(i=>stops.length-1-i).sort((a,b)=>a-b)};}
       if(data.throughRoute)data.throughRoute={...data.throughRoute,segments:[...data.throughRoute.segments].reverse().map(v=>({...v,fromIndex:stops.length-1-v.toIndex,toIndex:stops.length-1-v.fromIndex}))};
     }
     const current=requested>=0&&stopState(data,requested)==='stopping'?requested:-1;
-    const finish=result=>withOperatingPattern(withThroughServices(result,{...data,stops},template),data);
+    // SVG metadata already records both joined segments and manual intervals.
+    const services=diagramServices(data);
+    const finish=result=>withOperatingPattern(services.length?{...result,throughServices:services}:result,data);
     if(template.family==="metro-guide")return finish(renderPassengerScreen(template,data,stops,current));
     if(s.screenLayout)return finish(renderScreen(template,data,stops,current));
     if(template.family==="bus-stop")return renderBus(template,data,stops,current);
@@ -1451,9 +1586,9 @@
       if(data.simulation){label("最近一班  "+arrivalText(data),54,292,29,s.text,1320);label("后续一班  "+arrivalText(data,true),54,342,27,s.muted,1320);label("票价  "+artworkService(data).fare+"   运营方  "+artworkService(data).operator,54,398,23,s.muted,1320);}
 
     }else{
-      rect(40,30,156,95,accent,8);label(data.ref||"线路",118,91,38,s.background,136,'text-anchor="middle" font-weight="700"');
+      rect(40,30,156,95,accent,8);label(data.displayRef||"线路",118,91,38,s.background,136,'text-anchor="middle" font-weight="700"');
       label(data.title,222,66,32,s.text,1160,'font-weight="700"');
-      label(data.roundtrip?"终点站  "+(terminus(data,stops)||"未提供"):(data.from||"未提供")+"  →  "+terminus(data,stops),222,111,25,s.muted,1160);
+      label(data.roundtrip?"终点站  "+(terminus(data,stops)||"未提供"):(data.displayOrigin||"未提供")+"  →  "+terminus(data,stops),222,111,25,s.muted,1160);
       if(family==="metro-lcd"||family==="metro-led"){
         label(current>=0?"当前站  "+stops[current].name+"     下一站  "+busNext(data,stops,current):"全线站序 · 可手动选择预览站点",48,166,28,accent,1330);
       }else label(families[family]+" · "+stops.length+" 站 · 按当前所选方向",48,166,22,s.muted);
@@ -1472,7 +1607,6 @@
         }
       }
     }
-    if(!roll){const positions=stops.map((_,i)=>({x:70+(i%columns)*1300/Math.max(columns-1,1),y:220+Math.floor(i/columns)*rowHeight}));throughIntervals(shapes,data,stops,positions,width);}
     const note=(data.demo?"示例线路 · 非真实运营数据":"数据："+data.source+(data.sourceId?" · "+data.sourceId:""))+" · "+(current>=0?"当前位置为手动预览，非实时到站":"静态示意，非实时到站");
     if(data.roundtrip&&!roll){const count=stops.length-(rows-1)*columns;loopPath(shapes,{x:70,y:220},{x:70+(count-1)*1300/Math.max(columns-1,1),y:220+(rows-1)*rowHeight},24,1415,185,accent,8);}
     if(busNotice(data))label(busNotice(data),42,height-20,17,s.muted,1350);
@@ -1480,7 +1614,7 @@
     return finish({svg,width,height,stationCount:stops.length,renderedStations:roll?0:stops.length,demo:data.demo});
   }
   // Process only SVG generated above. Keep transforms, clips and SMIL in their own parent.
-  // Late return/through paths must paint before station-containing siblings at that level.
+  // Late return paths must paint before station-containing siblings at that level.
   function stationForegroundSvg(svg){
     const root={open:'',close:'',children:[],tag:''},stack=[root];
     for(const token of svg.match(/<[^>]*>|[^<]+/gu)||[]){
@@ -1492,7 +1626,7 @@
       if(!/\/>$/u.test(token))stack.push(node);
     }
     if(stack.length!==1)fail('线路图结构不完整');
-    const track=node=>node.tag==='path'&&/\bdata-(?:route-(?:segment|casing|join|direction)|loop-return|through-line-source)=/u.test(node.open)||node.tag==='g'&&/\bdata-(?:through-track|flow-chevron)=/u.test(node.open);
+    const track=node=>node.tag==='path'&&/\bdata-(?:route-(?:segment|casing|join|direction)|loop-return)=/u.test(node.open)||node.tag==='g'&&/\bdata-flow-chevron=/u.test(node.open);
     function paint(node,inactive=false){
       if(node.text!==undefined)return node.text;
       inactive=inactive||/\bdata-stop-state="(?:skipped|outside)"/u.test(node.open);
@@ -1521,5 +1655,5 @@
   for(const [ref,names] of [["56",["火车站","中山路","大学城","科技馆","图书馆","滨江路","体育中心"]],["104",["机场","工业园","大学城","人民广场","海滨公园"]]]){
     const stops=names.map(demoStop);demoStation=addStationLine(demoStation,{...demo,title:"示例公交 "+ref,from:names[0],to:names.at(-1),ref,sourceId:"demo/"+ref,stops},{current:2});
   }
-  root.HuayuTransitTemplates=Object.freeze({schema,families,busLayouts,screenLayouts,builtins,normalize,parse,packageRecords,simulateService,normalizeThroughServices,connectThroughRoute,throughConnectionOptions,normalizeOperatingPattern,stopState,nextStoppingIndex,render,renderStation,addStationLine,demo,demoStation});
+  root.HuayuTransitTemplates=Object.freeze({schema,previewNeighbour,diagramRef,diagramEndpoints,families,busLayouts,screenLayouts,builtins,normalize,parse,packageRecords,simulateService,normalizeThroughServices,connectThroughRoute,throughConnectionOptions,normalizeOperatingPattern,stopState,nextStoppingIndex,render,renderStation,addStationLine,demo,demoStation});
 })(globalThis);
